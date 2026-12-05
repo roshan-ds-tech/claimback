@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { err, guard, withinRateLimit } from "@/lib/api";
 import { CircuitOpenError } from "@/lib/breaker";
-import { EVENT_FOR, complaintSubject, recipientFor, validEmail } from "@/lib/complaints";
+import { EVENT_FOR, complaintSubject, isDemoAddress, recipientFor, validEmail } from "@/lib/complaints";
 import { caseRef } from "@/lib/format";
 import { sniff } from "@/lib/filetype";
 import { errMessage, logger, requestId } from "@/lib/log";
@@ -93,7 +93,8 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   let status: "sent" | "demo" | "failed" = "demo";
   let providerId: string | null = null;
   let failure: string | null = null;
-  if (mailEnabled()) {
+  // Demo case typed with a placeholder address (e.g. judge@example.com): record only, send nothing.
+  if (mailEnabled() && !(to.demo && isDemoAddress(p.email))) {
     try {
       // Demo insurer: only the family's copy is sent, clearly marked as a demo.
       const demoNote = to.demo ? `[DEMO — not sent to ${to.to}] ` : "";
@@ -152,7 +153,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
       label: to.label,
       subject,
       sentAt: row?.created_at ?? new Date().toISOString(),
-      copyTo: mailEnabled() ? p.email : null,
+      copyTo: mailEnabled() && !(to.demo && isDemoAddress(p.email)) ? p.email : null,
       events: evs,
       plan: plan({ rejectionDate: c.rejection_date ?? null, events: evs, disputed: c.disputed_amount ?? null }),
     },

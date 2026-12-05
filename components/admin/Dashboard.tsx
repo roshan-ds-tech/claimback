@@ -385,6 +385,11 @@ export function Dashboard({ stats, health, error }: { stats: DashboardStats | nu
                     </li>
                   ))}
                   <li>
+                    <i className={`dot ${health?.email === "off" ? "off" : "ok"}`} />
+                    <span>Complaint email</span>
+                    <b>{health?.email ?? "—"}</b>
+                  </li>
+                  <li>
                     <i className="dot ok" />
                     <span>Sample cases</span>
                     <b>{stats?.totals.samples ?? "—"}</b>

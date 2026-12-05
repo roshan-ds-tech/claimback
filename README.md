@@ -51,7 +51,11 @@ Upload the four PDFs of a case on **Check my claim**. `npm run make:testkit` reb
 - **The family is reply-to and in copy.** The email is sent as "<name> via ClaimBack". Up to 3 attachments (PDF or photo, 3.5 MB in total) are typed by their bytes, sent with the email and never stored. The letter can go as a PDF too.
 - **Every filing is recorded** in `complaints` (body masked) and adds the matching event (`sent_to_company`, `sent_to_irdai` or `sent_to_ombudsman`), so deadlines update. Limits: 6 per hour per user, 10 per case. The email provider sits behind a circuit breaker.
 - **Demo cases:** the made-up insurer is never really emailed at any level. Only the family's own copy is sent, marked DEMO.
-- **Delivery uses [Resend](https://resend.com).** Set `RESEND_API_KEY` and `COMPLAINT_FROM` (an address on a domain verified in Resend). Without them, real complaints return `mail_off`, and the page still offers "Email it", PDF and WhatsApp.
+- **Delivery, either of two ways:**
+  - **Gmail SMTP** (no domain needed, about 500 emails a day): set `SMTP_USER` (the Gmail address) and `SMTP_PASS` (a [Google App Password](https://myaccount.google.com/apppasswords)). Complaints are sent from that address as "<name> via ClaimBack".
+  - **[Resend](https://resend.com)**: set `RESEND_API_KEY` and `COMPLAINT_FROM` (an address on a domain verified in Resend).
+
+  Without either, real complaints return `mail_off`, and the page still offers "Email it", PDF and WhatsApp. `/api/health` shows which one is active (`email`).
 
 ## How it works — our engine decides, Gemini reads and writes
 
