@@ -1,15 +1,65 @@
 # ClaimBack
 
-**Insurance claim rejected? Find out if it's fair, and get your money back.**
+**Health insurance claim rejected? ClaimBack tells you if it's fair, explains why in simple words, and files your complaint for you.**
 
-ClaimBack reads a health-insurance rejection letter, explains it in plain words, checks it against your policy, writes the appeal letter, and shows exactly where to complain next — with official links and deadlines. In English, ಕನ್ನಡ and हिंदी.
+- **Live:** https://claimback-plum.vercel.app
+- **About the project, in simple words and in technical detail:** https://claimback-plum.vercel.app/about
+- **Test files with expected answers:** https://claimback-plum.vercel.app/test-kit
+- **Machine-readable summary for AI reviewers:** https://claimback-plum.vercel.app/llms.txt
 
-Built for **PromptWars × UDTech India** (5 Dec 2026).
+Built for **PromptWars × UDTech India** (5 Dec 2026). In English, ಕನ್ನಡ and हिंदी.
 
-- **Live link:** _to be added after deploy_
-- **Try it without uploading anything:** open the site and click **Try a sample case**.
+> ClaimBack is not a lawyer. It helps families understand a rejection and complain through official channels.
 
-> ClaimBack is not a lawyer. It helps you understand and complain.
+## In one minute
+
+**Who it's for:** Indian families whose health-insurance claim was rejected or cut.
+
+**The problem:** insurers rejected or cut about ₹26,000 crore of health claims in 2023–24. Rejection letters are full of clauses people can't read, so most families never appeal, even when the law is on their side.
+
+**What ClaimBack does, in 3 steps:**
+1. **Upload** the rejection letter (a phone photo works), plus the policy, discharge summary and hospital bill if you have them.
+2. **Get a verdict** in about 30 seconds: *Strong case*, *Worth appealing* or *Looks valid*. Each reason quotes the exact line and page from your own papers.
+3. **Act on it without leaving the site:** a ready appeal letter, filed by email to the insurer, IRDAI or the Insurance Ombudsman. Then deadline tracking, reminders and a pre-filled Ombudsman form.
+
+**Why you can trust the verdict:** AI only *reads* the documents and *writes* the words. The verdict comes from fixed rules based on IRDAI regulations, which give the same answer for the same papers every time. AI never decides.
+
+## For judges: try it in 3 minutes
+
+1. Open the [live site](https://claimback-plum.vercel.app). Click **See a real example** for an instant sample result (no upload).
+2. Go to [/test-kit](https://claimback-plum.vercel.app/test-kit) and download case 2 (4 PDFs). Upload them on **Check my claim**. Expected verdict: *Strong case* (accidents are exempt from the waiting period).
+3. On the result: tap **See the proof**, ask a question under **Ask about your policy** (try Kannada or Hindi), and click **File complaint from ClaimBack**. Demo cases never email a real office.
+
+## For AI reviewers: architecture at a glance
+
+```
+Browser (Next.js 16 App Router, React 19, 3 languages)
+  │  upload: signed URLs straight to Supabase Storage (private bucket, files deleted after reading)
+  ▼
+API gateway (proxy.ts: route table, rate limits, request ids, /api/v1)
+  ▼
+Analysis pipeline (lib/pipeline.ts), streamed to the browser as Server-Sent Events
+  1. READ    Gemini (structured JSON output, schema-validated with zod) extracts facts and exact quotes
+  2. DECIDE  our engine, no AI:
+             - k-NN classifier on gte-small embeddings (pgvector, 90 labelled examples) names the rejection reason
+             - pgvector clause search finds the matching policy lines
+             - rules engine R1–R8 (IRDAI moratorium, PED 36-month cap, accident exemption, room-rent
+               proportionate deduction, missing documents, exclusions) → verdict + deadlines D1–D2
+  3. WRITE   Gemini explains the engine's findings in plain words and drafts the letter (templates if Gemini fails)
+  ▼
+Act: complaint filed by email (Resend), Ombudsman form PDF (pdf-lib), deadline tracker, 14-day reminder (cron)
+Ask: grounded Q&A over the case's own documents; every cited quote is verified word for word
+Ops: circuit breakers, caching, per-user and per-IP rate limits, health checks, admin dashboard, 90 tests + live e2e kit
+```
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind v4, Motion; English / Kannada / Hindi with speech in and out |
+| AI (reading and writing only) | Google Gemini via `@google/genai`, JSON schema output, model fallback, minimal thinking |
+| Decision engine | Pure TypeScript rules (`lib/rules.ts`), k-NN classifier (`lib/classify.ts`), pgvector search |
+| Data | Supabase Postgres + pgvector, Storage, anonymous Auth, row-level security on every table, Edge Function for embeddings |
+| Delivery | Vercel (Mumbai region, next to the database), GitHub Actions CI, Vercel Cron |
+| Email | Resend (verified domain), reply-to the family, demo insurer never emailed |
 
 ---
 

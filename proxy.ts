@@ -58,7 +58,9 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await sb.auth.getUser();
+    // Only keeps the session cookie fresh: getSession() reads the cookie and calls Supabase only when the
+    // access token has expired. Authorisation happens later (getUser() in API writes, RLS in every query).
+    await sb.auth.getSession();
   }
   return finish(response, extra, t0);
 }
@@ -70,5 +72,5 @@ function finish(res: NextResponse, extra: Record<string, string>, t0: number) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|samples/|.*\\.(?:svg|png|jpg|jpeg|webp|pdf|ico|webmanifest)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|samples/|.*\\.(?:svg|png|jpg|jpeg|webp|pdf|ico|webmanifest|txt|xml)$).*)"],
 };

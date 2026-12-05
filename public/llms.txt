@@ -1,0 +1,51 @@
+# ClaimBack
+
+> ClaimBack helps Indian families challenge rejected or cut health insurance claims. It reads the insurer's rejection letter, decides with fixed rules whether the rejection is fair, explains it in plain words (English, Kannada, Hindi), and files the complaint by email to the insurer, IRDAI or the Insurance Ombudsman. Built for PromptWars × UDTech India, December 2026.
+
+Live site: https://claimback-plum.vercel.app
+Source code: https://github.com/roshan-ds-tech/claimback
+
+## The problem
+- Indian health insurers rejected or cut about ₹26,000 crore of claims in 2023–24 (₹10,937 cr repudiated + ₹15,100 cr disallowed; 71.29% of claim value paid; IRDAI Annual Report 2023–24).
+- Rejection letters cite clauses families cannot read, so most never appeal, even when regulations protect them.
+
+## What a user does
+1. Uploads the rejection letter (phone photo or PDF), optionally the policy, discharge summary and itemised hospital bill.
+2. Gets a verdict in about 30 seconds: "Strong case", "Worth appealing" or "Looks valid", each reason quoting the exact line and page from their own documents.
+3. Acts without leaving the site: a ready appeal letter emailed to the insurer's grievance officer, IRDAI (complaints@irdai.gov.in) or one of 17 Insurance Ombudsman offices; a pre-filled Ombudsman complaint form (Rule 14, Insurance Ombudsman Rules 2017); deadline tracking; a reminder email after 14 days without a reply.
+4. Can ask questions about their policy by text or voice; answers come only from their documents with verified quotes.
+
+## How it works (key design decision: AI reads and writes, rules decide)
+- READ: Google Gemini extracts facts and verbatim quotes as JSON against a schema (validated with zod). Personal numbers (Aadhaar, phone) are masked before saving. Uploaded files are deleted right after reading.
+- DECIDE (no AI): a k-nearest-neighbour classifier on gte-small embeddings (Supabase pgvector, 90 labelled examples) names the rejection reason; pgvector search finds the matching policy clauses; a deterministic rules engine produces findings and the verdict.
+  - R1 moratorium: after 60 months of continuous cover, non-disclosure cannot be used without proven fraud.
+  - R2 pre-existing disease waiting period is capped at 36 months.
+  - R3 the initial 30-day waiting period does not apply to accidents.
+  - R4 treatment unrelated to the cited illness.
+  - R5 room-rent proportionate deduction cannot apply to pharmacy, implants or consumables.
+  - R6 missing documents can be submitted later.
+  - R7 vague reasons, non-payable items, medical necessity.
+  - R8 clear exclusions (verdict "Looks valid").
+  - D1–D2 deadlines and the next complaint level.
+- WRITE: Gemini explains the engine's findings in plain words and drafts letters; templates are used if Gemini is unavailable. The verdict never depends on Gemini.
+- ASK: grounded question answering; every quote the model cites is checked word for word against its source and dropped if it does not match.
+
+## Technology
+- Frontend: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion; English, Kannada (ಕನ್ನಡ), Hindi (हिंदी); speech input and read-aloud.
+- Backend: Next.js route handlers on Vercel (Mumbai region); API gateway with route table, per-IP rate limits and request ids; Server-Sent Events for analysis progress.
+- Data: Supabase Postgres with pgvector, private Storage with signed upload URLs, anonymous Auth, row-level security on every table, Edge Function for embeddings.
+- AI: Gemini via @google/genai with JSON schema output, model discovery and fallback, circuit breaker.
+- Email: Resend with a verified domain; family is reply-to and in copy; recipients are fixed official addresses only.
+- Quality: 90 automated tests (rules, classifier, pipeline integration, gateway, cache, breaker, complaints, grounded answers); live end-to-end test kit with 6 claim files, 6/6 verdicts as expected; GitHub Actions CI.
+
+## Pages
+- /: overview. /check: upload. /case/sample-strong: instant sample result. /cases: a family's saved cases.
+- /rights: six rules every policyholder should know, with official sources.
+- /about: plain-language and technical explanation.
+- /test-kit: 6 downloadable claim files with expected verdicts.
+- /api/health: live system status.
+
+## Safety and privacy
+- No sign-up; anonymous sessions. Files deleted after reading. No personal data in logs or in the admin dashboard.
+- The demo insurer "Suraksha Health Insurance Co. (demo)" is made up; complaints about it are never emailed to any real office.
+- ClaimBack is not a lawyer and does not promise outcomes; it links to free legal aid (NALSA, 15100).
