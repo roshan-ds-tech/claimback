@@ -1,16 +1,35 @@
-/** The ClaimBack mark: a yellow highlighter tag with "Cb" (same artwork as public/icon.svg). */
-const TAG = "M10 11.8C20.8 10.1 38.72 12.1 60 10.8L54.6 52.4C40.96 54 23.040000000000003 52.1 4 53.5Z";
-const C = "M13.95 0.57L13.95 0.57Q10.51 0.57 8.06 -0.53Q5.6 -1.64 4.05 -3.6Q2.5 -5.56 1.78 -8.08Q1.06 -10.6 1.06 -13.42L1.06 -13.42Q1.06 -16.32 1.8 -18.9Q2.54 -21.48 4.07 -23.42Q5.6 -25.36 8.02 -26.47Q10.43 -27.57 13.83 -27.57L13.83 -27.57Q16.77 -27.57 18.9 -26.73Q21.03 -25.9 22.32 -24.44Q23.6 -22.99 24.1 -21.11Q24.59 -19.23 24.34 -17.18L24.34 -17.18L18.25 -16.45Q18.33 -18.2 17.82 -19.47Q17.3 -20.74 16.26 -21.44Q15.22 -22.13 13.62 -22.13L13.62 -22.13Q12.27 -22.13 11.23 -21.6Q10.19 -21.07 9.47 -20Q8.75 -18.94 8.39 -17.37Q8.02 -15.79 8.02 -13.7L8.02 -13.7Q8.02 -11 8.67 -9.02Q9.33 -7.04 10.68 -5.95Q12.03 -4.87 14.07 -4.87L14.07 -4.87Q15.95 -4.87 17.04 -5.73Q18.12 -6.59 18.57 -8.1Q19.02 -9.61 18.86 -11.5L18.86 -11.5L25.12 -10.96Q25.32 -8.71 24.81 -6.65Q24.3 -4.58 22.97 -2.95Q21.64 -1.31 19.41 -0.37Q17.18 0.57 13.95 0.57";
-const B = "M5.67 0.38L5.67 0.38Q4.26 0.38 3.15 -0.4Q2.04 -1.17 1.61 -2.73Q1.17 -4.3 1.71 -6.63L1.71 -6.63L6.38 -26.7Q6.59 -27.45 6.4 -27.75Q6.22 -28.04 5.63 -28.08L5.63 -28.08L4.38 -28.2Q3.76 -28.25 3.84 -28.75L3.84 -28.75Q3.92 -29.12 4.42 -29.21L4.42 -29.21Q5.92 -29.46 7.09 -29.81Q8.26 -30.17 8.97 -30.75L8.97 -30.75Q9.3 -31 9.6 -31L9.6 -31Q10.1 -31 9.97 -30.37L9.97 -30.37L6.17 -13.98Q6.13 -13.69 6.3 -13.64Q6.47 -13.6 6.59 -13.85L6.59 -13.85Q8.89 -18.23 10.7 -19.88Q12.52 -21.53 14.1 -21.53L14.1 -21.53Q15.65 -21.53 16.54 -20.24Q17.44 -18.94 17.44 -16.44L17.44 -16.44Q17.44 -14.06 16.75 -11.66Q16.06 -9.26 14.87 -7.09Q13.69 -4.92 12.16 -3.25Q10.64 -1.59 8.97 -0.6Q7.3 0.38 5.67 0.38M5.8 -0.67L5.8 -0.67Q6.88 -0.67 8.09 -1.65Q9.3 -2.63 10.45 -4.28Q11.6 -5.92 12.52 -7.99Q13.43 -10.06 13.98 -12.25Q14.52 -14.44 14.52 -16.48L14.52 -16.48Q14.52 -18.07 14.19 -18.71Q13.85 -19.36 13.02 -19.36L13.02 -19.36Q12.1 -19.36 10.93 -18.23Q9.76 -17.11 8.55 -15.25Q7.34 -13.39 6.3 -11.22Q5.26 -9.05 4.63 -6.95Q4.01 -4.84 4.01 -3.21L4.01 -3.21Q4.01 -0.67 5.8 -0.67";
+/**
+ * The ClaimBack mark: a shield holding a health claim document (cross, folded yellow corner) with a yellow sweep
+ * that breaks out of the shield on the left. The gap around the sweep is a mask, so the mark sits cleanly on any
+ * background (glass navbar included). Same artwork as public/icon.svg.
+ */
+const SHIELD = "M32 5.5C39.5 9.8 46.5 11.5 53.5 11.5V29.5C53.5 43.5 45 53.2 32 58.5C19 53.2 10.5 43.5 10.5 29.5V11.5C17.5 11.5 24.5 9.8 32 5.5Z";
+const DOC = "M23.5 17H35.5L42.5 24V42Q42.5 45 39.5 45H23.5Q20.5 45 20.5 42V20Q20.5 17 23.5 17Z";
+const FOLD = "M35.5 17L42.5 24H38Q35.5 24 35.5 21.5Z";
+const CROSS = "M25.9 22.2h2.6v2.5h2.5v2.6h-2.5v2.5h-2.6v-2.5h-2.5v-2.6h2.5Z";
+const LINES = "M24.8 34.3H38.2M24.8 39.2H34";
+const SWEEP = "M15.5 30.5C6.2 39.6 10.4 50.6 24.6 51.6C31 52 37.6 50.4 44.5 47C37.4 48.6 31.2 49.2 25.4 48.6C16.2 47.6 12.2 40.2 15.5 30.5Z";
 
-export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+const ink = { stroke: "var(--text)" };
+
+export function LogoMark({ size = 32, id = "cb-mark", className = "" }: { size?: number; id?: string; className?: string }) {
+  const mask = `${id}-cut`;
   return (
-    <svg className={`cb-mark ${className}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <g transform="rotate(-4 32 32)">
-        <path d={TAG} style={{ fill: "var(--accent)" }} />
-        <path d={C} transform="translate(10.116495298107006 45.5)" style={{ fill: "var(--accent-ink)" }} />
-        <path d={B} transform="translate(35.37976066665502 45.5)" style={{ fill: "var(--accent-ink)" }} />
+    <svg className={`cb-mark ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="80">
+          <rect x="-8" y="-8" width="80" height="80" fill="#fff" />
+          <path d={SWEEP} fill="#000" stroke="#000" strokeWidth={3.6} strokeLinejoin="round" />
+        </mask>
+      </defs>
+      <g mask={`url(#${mask})`} strokeLinejoin="round">
+        <path d={SHIELD} strokeWidth={3} style={ink} />
+        <path d={DOC} strokeWidth={2.6} style={ink} />
+        <path d={FOLD} style={{ fill: "var(--accent)" }} />
+        <path d={CROSS} style={{ fill: "var(--text)" }} />
+        <path d={LINES} strokeWidth={2.6} strokeLinecap="round" style={ink} />
       </g>
+      <path d={SWEEP} style={{ fill: "var(--accent)" }} />
     </svg>
   );
 }
