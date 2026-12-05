@@ -44,7 +44,9 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
         const { verdict } = await analyzeCase(id, (stage, extra) => send(stage, extra ?? {}));
         log.info("done", { verdict });
       } catch (e) {
-        const code = e instanceof UnreadableError ? "unreadable" : e instanceof CircuitOpenError ? "busy" : "failed";
+        // Out of AI quota (429) or circuit open: "busy, try again in a minute" rather than a generic failure.
+        const quota = (e as { status?: number; code?: number })?.status === 429 || /\b429\b|quota/i.test(errMessage(e));
+        const code = e instanceof UnreadableError ? "unreadable" : e instanceof CircuitOpenError || quota ? "busy" : "failed";
         log.error("failed", { code, reason: errMessage(e) });
         await supabaseAdmin().from("cases").update({ status: "error", error: code }).eq("id", id);
         send("error", { code });
