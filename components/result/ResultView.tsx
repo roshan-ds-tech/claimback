@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/Providers";
 import { Dialog } from "@/components/ui/Dialog";
+import { AskPanel } from "./AskPanel";
 import { ComplaintDialog } from "./ComplaintDialog";
 import { Ic, P, VerdictBadge } from "@/components/ui/icons";
 import { NumberTicker } from "@/components/ui/NumberTicker";
@@ -153,6 +154,15 @@ export function ResultView({ initial }: { initial: CaseView }) {
     setFileLevel(lv);
     setFileOpen(true);
   };
+  // Reminder emails link to /case/<id>?file=bima_bharosa: open the complaint form at that level.
+  useEffect(() => {
+    const lv = new URLSearchParams(window.location.search).get("file");
+    if (lv === "company" || lv === "bima_bharosa" || lv === "ombudsman") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFileLevel(lv);
+      setFileOpen(true);
+    }
+  }, []);
   const [letterLang, setLetterLang] = useState<Lang>(lang);
   const initialBody = view.letter && view.letter.language === lang && view.letter.level === level ? view.letter.body : templateLetter({ level, lang, verdict, facts, findings: view.findings });
   const [body, setBody] = useState(initialBody);
@@ -534,9 +544,21 @@ export function ResultView({ initial }: { initial: CaseView }) {
             </div>
           </section>
 
-          {/* 04 · Ladder */}
-          <section id="sec-ladder" className="rsec rsec-help" aria-label={r.moreHelp}>
+          {/* 04 · Ask about your policy */}
+          <section id="sec-ask" className="rsec" aria-labelledby="ask-h">
             <p className="rsec-n mono">04</p>
+            <div className="stack-16">
+              <div className="stack-8">
+                <h2 id="ask-h" className="rsec-h">{r.ask.h}</h2>
+                <p className="small muted">{r.ask.sub}</p>
+              </div>
+              <AskPanel caseId={view.id} />
+            </div>
+          </section>
+
+          {/* 05 · Ladder */}
+          <section id="sec-ladder" className="rsec rsec-help" aria-label={r.moreHelp}>
+            <p className="rsec-n mono">05</p>
             <div className="stack-16">
             <h2 className="rsec-h">{r.moreHelp}</h2>
             <details className="fold rv-fold">

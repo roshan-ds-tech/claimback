@@ -8,6 +8,8 @@ import { sniff } from "@/lib/filetype";
 import { errMessage, logger, requestId } from "@/lib/log";
 import { complaintHtml, mailEnabled, sendMail } from "@/lib/mailer";
 import { maskText } from "@/lib/mask";
+import { loadCase } from "@/lib/load-case";
+import { ombudsmanFormPdf } from "@/lib/ombudsman-form";
 import { letterPdf } from "@/lib/pdf";
 import { plan } from "@/lib/rules";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -25,6 +27,7 @@ const Payload = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().max(200).refine(validEmail, "email"),
   phone: z.string().trim().regex(/^[+\d][\d\s-]{7,16}$/).or(z.literal("")).nullish(),
+  address: z.string().trim().max(400).nullish(),
   subject: z.string().trim().min(5).max(200).nullish(),
   body: z.string().trim().min(80).max(20_000),
   attachLetterPdf: z.boolean().default(true),
@@ -83,6 +86,15 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   const ref = caseRef(c.id, c.created_at);
   const subject = p.subject?.trim() || complaintSubject(p.level, c);
   const latinOnly = !/[^\u0000-ɏ -⃏₹]/.test(p.body);
+  if (p.level === "ombudsman") {
+    // The Ombudsman needs the complainant's postal address and the complaint in its format: we fill the form in.
+    if (!p.address || p.address.length < 10) return err(400, "address_required");
+    const v = await loadCase(id, "en");
+    if (v) {
+      const sent = v.events.find((e) => e.type === "sent_to_company")?.happened_on ?? null;
+      attachments.unshift({ filename: "ombudsman-complaint-form.pdf", content: Buffer.from(await ombudsmanFormPdf(v, { name: p.name, email: p.email, phone: p.phone, address: p.address }, to.office ?? null, sent)), contentType: "application/pdf" });
+    }
+  }
   if (p.attachLetterPdf && latinOnly) attachments.unshift({ filename: `complaint-${ref}.pdf`, content: Buffer.from(await letterPdf(p.body)), contentType: "application/pdf" });
 
   const contact = [p.email, p.phone].filter(Boolean).join(" · ");

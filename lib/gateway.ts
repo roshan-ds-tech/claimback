@@ -14,6 +14,7 @@ export type RouteClass = "read" | "write" | "ai" | "public" | "ops" | "auth";
 type Route = { name: string; pattern: RegExp; methods: string[]; cls: RouteClass; maxBody?: number };
 
 const ID = "[0-9a-fA-F-]{36}";
+const ID_OR_SAMPLE = `(?:${ID}|sample-[a-z]{2,12})`;
 const KB = 1024;
 
 export const ROUTES: Route[] = [
@@ -28,6 +29,8 @@ export const ROUTES: Route[] = [
   { name: "cases.letter", pattern: new RegExp(`^/api/cases/${ID}/letter$`), methods: ["POST"], cls: "ai", maxBody: 4 * KB },
   { name: "cases.letterPdf", pattern: new RegExp(`^/api/cases/${ID}/letter\\.pdf$`), methods: ["GET", "POST"], cls: "read", maxBody: 64 * KB },
   { name: "cases.complaint", pattern: new RegExp(`^/api/cases/${ID}/complaint$`), methods: ["POST"], cls: "write", maxBody: 4300 * KB },
+  { name: "cases.ask", pattern: new RegExp(`^/api/cases/${ID_OR_SAMPLE}/ask$`), methods: ["POST"], cls: "ai", maxBody: 4 * KB },
+  { name: "cases.ombudsmanForm", pattern: new RegExp(`^/api/cases/${ID_OR_SAMPLE}/ombudsman-form$`), methods: ["POST"], cls: "write", maxBody: 8 * KB },
   { name: "cases.events", pattern: new RegExp(`^/api/cases/${ID}/events$`), methods: ["POST"], cls: "write", maxBody: 4 * KB },
   { name: "cases.calendar", pattern: new RegExp(`^/api/cases/${ID}/calendar\\.ics$`), methods: ["GET"], cls: "read" },
 ];
