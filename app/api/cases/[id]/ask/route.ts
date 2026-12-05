@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { err, guard, sameOrigin, withinRateLimit } from "@/lib/api";
+import { err, guard, sameOrigin, withinIpLimit, withinRateLimit } from "@/lib/api";
 import { CircuitOpenError } from "@/lib/breaker";
 import { embed, toVector } from "@/lib/embed";
 import { askDocuments, geminiReady, type AskSource } from "@/lib/gemini";
@@ -26,6 +26,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   const log = logger(rid, "ask");
   const { id } = await ctx.params;
   if (!geminiReady()) return err(503, "reader_off");
+  if (!(await withinIpLimit(req, "ip_ask"))) return err(429, "rate_limited", { rid });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return err(400, "invalid");
   const { question, lang } = parsed.data;

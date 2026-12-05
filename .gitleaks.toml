@@ -1,0 +1,8 @@
+# Secret scanning (gitleaks). Default rules, plus known false positives.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake test values and local-only/build paths"
+paths = ['''\.env\.local''', '''^\.next/''', '''node_modules/''']
+regexes = ['''test-key-123456''']

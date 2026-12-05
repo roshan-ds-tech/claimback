@@ -12,7 +12,11 @@
     "seed:examples": "tsx scripts/seed-examples.ts",
     "make:samples": "tsx scripts/make-samples.ts",
     "make:testkit": "tsx scripts/make-testkit.ts",
-    "test:kit": "tsx scripts/run-testkit.ts"
+    "test:kit": "tsx scripts/run-testkit.ts",
+    "test:e2e": "playwright test",
+    "test:visual": "VISUAL=1 playwright test --grep @visual --project=chromium",
+    "test:security": "tsx scripts/security-check.ts",
+    "test:load": "tsx scripts/load-test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -31,6 +35,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
     "@types/nodemailer": "^8.0.2",

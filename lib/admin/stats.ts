@@ -60,7 +60,7 @@ export async function dashboardStats(range: Range, now = Date.now()) {
   const before = new Date(now - 2 * range * DAY);
   const hour = new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString();
 
-  const [casesQ, totalQ, lettersQ, eventsQ, ratesQ, samplesQ, complaintsQ] = await Promise.all([
+  const [casesQ, totalQ, lettersQ, eventsQ, ratesQ, samplesQ, complaintsQ, telemetryQ] = await Promise.all([
     sb
       .from("cases")
       .select("id,status,verdict,reason_type,reason_confidence,needs_check,language,insurer,disputed_amount,error,created_at,analysis_ms")
@@ -74,7 +74,22 @@ export async function dashboardStats(range: Range, now = Date.now()) {
     sb.from("rate_limits").select("bucket,count").eq("window_start", hour),
     sb.from("cases").select("id", { count: "exact", head: true }).eq("is_sample", true),
     sb.from("complaints").select("level,status").gte("created_at", since.toISOString()).limit(10_000),
+    sb.from("telemetry").select("kind,name,value,rating,page,message,device,created_at").gte("created_at", since.toISOString()).order("created_at", { ascending: false }).limit(20_000),
   ]);
+  const tele = (telemetryQ.error ? [] : (telemetryQ.data ?? [])) as { kind: string; name: string; value: number | null; rating: string | null; page: string; message: string | null; device: string | null; created_at: string }[];
+  // Core Web Vitals at the 75th percentile (Google's assessment point), with the share of "good" visits.
+  const vitals = ["LCP", "INP", "CLS", "FCP", "TTFB"].map((name) => {
+    const v = tele.filter((t) => t.kind === "vital" && t.name === name && typeof t.value === "number");
+    const mob = v.filter((t) => t.device === "mobile");
+    return {
+      name,
+      samples: v.length,
+      p75: quantile(v.map((t) => t.value!), 0.75),
+      p75Mobile: mob.length ? quantile(mob.map((t) => t.value!), 0.75) : null,
+      good: v.length ? v.filter((t) => t.rating === "good").length / v.length : 0,
+    };
+  });
+  const clientErrors = tele.filter((t) => t.kind === "error");
   const complaints = complaintsQ.error ? [] : (complaintsQ.data ?? []);
   if (casesQ.error) throw new Error(`cases: ${casesQ.error.message}`);
 
@@ -131,6 +146,11 @@ export async function dashboardStats(range: Range, now = Date.now()) {
     errors: tally(cur.filter((r) => r.status === "error").map((r) => r.error ?? "unknown")),
     insurers: [...insurers.values()].sort((a, b) => b.n - a.n).slice(0, 6),
     needsCheck: done.filter((r) => r.needs_check).length,
+    monitoring: {
+      vitals,
+      errorCount: clientErrors.length,
+      recentErrors: clientErrors.slice(0, 6).map((e) => ({ page: e.page, message: e.message ?? "", at: e.created_at })),
+    },
     complaints: {
       total: complaints.length,
       delivered: complaints.filter((c) => c.status === "sent").length,

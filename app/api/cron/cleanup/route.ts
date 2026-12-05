@@ -22,6 +22,7 @@ export async function GET(req: NextRequest) {
   const { data: gone } = await sb.from("cases").delete().eq("is_sample", false).lt("created_at", cutoff).select("id");
   // Cases stuck mid-analysis for over an hour are marked as failed.
   await sb.from("cases").update({ status: "error", error: "timeout" }).in("status", ["new", "reading", "checking", "writing"]).lt("updated_at", new Date(Date.now() - 3_600_000).toISOString());
+  await sb.from("telemetry").delete().lt("created_at", cutoff); // monitoring data is kept 30 days
   const reminders = await sendEscalationReminders().catch(() => ({ checked: 0, sent: 0 }));
   return NextResponse.json({ files_removed: files, cases_removed: gone?.length ?? 0, reminders });
 }

@@ -12,7 +12,8 @@ export function Hero() {
   const { d, lang } = useI18n();
   const h = d.home.hero2;
   const reduce = useReducedMotion();
-  const rise = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease, delay } });
+  // Slide only, no fade: the text is painted with the first HTML, so it counts for LCP straight away.
+  const rise = (delay: number) => (reduce ? {} : { initial: { y: 14 }, animate: { y: 0 }, transition: { duration: 0.6, ease, delay } });
 
   return (
     <section className="hero2" aria-labelledby="hero-h">

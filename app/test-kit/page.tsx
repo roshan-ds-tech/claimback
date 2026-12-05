@@ -124,7 +124,7 @@ export default function TestKitPage() {
             How ClaimBack decides <Ic d={P.arrow} />
           </Link>
         </div>
-        <pre className="tk2-term" aria-label="Test run output">
+        <pre className="tk2-term" aria-label="Test run output" tabIndex={0}>
           <span className="t-dim">$ npm run test:kit</span>
           {"\n"}
           <span className="t-dim">Running 6 test-kit case(s) against https://claimback-plum.vercel.app</span>
