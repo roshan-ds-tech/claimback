@@ -45,6 +45,21 @@ const STACK = [
   ["Hosting and quality", "Vercel (Mumbai region), GitHub Actions CI, 90 automated tests and a live end-to-end test kit"],
 ];
 
+/** One section: title (and optional kicker) in a left column, content on the right. */
+function Sec({ id, kicker, title, children }: { id: string; kicker?: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="ab-sec">
+      <div className="ab-side">
+        {kicker && <p className="eyebrow">{kicker}</p>}
+        <h2 id={id} className="h3">
+          {title}
+        </h2>
+      </div>
+      <div className="ab-main">{children}</div>
+    </section>
+  );
+}
+
 /** About: what ClaimBack is, in simple words for people and in detail for technical and AI reviewers. */
 export default function AboutPage() {
   return (
@@ -67,8 +82,7 @@ export default function AboutPage() {
           </div>
         </header>
 
-        <section aria-labelledby="ab-how" className="ab-sec">
-          <h2 id="ab-how" className="h3">How it works, in 3 steps</h2>
+        <Sec id="ab-how" title="How it works, in 3 steps">
           <ol className="ab-steps">
             {STEPS.map((s) => (
               <li key={s.n} className="card card-pad">
@@ -78,18 +92,16 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
-        </section>
+        </Sec>
 
-        <section aria-labelledby="ab-trust" className="ab-sec ab-trust">
-          <h2 id="ab-trust" className="h3">Why the answer can be trusted</h2>
-          <p className="lead">
+        <Sec id="ab-trust" title="Why the answer can be trusted">
+          <p className="ab-trust">
             <b>AI reads and writes. Rules decide.</b> Gemini turns the documents into text and explains the result in simple words. The verdict itself comes from fixed rules based on IRDAI
             regulations, so the same papers always get the same answer, and every reason points to a real line in the family’s own documents.
           </p>
-        </section>
+        </Sec>
 
-        <section aria-labelledby="ab-feat" className="ab-sec">
-          <h2 id="ab-feat" className="h3">What families get</h2>
+        <Sec id="ab-feat" title="What families get">
           <ul className="ab-feats">
             {FEATURES.map(([t, d]) => (
               <li key={t}>
@@ -100,13 +112,11 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Sec>
 
         <hr className="divider" />
 
-        <section aria-labelledby="ab-tech" className="ab-sec">
-          <p className="eyebrow">For technical reviewers</p>
-          <h2 id="ab-tech" className="h3">Architecture</h2>
+        <Sec id="ab-tech" kicker="For technical reviewers" title="Architecture">
           <ol className="ab-pipe">
             <li>
               <b>Upload.</b> The browser uploads files straight to private Supabase Storage with signed URLs. Files are typed by their first bytes, and deleted as soon as reading ends.
@@ -184,7 +194,7 @@ export default function AboutPage() {
             </a>
             , a machine-readable summary at <a href="/llms.txt">/llms.txt</a>, and live system health at <a href="/api/health">/api/health</a>.
           </p>
-        </section>
+        </Sec>
       </article>
     </div>
   );

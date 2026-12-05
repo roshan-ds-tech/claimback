@@ -1755,15 +1755,18 @@ html:is([lang="kn"], [lang="hi"]) .line-mask { padding: 0.14em 0 0.16em; margin:
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
 
 /* About (/about) */
-.ab { padding-top: 64px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 48px; max-width: 980px; }
+.ab { padding-top: 64px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 64px; }
 .ab-head { display: flex; flex-direction: column; gap: 18px; }
-.ab-head .lead { max-width: 64ch; }
-.ab-sec { display: flex; flex-direction: column; gap: 18px; }
+.ab-head .lead { max-width: 68ch; }
+.ab-head .h2 { max-width: 22ch; }
+/* Editorial layout: section title on the left, content on the right; nothing centred. */
+.ab-sec { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px 56px; align-items: start; }
+.ab-side { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 8px; }
+.ab-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .ab-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ab-steps li { display: flex; flex-direction: column; gap: 10px; }
 .ab-n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
-.ab-trust { padding: 24px; border-radius: 20px; background: var(--text); color: var(--bg); }
-.ab-trust .lead { color: inherit; opacity: 0.9; max-width: none; }
+.ab-trust { padding: 24px 28px; border-left: 4px solid var(--accent); border-radius: 0 16px 16px 0; background: var(--surface-2); font-size: 19px; line-height: 1.6; max-width: 70ch; }
 .ab-feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
 .ab-feats li { display: flex; gap: 10px; align-items: flex-start; }
 .ab-feats .ic { flex: none; margin-top: 3px; width: 18px; height: 18px; }
@@ -1782,8 +1785,11 @@ html:is([lang="kn"], [lang="hi"]) .line-mask { padding: 0.14em 0 0.16em; margin:
 .ab-stack dt { font-weight: 700; }
 .ab-stack dd { margin: 0; color: var(--muted); }
 .ab-links a { color: var(--text); font-weight: 600; }
+@media (max-width: 1000px) {
+  .ab-sec { grid-template-columns: minmax(0, 1fr); }
+  .ab-side { position: static; }
+}
 @media (max-width: 760px) {
   .ab-steps, .ab-feats { grid-template-columns: minmax(0, 1fr); }
   .ab-stack div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
-.ab-trust h2, .ab-trust .h3 { color: var(--bg); }
