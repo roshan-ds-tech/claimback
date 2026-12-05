@@ -4,6 +4,7 @@
  * → compare verdict and reason with lib/testkit.ts. Exits non-zero if any case differs.
  *   npm run test:kit                 all 6 cases against https://claimback-plum.vercel.app
  *   BASE_URL=http://localhost:3001 npm run test:kit -- tc2 tc4
+ *   KIT_EMAIL=you@gmail.com npm run test:kit -- tc2   (the demo complaints' copies are emailed to you)
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -65,7 +66,7 @@ async function runCase(c: (typeof TESTKIT)[number]) {
   const filed: string[] = [];
   for (const level of ["company", "bima_bharosa"] as const) {
     const form = new FormData();
-    form.set("payload", JSON.stringify({ level, name: "Test Judge", email: "judge@example.com", body: view.letter?.body ?? "", attachLetterPdf: true, consent: true }));
+    form.set("payload", JSON.stringify({ level, name: "Test Judge", email: process.env.KIT_EMAIL ?? "judge@example.com", body: view.letter?.body ?? "", attachLetterPdf: true, consent: true }));
     form.append("files", new Blob([new Uint8Array(files[0].bytes)], { type: "application/pdf" }), files[0].name);
     const res = await fetch(`${BASE}/api/cases/${id}/complaint`, { method: "POST", headers: { cookie: headers.cookie, origin: BASE }, body: form });
     const j = await res.json().catch(() => ({}));
