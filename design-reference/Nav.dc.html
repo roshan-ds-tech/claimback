@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack navbar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}" style="min-height: 0; background: transparent">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav-bar">
+<div class="wrap nav">
+<a class="logo" href="Main.dc.html" aria-label="ClaimBack, home">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" style="fill: var(--accent)"></rect><path d="M11.5 8.5h7.5l4.5 4.5v12.5h-12z" style="fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linejoin: round"></path><path d="M14.5 18.5l2.2 2.2 4.3-4.7" style="fill: none; stroke: var(--accent-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+<span>ClaimBack</span>
+</a>
+<nav aria-label="Main" class="hide-sm" style="margin-left: 12px">
+<ul class="tube">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<li><a href="{{l.href}}" class="{{l.cls}}" aria-current="{{l.current}}">{{l.label}}</a></li>
+</sc-for>
+</ul>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+<div class="seg hide-sm" role="group" aria-label="Language">
+<sc-for list="{{langs}}" as="g" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{g.pressed}}" lang="{{g.code}}" onClick="{{g.pick}}">{{g.label}}</button>
+</sc-for>
+</div>
+<button type="button" class="icon-btn" aria-label="{{themeLabel}}" onClick="{{toggleTheme}}">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+</sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+</sc-if>
+</button>
+<a class="btn btn-primary btn-sm hide-sm" href="Check.dc.html">Check my rejection</a>
+<button type="button" class="icon-btn show-sm" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}">
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+</sc-if>
+<sc-if value="{{menuClosed}}" hint-placeholder-val="{{ true }}">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</sc-if>
+</button>
+</div>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="sheet">
+<nav aria-label="Mobile">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<a class="item" href="{{l.href}}" aria-current="{{l.current}}"><span>{{l.label}}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+</sc-for>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px">
+<span class="label muted">Language</span>
+<div class="seg" role="group" aria-label="Language" style="align-self: flex-start">
+<sc-for list="{{langs}}" as="g" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{g.pressed}}" lang="{{g.code}}" onClick="{{g.pick}}">{{g.label}}</button>
+</sc-for>
+</div>
+</div>
+<a class="btn btn-primary btn-block" href="Check.dc.html" style="margin-top: 24px">Check my rejection</a>
+</div>
+</sc-if>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"current":{"editor":"enum","options":["home","rights","cases","check","result","policy"],"default":"home"},"lang":{"editor":"enum","options":["en","kn","hi"],"default":"en"},"onToggleTheme":{"editor":null},"onLang":{"editor":null},"$preview":{"width":1440,"height":96}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { menu: false, theme: null, lang: null };
+  }
+  renderVals() {
+    const theme = this.props.onToggleTheme ? (this.props.theme ?? 'light') : (this.state.theme ?? this.props.theme ?? 'light');
+    const lang = this.props.onLang ? (this.props.lang ?? 'en') : (this.state.lang ?? this.props.lang ?? 'en');
+    const current = this.props.current ?? 'home';
+    const items = [
+      { key: 'how', label: 'How it works', href: current === 'home' ? '#how' : 'Main.dc.html' },
+      { key: 'rights', label: 'Your rights', href: 'Rights.dc.html' },
+      { key: 'cases', label: 'My cases', href: 'Cases.dc.html' }
+    ];
+    const links = items.map((i) => ({ ...i, cls: i.key === current ? 'on' : '', current: i.key === current ? 'page' : undefined }));
+    const langs = [
+      { code: 'en', label: 'EN' },
+      { code: 'kn', label: 'ಕನ್ನಡ' },
+      { code: 'hi', label: 'हिंदी' }
+    ].map((g) => ({ ...g, pressed: g.code === lang ? 'true' : 'false', pick: () => { if (this.props.onLang) { this.props.onLang(g.code); } else { this.setState({ lang: g.code }); } } }));
+    const isDark = theme === 'dark';
+    return {
+      theme, links, langs, isDark, isLight: !isDark,
+      themeLabel: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+      menuOpen: this.state.menu, menuClosed: !this.state.menu,
+      menuLabel: this.state.menu ? 'Close menu' : 'Open menu',
+      toggleMenu: () => this.setState({ menu: !this.state.menu }),
+      toggleTheme: () => { if (this.props.onToggleTheme) { this.props.onToggleTheme(); } else { this.setState({ theme: isDark ? 'light' : 'dark' }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

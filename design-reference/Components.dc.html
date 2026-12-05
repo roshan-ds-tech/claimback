@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}" style="width: 1440px; min-height: 3000px; padding: 80px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 56px">
+<div class="row-between" style="align-items: end">
+<div class="stack-16" style="max-width: 820px">
+<p class="eyebrow">Deliverable 4 · Components</p>
+<h1 class="h2">Reusable parts, with variants and states</h1>
+<p class="lead">Names match the React components to build. Toggle the theme to check both.</p>
+</div>
+<div class="seg" role="group" aria-label="Preview theme"><button type="button" aria-pressed="{{lightOn}}" onClick="{{setLight}}">Light</button><button type="button" aria-pressed="{{darkOn}}" onClick="{{setDark}}">Dark</button></div>
+</div>
+
+<!-- Buttons -->
+<section class="card card-pad stack-24">
+<div class="row-between"><p class="h4">Button</p><span class="chip kbd">&lt;Button variant size /&gt;</span></div>
+<div style="display: grid; grid-template-columns: 140px repeat(5, minmax(0, 1fr)); gap: 16px; align-items: center">
+<span></span><span class="label muted">Default</span><span class="label muted">Hover</span><span class="label muted">Focus</span><span class="label muted">Pressed</span><span class="label muted">Disabled</span>
+<span class="label">primary</span>
+<span><span class="btn btn-primary">Check my case</span></span>
+<span><span class="btn btn-primary" style="background: var(--accent-hover)">Check my case</span></span>
+<span><span class="btn btn-primary" style="outline: 2px solid var(--text); outline-offset: 3px; box-shadow: 0 0 0 6px var(--accent)">Check my case</span></span>
+<span><span class="btn btn-primary" style="transform: scale(0.98)">Check my case</span></span>
+<span><span class="btn btn-primary" style="opacity: 0.4; cursor: not-allowed">Check my case</span></span>
+<span class="label">secondary</span>
+<span><span class="btn btn-secondary">Try a sample</span></span>
+<span><span class="btn btn-secondary" style="border-color: var(--text)">Try a sample</span></span>
+<span><span class="btn btn-secondary" style="outline: 2px solid var(--text); outline-offset: 3px; box-shadow: 0 0 0 6px var(--accent)">Try a sample</span></span>
+<span><span class="btn btn-secondary" style="transform: scale(0.98)">Try a sample</span></span>
+<span><span class="btn btn-secondary" style="opacity: 0.4">Try a sample</span></span>
+<span class="label">dark / ghost</span>
+<span><span class="btn btn-dark">I have sent it</span></span>
+<span><span class="btn btn-ghost" style="background: var(--surface-2)">Remove</span></span>
+<span><span class="btn btn-ghost">Remove</span></span>
+<span class="icon-btn" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+<span class="label muted" style="font-weight: 500">Heights: lg 58 · md 52 · sm 44</span>
+</div>
+</section>
+
+<div class="grid-2" style="gap: 24px; align-items: start">
+<!-- Badges -->
+<section class="card card-pad stack-24">
+<div class="row-between"><p class="h4">Verdict badge</p><span class="chip kbd">&lt;VerdictBadge verdict size /&gt;</span></div>
+<div class="stack-12">
+<div class="row" style="gap: 10px"><span class="badge badge-strong badge-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Strong case to appeal</span><span class="label muted">solid yellow · check-shield</span></div>
+<div class="row" style="gap: 10px"><span class="badge badge-worth badge-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4v19.6C7.6 20.4 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72z" style="fill: var(--accent); stroke: none"></path><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Worth appealing</span><span class="label muted">yellow outline · half shield</span></div>
+<div class="row" style="gap: 10px"><span class="badge badge-valid badge-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Rejection looks valid</span><span class="label muted">grey · info</span></div>
+</div>
+<hr class="divider">
+<div class="stack-12"><p class="label">Chips &lt;StageChip /&gt;</p><div class="row" style="gap: 8px"><span class="chip">Letter sent</span><span class="chip">Waiting for reply</span><span class="chip">Ombudsman</span><span class="chip chip-yellow">14 days left</span><span class="chip chip-yellow">Required</span><span class="chip">Better results</span></div></div>
+</section>
+
+<!-- Nav parts -->
+<section class="card card-pad stack-24">
+<div class="row-between"><p class="h4">Navigation parts</p><span class="chip kbd">&lt;SiteNav current /&gt;</span></div>
+<div class="stack-12"><p class="label">Tubelight links · active = yellow light bar</p><ul class="tube" style="align-self: flex-start"><li><a class="on" href="#" aria-current="page">How it works</a></li><li><a href="#">Your rights</a></li><li><a href="#">My cases</a></li></ul></div>
+<div class="stack-12"><p class="label">&lt;LanguageSwitch /&gt;</p><div class="seg" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="kn">ಕನ್ನಡ</button><button type="button" aria-pressed="false" lang="hi">हिंदी</button></div></div>
+<div class="stack-12"><p class="label">&lt;ThemeToggle /&gt; · follows system, remembers choice</p><div class="row" style="gap: 10px"><span class="icon-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span><span class="icon-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></span><span class="label muted">icon rotates 90° and cross-fades, 320 ms</span></div></div>
+</section>
+</div>
+
+<!-- Upload slot -->
+<section class="card card-pad stack-24">
+<div class="row-between"><p class="h4">Upload slot</p><span class="chip kbd">&lt;UploadSlot status="empty | uploading | ready | error" required /&gt;</span></div>
+<div class="grid-2" style="gap: 16px">
+<div class="slot"><span class="ic-box"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg></span><div class="stack-8" style="flex: 1"><div class="row" style="gap: 8px"><b>Policy document</b><span class="chip">Better results</span></div><p class="small muted">Empty · dashed border</p></div><span class="btn btn-secondary btn-sm">Choose file</span></div>
+<div class="slot"><span class="ic-box"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg></span><div class="stack-8" style="flex: 1"><b>Uploading</b><div class="progress"><span style="width: 64%"></span></div></div></div>
+<div class="slot done"><span class="ic-box yellow"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="stack-8" style="flex: 1"><b>Rejection letter</b><p class="small muted">rejection-letter.jpg · 1.4 MB · ready</p></div><span class="btn btn-ghost btn-sm">Remove</span></div>
+<div class="slot err"><span class="ic-box"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg></span><div class="stack-8" style="flex: 1"><b>Rejection letter</b><p class="error-text">Add a photo or PDF of the letter to continue.</p></div><span class="btn btn-secondary btn-sm">Choose file</span></div>
+</div>
+</section>
+
+<div class="grid-2" style="gap: 24px; align-items: start">
+<!-- Reason card -->
+<section class="card card-pad stack-16">
+<div class="row-between"><p class="h4">Reason item</p><span class="chip kbd">&lt;ReasonCard quote page onSeeLine /&gt;</span></div>
+<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px">
+<span style="width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-weight: 700">1</span>
+<div class="stack-12"><p style="font-weight: 700; font-size: 20px">Your policy has run for over 5 years</p><p class="muted small">After 5 years, they can't reject for non-disclosure unless they prove fraud.</p>
+<div class="quote"><p class="q">“<span class="hl">Policy start date: 12 March 2020.</span>”</p><div class="row-between"><span class="src">Policy schedule · page 1</span><span class="link label">See the line</span></div></div></div>
+</div>
+</section>
+<!-- Case card -->
+<section class="card card-pad stack-16">
+<div class="row-between"><p class="h4">Case card</p><span class="chip kbd">&lt;CaseCard stage deadline /&gt;</span></div>
+<div class="card card-pad stack-16" style="box-shadow: var(--shadow-2)">
+<div class="row-between"><span class="badge badge-worth">Worth appealing</span><span class="chip">Letter sent</span></div>
+<p class="h4">Room-rent cut</p>
+<div class="grid-2" style="gap: 12px"><div><p class="label muted" style="font-weight: 500">Disputed</p><p class="num" style="font-size: 26px">₹45,000</p></div><div><p class="label muted" style="font-weight: 500">Next deadline</p><p class="num" style="font-size: 26px">12 days</p></div></div>
+<div class="progress"><span style="width: 25%"></span></div>
+</div>
+<p class="small muted">Hover: lift 4 px + shadow-2. Whole card is one link.</p>
+</section>
+</div>
+
+<div class="grid-2" style="gap: 24px; align-items: start">
+<!-- Timeline -->
+<section class="card card-pad stack-16">
+<div class="row-between"><p class="h4">Timeline</p><span class="chip kbd">&lt;LadderTimeline active orientation /&gt;</span></div>
+<ol class="vline">
+<li class="vstep done"><span class="n"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div style="padding-top: 6px"><b>Done</b><p class="small muted">Black dot with tick</p></div></li>
+<li class="vstep on"><span class="n">2</span><div style="padding-top: 6px"><b>Active</b><p class="small muted">Yellow dot with soft halo</p></div></li>
+<li class="vstep"><span class="n">3</span><div style="padding-top: 6px"><b>Next</b><p class="small muted">Outline dot</p></div></li>
+</ol>
+</section>
+<!-- Verdict + rupee -->
+<section class="card card-pad stack-16">
+<div class="row-between"><p class="h4">Rupee bar</p><span class="chip kbd">&lt;RupeeBar claimed paid /&gt;</span></div>
+<div class="rbar"><span class="paid" style="width: 78.6%"></span><span class="cut" style="width: 21.4%"></span></div>
+<div class="row small muted" style="gap: 18px"><span class="row" style="gap: 8px"><span class="key" style="background: var(--text)"></span>Paid ₹1,65,000</span><span class="row" style="gap: 8px"><span class="key cut"></span>Disputed ₹45,000</span></div>
+<div class="rbar"><span class="cut-grey" style="width: 100%"></span></div>
+<p class="small muted">Disputed = striped yellow. Not covered = striped grey. The bar has a text label for screen readers.</p>
+<hr class="divider">
+<p class="label">Also: &lt;VerdictCard /&gt; &lt;DocViewer /&gt; &lt;AnalysingProgress /&gt; &lt;AppealLetter /&gt; &lt;Toast /&gt;. See the Result and Check pages.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: 'light' }; }
+  renderVals() {
+    const t = this.state.theme;
+    return { theme: t, lightOn: t === 'light' ? 'true' : 'false', darkOn: t === 'dark' ? 'true' : 'false', setLight: () => this.setState({ theme: 'light' }), setDark: () => this.setState({ theme: 'dark' }) };
+  }
+}
+</script>
+</body>
+</html>

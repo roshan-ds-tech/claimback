@@ -1,0 +1,727 @@
+{
+  "common": {
+    "cta": "Check my rejection",
+    "sample": "Try a sample case",
+    "disclaimer": "ClaimBack is not a lawyer. It helps you understand and complain.",
+    "skip": "Skip to content",
+    "back": "Back to home",
+    "verdict": {
+      "strong": "Strong case to appeal",
+      "worth": "Worth appealing",
+      "valid": "Rejection looks valid"
+    },
+    "verdictShort": {
+      "strong": "Strong case",
+      "worth": "Worth appealing",
+      "valid": "Looks valid"
+    },
+    "free": "Free",
+    "beware": "Beware of fake complaint websites. Use only these official links.",
+    "nalsa": "Free legal aid: NALSA, call 15100.",
+    "days": "{n} days",
+    "day": "1 day",
+    "today": "today",
+    "page": "page {n}",
+    "demo": "Demo case"
+  },
+  "nav": {
+    "how": "How it works",
+    "rights": "Your rights",
+    "cases": "My cases",
+    "home": "ClaimBack, home",
+    "language": "Language",
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "main": "Main",
+    "mobile": "Mobile"
+  },
+  "footer": {
+    "tagline": "Reads your insurance rejection letter, tells you if it's fair, and writes your complaint.",
+    "official": "Official links",
+    "bima": "IRDAI Bima Bharosa · 155255",
+    "ombudsman": "Insurance Ombudsman",
+    "consumer": "Consumer Commission (e-Jagriti)",
+    "helpline": "National Consumer Helpline · 1915",
+    "nalsa": "Free legal aid (NALSA) · 15100",
+    "policyholder": "IRDAI policyholder help",
+    "claimback": "ClaimBack",
+    "check": "Check my rejection",
+    "cases": "My cases",
+    "rights": "Know your rights",
+    "policy": "Before you buy",
+    "safe": "Stay safe",
+    "built": "Built with Gemini and Supabase"
+  },
+  "home": {
+    "kick": "Your claim",
+    "words": [
+      "rejected",
+      "reviewed",
+      "recovered"
+    ],
+    "h1": "Insurance claim rejected? Let’s check if it’s fair.",
+    "sub": "Upload the letter. We explain it in simple words, check it against your policy, and write your appeal.",
+    "trust": [
+      "Free",
+      "No sign-up",
+      "Files deleted after reading"
+    ],
+    "trustLabel": "What to expect",
+    "heroLabel": "Example: a rejection letter being read and checked",
+    "reading": "Reading your letter…",
+    "heroResult": "Your policy has run for 6 years. After 5 years, they can't reject for this unless it's fraud.",
+    "problem": {
+      "eyebrow": "The problem",
+      "big": "₹{n} crore",
+      "h2": "of health claims were rejected or cut in India in 2023–24. Most families never appeal.",
+      "ringLabel": "paid for every ₹1 claimed in 2023–24",
+      "cut": "₹15,100 cr",
+      "cutLabel": "cut using policy terms alone in 2023–24",
+      "source": "Source: IRDAI Annual Report 2023–24 (claims rejected ₹10,937 cr + disallowed ₹15,100 cr; 71.29% of claim value paid), as reported by"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "h2": "From confusing letter to clear answer, in three steps.",
+      "lead": "Most of it happens in about 20 seconds. You stay in control of what you send.",
+      "steps": [
+        {
+          "title": "Upload your letter",
+          "body": "Add the rejection letter. A phone photo works. Add your policy for better results."
+        },
+        {
+          "title": "We read and check it",
+          "body": "Our engine finds the reason, the matching policy line and the rules that apply."
+        },
+        {
+          "title": "Get your appeal",
+          "body": "See the verdict in plain words, with a ready letter and where to send it."
+        }
+      ],
+      "stepsLabel": "Steps",
+      "stage": "Step {n} of 3: {title}",
+      "scrollNote": "This plays as you scroll. Tap a step to jump to it.",
+      "plain": "In plain words",
+      "plainLine1": "They say you hid diabetes, a",
+      "plainLine2": ", when you bought the policy.",
+      "ped": "PED = an illness you had before buying the policy.",
+      "uploaded": "rejection-letter.jpg · uploaded",
+      "found": "What our engine found",
+      "foundReason": "Reason:",
+      "foundReasonV": "non-disclosure of an old illness",
+      "foundLine": "Policy line:",
+      "foundLineV": "Clause 4.1, page 7",
+      "foundRule": "Rule:",
+      "foundRuleV": "6 years of cover, so the 5-year rule applies",
+      "appeal": "Your appeal letter",
+      "ready": "Ready",
+      "pdf": "Download PDF",
+      "email": "Email it"
+    },
+    "get": {
+      "eyebrow": "What you get",
+      "h2": "One page that tells you where you stand.",
+      "tabs": "Parts of your result",
+      "feats": [
+        {
+          "title": "A clear verdict",
+          "body": "Strong, worth appealing, or looks valid. With the money at stake."
+        },
+        {
+          "title": "What the letter means",
+          "body": "Two lines in plain words. Jargon explained when you tap it."
+        },
+        {
+          "title": "Proof from your papers",
+          "body": "Up to 3 reasons, each quoting the exact line and page."
+        },
+        {
+          "title": "A ready appeal letter",
+          "body": "Edit it, then copy, download, email or share on WhatsApp."
+        }
+      ],
+      "pvSentence": "They rejected your full claim of ₹1,85,000. Your policy does not support this.",
+      "pvMeaningLabel": "What their letter means",
+      "pvMeaning": "They say you hid diabetes when you bought the policy. So they won't pay for your appendicitis surgery.",
+      "pvWhyLabel": "Why this may be wrong · 1 of 3",
+      "pvWhy": "Your policy has run for over 5 years",
+      "pvLetter": "Your appeal letter",
+      "pvReady": "Ready to send"
+    },
+    "decide": {
+      "eyebrow": "How ClaimBack decides",
+      "h2": "AI reads and explains. Our rules decide.",
+      "lead": "Gemini never makes the call. The verdict comes from fixed rules and your own documents, so it is never made up.",
+      "docs": "Your documents",
+      "docsSub": "Letter, policy, discharge",
+      "read": "Gemini reads",
+      "readSub": "Photos become text",
+      "classifier": "Classifier",
+      "classifierSub": "Names the reason",
+      "search": "Clause search",
+      "searchSub": "Finds the policy line",
+      "rules": "Rules engine",
+      "rulesSub": "Checks the 5-year rule",
+      "engine": "Our engine decides",
+      "explain": "Gemini explains",
+      "explainSub": "Plain words, your letter",
+      "verdict": "Your verdict",
+      "verdictSub": "With proof from your papers",
+      "p1": "Every reason quotes a real line, with its page",
+      "p2": "Same documents, same verdict, every time"
+    },
+    "ladder": {
+      "eyebrow": "Where to complain",
+      "h2": "Four free steps up. Start at the bottom.",
+      "note": "If one level says no, climb to the next. Tap a step to see when to use it.",
+      "label": "Complaint levels",
+      "when": "When to use it",
+      "deadline": "Deadline",
+      "cost": "Cost",
+      "phone": "Phone",
+      "writes": "ClaimBack writes this letter for you.",
+      "legal": "Free legal aid:",
+      "legalV": "NALSA, call 15100",
+      "beware": "Beware of fake complaint websites.",
+      "bewareV": "Use only these official links.",
+      "stairs": [
+        {
+          "title": "Insurance company",
+          "what": "Send your appeal to their grievance officer.",
+          "when": "Always start here.",
+          "deadline": "They should reply in about 2 weeks.",
+          "cost": "Free",
+          "phone": "On your letter"
+        },
+        {
+          "title": "IRDAI Bima Bharosa",
+          "what": "Complain to the insurance regulator, online or by phone.",
+          "when": "No reply in about 2 weeks, or you disagree with it.",
+          "deadline": "After the insurer’s reply",
+          "cost": "Free",
+          "phone": "155255 · 1800 4254 732"
+        },
+        {
+          "title": "Insurance Ombudsman",
+          "what": "An independent officer decides. No lawyer needed, and the decision binds the insurer.",
+          "when": "Still unhappy. Claims up to ₹50 lakh.",
+          "deadline": "Within 1 year of the insurer’s final reply",
+          "cost": "Free",
+          "phone": "Listed on the website"
+        },
+        {
+          "title": "Consumer Commission",
+          "what": "File a consumer case online through e-Jagriti.",
+          "when": "You want a binding order or compensation, or the claim is above ₹50 lakh.",
+          "deadline": "Within 2 years",
+          "cost": "Small fee; check on the portal",
+          "phone": "Consumer helpline 1915"
+        }
+      ],
+      "q1": "Have you written to the insurer yet?",
+      "q2": "Did they reply?",
+      "q3": "Is the claim above ₹50 lakh?",
+      "yes": "Yes",
+      "no": "No",
+      "notYet": "Not yet",
+      "replied": "Yes, still no",
+      "noReply": "No reply in 2 weeks",
+      "waiting": "Still waiting",
+      "rec": "Your next step",
+      "skip": "Not for you",
+      "later": "Later",
+      "done": "Done",
+      "sentOn": "Sent on",
+      "replyBy": "Reply due",
+      "fileBy": "File by",
+      "pick": "Answer two quick questions. We show where to go next.",
+      "day0": "If you send it today"
+    },
+    "privacy": {
+      "eyebrow": "Privacy",
+      "h2": "Your papers stay yours.",
+      "items": [
+        {
+          "title": "No sign-up",
+          "body": "No account, no password, no email."
+        },
+        {
+          "title": "Files deleted after reading",
+          "body": "We keep the result, never your files."
+        },
+        {
+          "title": "Aadhaar and phone numbers hidden",
+          "body": "Masked before anything is saved."
+        },
+        {
+          "title": "Delete your case any time",
+          "body": "One button removes it for good."
+        }
+      ],
+      "label": "Example: personal numbers being hidden",
+      "deleted": "deleted after reading"
+    },
+    "samples": {
+      "eyebrow": "Try a sample case",
+      "h2": "See a result in one click.",
+      "sub": "Made-up people and a demo insurer. No upload needed.",
+      "tabs": "Sample cases",
+      "open": "Open this sample",
+      "download": "Download the sample letter (PDF)"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "h2": "Good to know",
+      "sub": "Still unsure? Free legal aid is on 15100.",
+      "items": [
+        {
+          "q": "Is it free?",
+          "a": "Yes. ClaimBack is free. Complaining to your insurer, IRDAI and the Ombudsman is free too."
+        },
+        {
+          "q": "Is it a lawyer?",
+          "a": "No. It helps you understand the letter and write your complaint. For free legal advice, call NALSA on 15100."
+        },
+        {
+          "q": "Will I win?",
+          "a": "We can't promise that. We show how strong your case looks, and why, so you can decide."
+        },
+        {
+          "q": "Is my data safe?",
+          "a": "Files are deleted right after reading. Aadhaar and phone numbers are hidden. You can delete your case at any time."
+        },
+        {
+          "q": "Which insurers does it work with?",
+          "a": "Any health insurer in India. It reads the letter and policy you upload, whoever sent them."
+        }
+      ]
+    },
+    "final": {
+      "h2": "Got a rejection letter? Check it now.",
+      "lead": "It takes about a minute. You don't need to sign up.",
+      "marquee": [
+        "Free",
+        "No sign-up",
+        "Plain words",
+        "Your exact policy line",
+        "Ready appeal letter",
+        "Official links only",
+        "Files deleted after reading"
+      ]
+    },
+    "hero2": {
+      "eyebrow": "Health insurance · India",
+      "l1": "Claim rejected?",
+      "l2a": "Don’t accept it",
+      "l2b": "yet.",
+      "sub": "Upload the letter. In about 30 seconds you’ll know if it’s fair, what it means, and exactly what to send back.",
+      "cta": "Check my letter",
+      "example": "See a real example",
+      "proofTag": "Rules",
+      "proof": "Our rules decide. AI only reads and writes.",
+      "trust": [
+        "Free",
+        "No sign-up",
+        "Files deleted"
+      ],
+      "found": "Found in your policy",
+      "foundLine": "5 years of cover. They can’t reject for this unless it’s fraud.",
+      "ref": "Ref SHI/CL/2026/04812",
+      "date": "21 Nov 2026"
+    },
+    "statement": {
+      "eyebrow": "Why this exists",
+      "text": "Every year, families get a letter full of clauses they can’t read. Most never write back. In 2023–24, that silence was worth ₹26,000 crore.",
+      "hl": "₹26,000",
+      "s1": "paid for every ₹1 claimed",
+      "s2": "cut using policy terms alone",
+      "s3big": "₹0",
+      "s3": "to complain, at every level"
+    },
+    "bento": {
+      "eyebrow": "What you get",
+      "h2a": "Everything you need to",
+      "h2b": "fight back.",
+      "lead": "One page. No jargon. Every point backed by a line from your own papers.",
+      "c1t": "A clear verdict",
+      "c1d": "Strong, worth appealing, or fair. With the money at stake.",
+      "c2t": "Proof from your papers",
+      "c2d": "Each reason quotes the exact line and page. Tap to see it.",
+      "c3t": "Your letter, already written",
+      "c3d": "Polite, firm, and ready to email or download.",
+      "c4t": "Every deadline, tracked",
+      "c4d": "Tap “I sent it”. We count the days for you.",
+      "c4due": "Reply due",
+      "c5t": "Three languages",
+      "c5d": "English, ಕನ್ನಡ, हिंदी. Read aloud too.",
+      "c6t": "Never a guess",
+      "c6d": "Same papers, same verdict. Every time."
+    },
+    "final2": {
+      "a": "Claim it",
+      "b": "back.",
+      "lead": "It takes about a minute. It’s free. Nobody needs to know.",
+      "note": "No sign-up"
+    }
+  },
+  "check": {
+    "eyebrow": "Check my rejection",
+    "h1": "Upload your rejection letter.",
+    "lead": "Only the letter is needed. Your policy and discharge summary help us find more reasons.",
+    "missingTitle": "Please add the rejection letter.",
+    "missingBody": "It's the one file we need to check your case.",
+    "docs": "Your documents",
+    "slots": [
+      {
+        "title": "Rejection letter",
+        "tag": "Required",
+        "help": "The letter or email that rejected or cut your claim."
+      },
+      {
+        "title": "Policy document",
+        "tag": "Better results",
+        "help": "Your policy schedule and wording. Helps us quote the exact rule."
+      },
+      {
+        "title": "Hospital discharge summary",
+        "tag": "Better results",
+        "help": "Shows what you were treated for."
+      }
+    ],
+    "choose": "Choose file",
+    "chooseFor": "Choose file for {title}",
+    "camera": "Take a photo of {title}",
+    "remove": "Remove",
+    "removeFor": "Remove {title}",
+    "uploading": "Uploading",
+    "ready": "ready",
+    "slotError": "Add a photo or PDF of the letter to continue.",
+    "tooBig": "This file is over 20 MB. Try a smaller photo or the PDF.",
+    "badType": "Use a photo (JPG, PNG, HEIC) or a PDF.",
+    "uploadFailed": "Upload failed. Please try again.",
+    "photoTip": "Phone photos work. Lay the page flat and show all four corners.",
+    "amounts": "Amounts",
+    "optional": "(optional)",
+    "amountsHelp": "These help us show exactly how much was cut.",
+    "claimed": "How much did you claim?",
+    "claimedPh": "e.g. 2,10,000",
+    "paid": "How much did they pay?",
+    "paidPh": "Enter 0 if nothing",
+    "submit": "Check my case",
+    "privacy": "Files are deleted right after reading. Don't upload Aadhaar or bank details.",
+    "noBackend": "Uploads are switched off on this copy of ClaimBack. Try a sample case instead.",
+    "an": {
+      "eyebrow": "Checking your case",
+      "heads": [
+        "Reading your letter…",
+        "Checking your policy…",
+        "Writing your appeal…",
+        "Your result is ready."
+      ],
+      "time": "This takes about 20 seconds. Please keep this page open.",
+      "progress": "Overall progress",
+      "stages": [
+        {
+          "label": "Reading your letter…",
+          "sub": "Gemini turns your photo into text."
+        },
+        {
+          "label": "Checking your policy…",
+          "sub": "Our engine finds the reason and the rules."
+        },
+        {
+          "label": "Writing your appeal…",
+          "sub": "We explain it simply and draft your letter."
+        }
+      ],
+      "done": "Done",
+      "working": "Working",
+      "next": "Next",
+      "see": "See my result",
+      "good": "Good to know:",
+      "goodV": "complaining to your insurer is always free."
+    },
+    "err": {
+      "h1": "We couldn't read your letter.",
+      "body": "The photo may be blurry or cut off. Nothing was saved, so you can simply try again.",
+      "tips": [
+        "Lay the letter flat, in good light",
+        "Make sure all four corners show",
+        "Or upload the PDF from your email"
+      ],
+      "retry": "Try again",
+      "busy": "Too many checks in the last hour. Please try again later, or open a sample case.",
+      "generic": "Something went wrong on our side. Your files were deleted. Please try again."
+    }
+  },
+  "result": {
+    "caseLine": "Case {ref} · checked {date}",
+    "sampleLine": "Demo case · made-up people and insurer",
+    "read": "Read aloud",
+    "stop": "Stop reading",
+    "claimed": "You claimed",
+    "paid": "They paid",
+    "disputed": "Disputed",
+    "notCovered": "Not covered",
+    "barLabel": "Claimed {c}. Paid {p}. {l} {d}.",
+    "meaningH": "What their letter means",
+    "termsHelp": "Words from your letter. Tap one to see what it means.",
+    "whyH": "Why this may be wrong",
+    "whyValidH": "Why it looks valid",
+    "whySub": "{n} reasons, each from your own documents.",
+    "whySub1": "1 reason, from your own documents.",
+    "whyValidSub": "We checked your policy. The rule they used is real and clear.",
+    "checkNote": "Our engine and the AI read the reason differently, so please check the letter yourself.",
+    "seeLine": "See the line",
+    "src": {
+      "letter": "Rejection letter",
+      "policy": "Your policy",
+      "discharge": "Discharge summary"
+    },
+    "tipTitle": "When it could still be covered",
+    "tipBody": "If the surgery repaired damage from an accident, a burn or cancer, ask your doctor for a note. Then ask for a review.",
+    "next": {
+      "eyebrow": "Your next step",
+      "company": "Send this letter to the insurer's grievance officer.",
+      "companySub": "It's free. They should reply in about 2 weeks.",
+      "bima_bharosa": "Complain on IRDAI Bima Bharosa.",
+      "bima_bharosaSub": "It's free. Paste this text into the portal, or call 155255.",
+      "ombudsman": "Write to the Insurance Ombudsman.",
+      "ombudsmanSub": "It's free, and you don't need a lawyer.",
+      "letterLabel": "Your letter. You can edit it.",
+      "brackets": "Fill in the parts in [brackets] before sending.",
+      "email": "Email it",
+      "pdf": "Download PDF",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "whatsapp": "Share on WhatsApp",
+      "emailTo": "Email goes to {email}, taken from your letter.",
+      "emailNone": "We couldn't find a grievance email in your letter. Add the address in your email app.",
+      "level": "Letter for",
+      "levels": {
+        "company": "Insurance company",
+        "bima_bharosa": "Bima Bharosa",
+        "ombudsman": "Ombudsman"
+      },
+      "lang": "Language",
+      "making": "Writing your letter…",
+      "sentQ": "Sent it?",
+      "sentHelp": "We'll track the 2-week reply deadline for you.",
+      "sent": "I have sent it",
+      "replied": "They replied, or said no",
+      "tracker": "Deadline tracker",
+      "left": "{n} days left",
+      "overdue": "Reply is overdue",
+      "steps": {
+        "sent": "Letter sent",
+        "wait": "Waiting for their reply",
+        "waitBy": "They should reply by {date}.",
+        "after": "No reply, or still no?",
+        "afterBody": "Go to IRDAI Bima Bharosa. We'll remind you.",
+        "replied": "They replied",
+        "ombudsmanBy": "File with the Ombudsman by {date}.",
+        "consumerBy": "Or the Consumer Commission by {date}."
+      },
+      "calendar": "Add to calendar",
+      "seeCases": "See My cases"
+    },
+    "valid": {
+      "eyebrow": "What you can do now",
+      "h": "We know this isn't the answer you hoped for.",
+      "sub": "You can still ask questions. Here is what may help.",
+      "items": [
+        {
+          "title": "Ask your doctor for a note",
+          "body": "If the treatment was needed after an accident, burn or cancer, a note can change the answer."
+        },
+        {
+          "title": "Ask them to explain in writing",
+          "body": "You have the right to a clear reason. We can draft a short request."
+        },
+        {
+          "title": "Talk to someone for free",
+          "body": "NALSA legal aid: call 15100."
+        }
+      ],
+      "draft": "Draft a review request",
+      "another": "Check another letter"
+    },
+    "ladder": {
+      "h": "If they still say no",
+      "sub": "Next levels, with deadlines and costs",
+      "bima": "IRDAI Bima Bharosa",
+      "bimaWhen": "When: no reply in about 2 weeks, or you disagree with it.",
+      "bimaMeta": "Deadline: after the insurer's reply · Cost: free",
+      "omb": "Insurance Ombudsman",
+      "ombWhen": "When: still unhappy. Handles claims up to ₹50 lakh.",
+      "ombMeta": "Deadline: within 1 year of the insurer's final reply · Cost: free, no lawyer",
+      "ombNo": "Your disputed amount is above ₹50 lakh, so the Ombudsman can't take it. Use the Consumer Commission.",
+      "con": "Consumer Commission",
+      "conWhen": "When: you want a binding order or compensation.",
+      "conMeta": "Deadline: within 2 years · Cost: small fee; check on the portal",
+      "foot": "Free legal aid: NALSA, call 15100. Use only these official links."
+    },
+    "docsH": "Documents to attach",
+    "docsSub": "{n} items · tick them off as you go",
+    "summary": "Case summary",
+    "insurer": "Insurer",
+    "patient": "Patient",
+    "claimNo": "Claim number",
+    "treatment": "Treatment",
+    "files": "Files we read",
+    "deleted": "Deleted after reading",
+    "save": "Saved to My cases",
+    "delete": "Delete this case",
+    "deleteConfirm": "Delete for good?",
+    "help": "Want a person to help?",
+    "helpBody": "Free legal aid from NALSA: 15100.",
+    "viewer": {
+      "lineHl": "Page {n} · line highlighted in yellow",
+      "close": "Close document",
+      "back": "Back to my result",
+      "of": "Page {n} of {m}"
+    },
+    "toast": {
+      "copied": "Letter copied",
+      "pdf": "Letter downloaded",
+      "email": "Opening your email app",
+      "calendar": "Calendar file downloaded",
+      "deleted": "Case deleted",
+      "sent": "We'll track your deadline",
+      "fail": "That didn't work. Please try again."
+    },
+    "loading": "Loading your result",
+    "notFound": {
+      "h": "We can't find this case.",
+      "body": "It may have been deleted, or the link may be wrong. Your files are never kept, so nothing is lost.",
+      "check": "Check a rejection",
+      "cases": "Go to My cases"
+    },
+    "docsList": {
+      "letter": "Rejection letter dated {date}",
+      "policy": "Policy schedule and wording",
+      "renewals": "Renewal receipts for each year",
+      "discharge": "Hospital discharge summary",
+      "bill": "Final hospital bill, item by item",
+      "id": "ID proof, with the Aadhaar number hidden",
+      "doctor": "Doctor's note, if the treatment was medically needed"
+    },
+    "onPage": "On this page",
+    "proof": "See the proof",
+    "hideProof": "Hide the proof",
+    "options": "Change",
+    "moreHelp": "More help",
+    "letterFor": "Letter to"
+  },
+  "cases": {
+    "eyebrow": "My cases",
+    "h1": "Track every appeal in one place.",
+    "sub": "Saved on this device only. No account needed.",
+    "new": "Check a new rejection",
+    "alert": "{who}'s case: the insurer should reply in {n} days. If not, go to Bima Bharosa.",
+    "alertOverdue": "{who}'s case: the reply is overdue. Go to Bima Bharosa now.",
+    "open": "Open",
+    "next": "Next deadline",
+    "none": "None yet",
+    "stage": {
+      "not_sent": "Ready to send",
+      "waiting_company": "Waiting for reply",
+      "company_replied": "Go to Bima Bharosa",
+      "waiting_irdai": "With IRDAI",
+      "at_ombudsman": "Ombudsman",
+      "analysing": "Checking",
+      "error": "Couldn't read"
+    },
+    "step": "Step {n} of 5",
+    "emptyH": "No cases yet.",
+    "emptyBody": "Check a rejection letter and we'll keep track of your deadlines here.",
+    "loading": "Loading your cases",
+    "save": {
+      "saveH": "Open your cases on another phone",
+      "saveBody": "Add your email. We send a link. No password.",
+      "savePh": "you@example.com",
+      "saveBtn": "Save with email",
+      "openBtn": "I already saved, send me a link",
+      "sent": "Check your inbox for a link from ClaimBack.",
+      "emailLabel": "Email address",
+      "bad": "Please enter a valid email.",
+      "fail": "That didn't work. Please try again in a minute.",
+      "saved": "Saved with {email}"
+    }
+  },
+  "rights": {
+    "eyebrow": "Know your rights",
+    "h1": "Six rules every policyholder should know.",
+    "lead": "These come from the insurance regulator and the law. Each card links to the official source, so you can check it yourself.",
+    "means": "What it means for you",
+    "rules": [
+      {
+        "tag": "Claims",
+        "title": "After 5 years of cover, “you didn’t tell us” is not enough",
+        "means": "If your policy ran 5 years without a break, they can’t reject for non-disclosure. Only proven fraud counts.",
+        "src": "IRDAI policyholder help"
+      },
+      {
+        "tag": "Waiting periods",
+        "title": "Old illnesses wait 3 years at most",
+        "means": "An illness you had before buying the policy must be covered after 3 years, at the latest.",
+        "src": "IRDAI policyholder help"
+      },
+      {
+        "tag": "Complaints",
+        "title": "Complaining to the insurer is always free",
+        "means": "You never pay to raise a grievance. They must reply and give reasons.",
+        "src": "IRDAI Bima Bharosa"
+      },
+      {
+        "tag": "Ombudsman",
+        "title": "The Ombudsman is free and binding",
+        "means": "No lawyer needed. Its decision binds the insurer. It handles claims up to ₹50 lakh.",
+        "src": "Council for Insurance Ombudsmen"
+      },
+      {
+        "tag": "Safety",
+        "title": "Use only official complaint websites",
+        "means": "Fake sites ask for fees or bank details. Official sites never charge to file a complaint.",
+        "src": "IRDAI official site"
+      },
+      {
+        "tag": "Help",
+        "title": "Free legal aid is one call away",
+        "means": "Call 15100 to speak to a lawyer through NALSA, for free.",
+        "src": "NALSA"
+      }
+    ],
+    "ctaH": "Think one of these rules was broken?",
+    "ctaBody": "Upload your letter. We'll check it against these rules in about a minute."
+  },
+  "policy": {
+    "eyebrow": "Before you buy",
+    "h1": "Check a policy before you buy it.",
+    "lead": "Upload the policy wording. We show the 5 things most likely to get a claim cut later.",
+    "soon": "Coming next",
+    "items": [
+      {
+        "title": "Room-rent cap",
+        "body": "A low cap can cut your whole bill, not just the room."
+      },
+      {
+        "title": "Waiting periods",
+        "body": "How long before old illnesses and some surgeries are covered."
+      },
+      {
+        "title": "Consumables",
+        "body": "Gloves, masks and kits are often not paid."
+      },
+      {
+        "title": "Sub-limits",
+        "body": "Caps on cataract, knee and other common surgeries."
+      },
+      {
+        "title": "Co-pay",
+        "body": "The share of every bill you must pay yourself."
+      }
+    ]
+  }
+}
