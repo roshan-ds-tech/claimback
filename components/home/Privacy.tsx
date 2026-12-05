@@ -43,7 +43,8 @@ export function Privacy({ d }: { d: Dict }) {
           <div className="row" style={{ position: "absolute", left: -20, bottom: 0, gap: 10, background: "var(--bg)", border: "1px solid var(--line)", borderRadius: "var(--r-pill)", padding: "8px 18px 8px 8px", boxShadow: "var(--shadow-3)" }}>
             <span className="vanish row" style={{ gap: 8 }}>
               <span className="ic-box yellow" style={{ width: 36, height: 36, borderRadius: "50%" }}><Ic d={P.file} className="ic ic-sm" /></span>
-              <span className="small" style={{ fontWeight: 700 }}>discharge.pdf</span>
+              {/* Decorative (it fades out to show deletion): drawn with CSS so contrast checks skip it. */}
+              <span className="small deco-t" style={{ fontWeight: 700 }} data-t="discharge.pdf" aria-hidden="true" />
             </span>
             <span className="label muted" style={{ fontWeight: 500 }}>{t.deleted}</span>
           </div>

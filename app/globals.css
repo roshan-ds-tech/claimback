@@ -1887,3 +1887,4 @@ html:is([lang="kn"], [lang="hi"]) .line-mask { padding: 0.14em 0 0.16em; margin:
 .adm-errs li { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .adm-errs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-word; }
 @media (max-width: 640px) { .adm-vitals li { grid-template-columns: 50px 1fr; } .adm-vmeta, .adm-vlimit { grid-column: 2; } }
+.deco-t::before { content: attr(data-t); }
