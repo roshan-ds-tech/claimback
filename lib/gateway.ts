@@ -9,7 +9,7 @@ import { SlidingWindowLimiter, clientIp, rateHeaders, type RateResult } from "./
  *   tracing     every request gets an x-request-id that the handlers log and return
  * Auth, ownership and per-user hourly limits stay in the handlers (lib/api.ts), close to the data.
  */
-export type RouteClass = "read" | "write" | "ai" | "public" | "ops";
+export type RouteClass = "read" | "write" | "ai" | "public" | "ops" | "auth";
 
 type Route = { name: string; pattern: RegExp; methods: string[]; cls: RouteClass; maxBody?: number };
 
@@ -20,6 +20,8 @@ export const ROUTES: Route[] = [
   { name: "health", pattern: /^\/api\/health(\/(live|ready))?$/, methods: ["GET"], cls: "ops" },
   { name: "cron.cleanup", pattern: /^\/api\/cron\/cleanup$/, methods: ["GET"], cls: "ops" },
   { name: "samples.get", pattern: /^\/api\/samples\/[a-z-]{1,40}$/, methods: ["GET"], cls: "public" },
+  { name: "admin.login", pattern: /^\/api\/admin\/login$/, methods: ["POST"], cls: "auth", maxBody: 1 * KB },
+  { name: "admin.logout", pattern: /^\/api\/admin\/logout$/, methods: ["POST"], cls: "write", maxBody: 1 * KB },
   { name: "cases.create", pattern: /^\/api\/cases$/, methods: ["POST"], cls: "write", maxBody: 16 * KB },
   { name: "cases.item", pattern: new RegExp(`^/api/cases/${ID}$`), methods: ["GET", "DELETE"], cls: "read" },
   { name: "cases.analyze", pattern: new RegExp(`^/api/cases/${ID}/analyze$`), methods: ["POST"], cls: "ai", maxBody: 1 * KB },
@@ -30,7 +32,7 @@ export const ROUTES: Route[] = [
 ];
 
 /** Requests per minute per IP, per instance. Generous for people, tight enough to blunt a script. */
-export const IP_LIMITS: Record<RouteClass, number> = { read: 120, write: 30, ai: 12, public: 240, ops: 120 };
+export const IP_LIMITS: Record<RouteClass, number> = { read: 120, write: 30, ai: 12, public: 240, ops: 120, auth: 8 };
 
 const limiters = Object.fromEntries(
   (Object.keys(IP_LIMITS) as RouteClass[]).map((c) => [c, new SlidingWindowLimiter(IP_LIMITS[c], 60_000)]),
