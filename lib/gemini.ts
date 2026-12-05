@@ -68,31 +68,46 @@ function thinkingFor(model: string) {
   return undefined;
 }
 
+/** Models that rejected our thinking setting (400): later calls skip it for them. */
+const noThinking = new Set<string>();
+
+/**
+ * One request = one breaker outcome: retries and model fallbacks inside a request don't each count as a failure.
+ * 400 with a thinking setting → same model again without it. 429 (quota is per model) or 404 → next model.
+ */
 async function generate(params: Omit<GenParams, "model">, timeoutMs: number, task: string) {
+  return gemini.exec(() => generateOnce(params, timeoutMs, task));
+}
+
+async function generateOnce(params: Omit<GenParams, "model">, timeoutMs: number, task: string) {
   let last: unknown;
-  for (const model of await models()) {
+  const list = await models();
+  for (const [mi, model] of list.entries()) {
+    const isLast = mi === list.length - 1;
     for (let attempt = 0; attempt < 3; attempt++) {
       const t0 = Date.now();
+      const thinking = noThinking.has(model) ? undefined : thinkingFor(model);
       try {
-        const thinking = thinkingFor(model);
-        const res = await gemini.exec(() =>
-          client().models.generateContent({
-            ...params,
-            model,
-            config: { ...params.config, ...(thinking ? { thinkingConfig: thinking } : {}), abortSignal: AbortSignal.timeout(timeoutMs) },
-          }),
-        );
-        console.log(JSON.stringify({ level: "info", msg: "gemini", task, model, attempt, ms: Date.now() - t0, tokens: res.usageMetadata?.totalTokenCount }));
+        const res = await client().models.generateContent({
+          ...params,
+          model,
+          config: { ...params.config, ...(thinking ? { thinkingConfig: thinking } : {}), abortSignal: AbortSignal.timeout(timeoutMs) },
+        });
+        console.log(JSON.stringify({ level: "info", msg: "gemini", task, model, attempt, thinking: Boolean(thinking), ms: Date.now() - t0, tokens: res.usageMetadata?.totalTokenCount }));
         return res;
       } catch (e) {
-        if (e instanceof CircuitOpenError) throw e; // fail fast; callers fall back
         last = e;
         const st = statusOf(e);
-        console.warn(JSON.stringify({ level: "warn", msg: "gemini failed", task, model, attempt, status: st ?? null, ms: Date.now() - t0 }));
+        console.warn(JSON.stringify({ level: "warn", msg: "gemini failed", task, model, attempt, status: st ?? null, ms: Date.now() - t0, reason: String((e as Error)?.message ?? "").slice(0, 160) }));
         if ((e as Error)?.name === "AbortError" || /aborted/i.test((e as Error)?.message ?? "")) throw e; // out of time: don't retry past the budget
-        if (st === 404 || st === 400) break; // try the next model (400 may be an unsupported feature on this model)
+        if (st === 400 && thinking) {
+          noThinking.add(model); // this model doesn't take our thinking setting: retry it plain
+          continue;
+        }
+        if (st === 404 || st === 400) break; // next model
+        if (st === 429 && !isLast) break; // quotas are per model: try the next one now
         if (st !== undefined && !RETRYABLE.has(st)) throw e;
-        if (attempt < 2) await sleep(800 * 2 ** attempt + Math.random() * 400);
+        if (attempt < 2) await sleep((st === 429 ? 4000 : 800) * 2 ** attempt + Math.random() * 400);
       }
     }
   }
