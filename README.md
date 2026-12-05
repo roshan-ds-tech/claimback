@@ -25,7 +25,33 @@ Rejection letters quote clauses most families can't read. Few know that complain
 2. **What the letter means**, in 2 lines, with tap-to-explain jargon.
 3. **Up to 3 reasons it may be wrong**, each quoting the exact line from *your own* document, with its page. **See the line** opens the page with that line highlighted.
 4. **A ready appeal letter** (company, Bima Bharosa or Ombudsman level; any of 3 languages): copy, PDF, email to the grievance officer found in your letter, or WhatsApp.
-5. **The next step**, the full complaint ladder, deadlines, an "I have sent it" tracker and a calendar reminder.
+5. **File the complaint from ClaimBack itself.** No other website: pick the insurer's grievance officer, IRDAI (`complaints@irdai.gov.in`) or one of the 17 Insurance Ombudsman offices (`bimalokpal.<city>@cioins.co.in`), add your name and email, review the letter, attach your papers, and send. Replies go straight to you, you get a copy, and the deadline tracker starts on its own.
+6. **The next step**, the full complaint ladder, deadlines, an "I have sent it" tracker and a calendar reminder.
+
+## Test kit for judges
+
+[`/test-kit`](https://claimback-plum.vercel.app/test-kit) has **6 complete claim files**. Each has a rejection or settlement letter, the insurance policy, a discharge summary and an **itemised hospital bill**, with the verdict ClaimBack should give:
+
+| # | Case | Expected | Rule |
+|---|---|---|---|
+| 1 | Non-disclosure of hypertension after 8 years of cover, treatment for dengue | Strong | R1 moratorium, R4 unrelated illness |
+| 2 | Road accident inside the 30-day initial waiting period | Strong | R3 accidents are exempt |
+| 3 | Pre-existing disease waiting period stretched to 48 months | Strong | R2 36-month cap |
+| 4 | Room-rent proportionate cut applied to medicines and the stent, with a lower room limit | Worth appealing | R5 |
+| 5 | Closed for missing pharmacy bills and reports | Worth appealing | R6 |
+| 6 | Cosmetic rhinoplasty, excluded in plain words | Looks valid | R8 |
+
+Upload the four PDFs of a case on **Check my claim**. `npm run make:testkit` rebuilds the PDFs from `lib/testkit.ts`. `npm run test:kit` runs all six end to end against the live site: sign-in, upload, analysis and verdict check. Filing a complaint on these demo cases never emails a real office.
+
+## Filing complaints from the portal
+
+`POST /api/cases/:id/complaint` (`lib/complaints.ts`, `lib/mailer.ts`):
+
+- **Recipients are fixed, never typed in.** The insurer's grievance address must come from the uploaded letter. IRDAI and Ombudsman addresses are built in. So the portal can't be used to email anyone else.
+- **The family is reply-to and in copy.** The email is sent as "<name> via ClaimBack". Up to 3 attachments (PDF or photo, 3.5 MB in total) are typed by their bytes, sent with the email and never stored. The letter can go as a PDF too.
+- **Every filing is recorded** in `complaints` (body masked) and adds the matching event (`sent_to_company`, `sent_to_irdai` or `sent_to_ombudsman`), so deadlines update. Limits: 6 per hour per user, 10 per case. The email provider sits behind a circuit breaker.
+- **Demo cases:** the made-up insurer is never really emailed at any level. Only the family's own copy is sent, marked DEMO.
+- **Delivery uses [Resend](https://resend.com).** Set `RESEND_API_KEY` and `COMPLAINT_FROM` (an address on a domain verified in Resend). Without them, real complaints return `mail_off`, and the page still offers "Email it", PDF and WhatsApp.
 
 ## How it works — our engine decides, Gemini reads and writes
 
@@ -155,6 +181,7 @@ Every route is also served under the versioned path `/api/v1/...` (the gateway r
 | `POST /api/cases/:id/analyze` | Runs the pipeline; streams `reading → checking → writing → done` (SSE) |
 | `GET / DELETE /api/cases/:id` | The case / delete it |
 | `POST /api/cases/:id/letter` | Letter for `{ level, language }` |
+| `POST /api/cases/:id/complaint` | Files the complaint by email to the insurer, IRDAI or an Ombudsman office (multipart: payload + up to 3 files) |
 | `POST /api/cases/:id/events` | "I sent it" / "they replied"; returns the next deadline |
 | `GET /api/cases/:id/calendar.ics` | Calendar reminder |
 | `GET/POST /api/cases/:id/letter.pdf` | Letter as PDF (Kannada/Hindi letters use the browser's print-to-PDF, which shapes Indic scripts correctly) |

@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "seed:examples": "tsx scripts/seed-examples.ts",
-    "make:samples": "tsx scripts/make-samples.ts"
+    "make:samples": "tsx scripts/make-samples.ts",
+    "make:testkit": "tsx scripts/make-testkit.ts",
+    "test:kit": "tsx scripts/run-testkit.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

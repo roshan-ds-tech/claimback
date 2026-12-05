@@ -52,7 +52,8 @@
     "rights": "Know your rights",
     "policy": "Before you buy",
     "safe": "Stay safe",
-    "built": "Built with Gemini and Supabase"
+    "built": "Built with Gemini and Supabase",
+    "testKit": "Test kit for judges"
   },
   "home": {
     "kick": "Your claim",
@@ -387,6 +388,11 @@
         "title": "Hospital discharge summary",
         "tag": "Better results",
         "help": "Shows what you were treated for."
+      },
+      {
+        "title": "Hospital bill",
+        "tag": "Better results",
+        "help": "The final itemised bill. Helps us check what was cut."
       }
     ],
     "choose": "Choose file",
@@ -477,7 +483,8 @@
     "src": {
       "letter": "Rejection letter",
       "policy": "Your policy",
-      "discharge": "Discharge summary"
+      "discharge": "Discharge summary",
+      "bill": "Hospital bill"
     },
     "tipTitle": "When it could still be covered",
     "tipBody": "If the surgery repaired damage from an accident, a burn or cancer, ask your doctor for a note. Then ask for a review.",
@@ -612,7 +619,92 @@
     "hideProof": "Hide the proof",
     "options": "Change",
     "moreHelp": "More help",
-    "letterFor": "Letter to"
+    "letterFor": "Letter to",
+    "file": {
+      "cta": "File complaint from ClaimBack",
+      "ctaH": "Send it from here",
+      "ctaSub": "We email your complaint to the right office for you. Replies come straight to your email. No other website needed.",
+      "close": "Close",
+      "h": "File your complaint",
+      "steps": [
+        "Where to send",
+        "Your details",
+        "Review and send"
+      ],
+      "to": "Send to",
+      "levels": {
+        "company": {
+          "t": "Insurance company",
+          "d": "Their grievance officer. Always start here."
+        },
+        "bima_bharosa": {
+          "t": "IRDAI, the insurance regulator",
+          "d": "If the insurer doesn't reply in 2 weeks, or you disagree with the reply."
+        },
+        "ombudsman": {
+          "t": "Insurance Ombudsman",
+          "d": "Free, and the decision binds the insurer. Claims up to ₹50 lakh."
+        }
+      },
+      "fromLetter": "from your rejection letter",
+      "noInsurerEmail": "We couldn't find a grievance email in your letter, so we can't send this one for you. Choose IRDAI, or email the insurer yourself.",
+      "notYet": "Opens after the insurer replies, or 30 days after you complain to them.",
+      "office": "Ombudsman office",
+      "officePick": "Choose the office for your state",
+      "officeHelp": "Complain to the office for the state where you live.",
+      "demoNote": "This is our made-up demo insurer, so nothing goes to a real company. If email is set up, you get a copy of exactly what would be sent.",
+      "name": "Your full name",
+      "nameHelp": "As on the policy.",
+      "email": "Your email",
+      "emailHelp": "Replies come straight to you, and you get a copy of the complaint.",
+      "phone": "Phone",
+      "reviewTo": "To",
+      "reviewReply": "Replies to",
+      "reviewCopy": "you get a copy",
+      "subject": "Subject",
+      "body": "Your complaint",
+      "bodyHelp": "You can edit anything before sending.",
+      "brackets": "Your letter still has [brackets]. Fill them in before sending.",
+      "attach": "Attach documents",
+      "attachHelp": "Add your rejection letter, policy and hospital bill: PDF or photo, up to 3 files and 3.5 MB in total. They go with the email and are not stored.",
+      "attachPdf": "Attach this letter as a PDF",
+      "addFile": "Add a file",
+      "remove": "Remove",
+      "consent": "These details are true. I ask ClaimBack to send this complaint to {to} on my behalf.",
+      "back": "Back",
+      "next": "Continue",
+      "send": "Send complaint",
+      "sending": "Sending…",
+      "sentH": "Complaint sent",
+      "sentBody": "Sent to {to} on {date}. A copy is in your inbox, and replies will come to {email}.",
+      "demoH": "Demo: not sent to an insurer",
+      "demoBody": "This case uses our made-up demo insurer, so we didn't email {to}. Everything else worked: the complaint is recorded and your tracker has moved on.",
+      "demoCopy": "We emailed you the exact complaint we would have sent, at {email}.",
+      "sample": "This is a sample case. Check your own letter to send a real complaint.",
+      "nextStep": "We've started the clock. If there's no reply by {date}, come back here and send it to IRDAI.",
+      "nextStepGeneric": "We've added this to your tracker on this page.",
+      "done": "Done",
+      "history": "Complaints sent from ClaimBack",
+      "status": {
+        "sent": "Delivered",
+        "demo": "Demo",
+        "failed": "Not sent"
+      },
+      "errors": {
+        "mail_off": "Sending from ClaimBack isn't switched on yet. Use “Email it” or download the PDF instead.",
+        "rate_limited": "You've sent several complaints in the last hour. Please try again a little later.",
+        "case_limit": "This case already has the most complaints we can send for it.",
+        "files_too_big": "The attachments are over 3.5 MB in total. Remove one or use smaller photos.",
+        "too_many_files": "Attach up to 3 files.",
+        "bad_file_type": "Attach PDFs or photos (JPG, PNG) only.",
+        "no_insurer_email": "We couldn't find the insurer's grievance email in your letter.",
+        "bad_office": "Choose the Ombudsman office for your state.",
+        "not_ready": "Your result isn't ready yet.",
+        "email_busy": "Email is busy right now. Please try again in a minute.",
+        "invalid": "Please check your details and try again.",
+        "generic": "Couldn't send. Please try again."
+      }
+    }
   },
   "cases": {
     "eyebrow": "My cases",

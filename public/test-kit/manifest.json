@@ -1,0 +1,183 @@
+[
+  {
+    "id": "tc1",
+    "title": "Old-illness rejection after 8 years of cover",
+    "expect": {
+      "verdict": "strong",
+      "reason": "non_disclosure",
+      "rules": [
+        "R1",
+        "R4"
+      ],
+      "why": "Over 60 months of continuous cover: non-disclosure can't be used without proven fraud (moratorium). Dengue is unrelated to hypertension."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc1-rejection-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc1-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc1-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc1-hospital-bill.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tc2",
+    "title": "Road accident in the first 30 days",
+    "expect": {
+      "verdict": "strong",
+      "reason": "initial_waiting",
+      "rules": [
+        "R3"
+      ],
+      "why": "The initial waiting period does not apply to accidents, and the policy says so in Clause 3.1."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc2-rejection-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc2-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc2-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc2-hospital-bill.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tc3",
+    "title": "Pre-existing disease waiting period stretched to 48 months",
+    "expect": {
+      "verdict": "strong",
+      "reason": "ped_waiting",
+      "rules": [
+        "R2"
+      ],
+      "why": "The waiting period for pre-existing diseases can't exceed 36 months, and this policy has run for 58 months."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc3-rejection-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc3-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc3-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc3-hospital-bill.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tc4",
+    "title": "Room-rent cut applied to the whole bill",
+    "expect": {
+      "verdict": "worth",
+      "reason": "room_rent_proportionate",
+      "rules": [
+        "R5"
+      ],
+      "why": "Proportionate deduction must not touch pharmacy, implants or consumables, and the schedule allows Rs 5,000 a day, not Rs 4,000."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc4-settlement-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc4-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc4-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc4-hospital-bill.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tc5",
+    "title": "Rejected for missing documents",
+    "expect": {
+      "verdict": "worth",
+      "reason": "missing_documents",
+      "rules": [
+        "R6"
+      ],
+      "why": "A claim can't be closed for missing papers without listing them; they can be submitted and the claim reopened."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc5-rejection-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc5-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc5-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc5-hospital-bill.pdf"
+      }
+    ]
+  },
+  {
+    "id": "tc6",
+    "title": "Cosmetic surgery, clearly excluded",
+    "expect": {
+      "verdict": "valid",
+      "reason": "exclusion",
+      "rules": [
+        "R8"
+      ],
+      "why": "The treatment is listed under the policy's permanent exclusions, and the hospital records it as cosmetic."
+    },
+    "files": [
+      {
+        "kind": "letter",
+        "file": "/test-kit/tc6-rejection-letter.pdf"
+      },
+      {
+        "kind": "policy",
+        "file": "/test-kit/tc6-policy.pdf"
+      },
+      {
+        "kind": "discharge",
+        "file": "/test-kit/tc6-discharge-summary.pdf"
+      },
+      {
+        "kind": "bill",
+        "file": "/test-kit/tc6-hospital-bill.pdf"
+      }
+    ]
+  }
+]

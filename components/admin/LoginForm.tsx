@@ -1,14 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Ic, P } from "../ui/icons";
 import { LogoMark } from "../ui/logomark";
 
 export function LoginForm({ enabled }: { enabled: boolean }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,20 +25,15 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
 
   return (
     <div className="adm-login">
-      <motion.div
-        className="adm-login-card"
-        initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div className="adm-login-card">
         <div className="adm-brand">
-          <LogoMark size={40} />
+          <LogoMark size={28} />
           <span>
-            ClaimBack <em>Admin</em>
+            ClaimBack <em>/ Admin</em>
           </span>
         </div>
         <h1>Sign in</h1>
-        <p className="muted">Usage, outcomes and system health. No personal data is shown.</p>
+        <p className="muted">For the ClaimBack team. Shows usage and system health, never personal data.</p>
         {enabled ? (
           <form onSubmit={submit} className="adm-form" noValidate>
             <label htmlFor="adm-pw">Admin password</label>
@@ -65,9 +58,8 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
                 {error}
               </p>
             )}
-            <button type="submit" className="btn btn-primary btn-block" disabled={busy || !password}>
+            <button type="submit" className="adm-submit" disabled={busy || !password}>
               {busy ? "Signing in…" : "Sign in"}
-              {!busy && <Ic d={P.arrow} />}
             </button>
           </form>
         ) : (
@@ -79,7 +71,7 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
         <Link href="/" className="adm-back">
           ← Back to ClaimBack
         </Link>
-      </motion.div>
+      </div>
     </div>
   );
 }

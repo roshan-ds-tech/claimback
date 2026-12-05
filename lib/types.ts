@@ -14,7 +14,7 @@ export type ReasonType = (typeof REASON_TYPES)[number];
 export type Lang = "en" | "kn" | "hi";
 export const LANGS: Lang[] = ["en", "kn", "hi"];
 
-export type DocKind = "letter" | "policy" | "discharge";
+export type DocKind = "letter" | "policy" | "discharge" | "bill";
 
 export type Quote = { doc: DocKind; page: number | null; text: string };
 
@@ -127,4 +127,6 @@ export type CaseView = {
   docs: { kind: DocKind; name: string; pages: { page: number; text: string }[] }[];
   created_at: string;
   error?: string | null;
+  /** Complaints filed from ClaimBack for this case, newest first. */
+  complaints?: { level: Level; recipient: string; status: "sent" | "demo" | "failed"; created_at: string }[];
 };

@@ -60,7 +60,7 @@ export async function dashboardStats(range: Range, now = Date.now()) {
   const before = new Date(now - 2 * range * DAY);
   const hour = new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString();
 
-  const [casesQ, totalQ, lettersQ, eventsQ, ratesQ, samplesQ] = await Promise.all([
+  const [casesQ, totalQ, lettersQ, eventsQ, ratesQ, samplesQ, complaintsQ] = await Promise.all([
     sb
       .from("cases")
       .select("id,status,verdict,reason_type,reason_confidence,needs_check,language,insurer,disputed_amount,error,created_at,analysis_ms")
@@ -73,7 +73,9 @@ export async function dashboardStats(range: Range, now = Date.now()) {
     sb.from("case_events").select("case_id,type,created_at").gte("created_at", since.toISOString()).limit(10_000),
     sb.from("rate_limits").select("bucket,count").eq("window_start", hour),
     sb.from("cases").select("id", { count: "exact", head: true }).eq("is_sample", true),
+    sb.from("complaints").select("level,status").gte("created_at", since.toISOString()).limit(10_000),
   ]);
+  const complaints = complaintsQ.error ? [] : (complaintsQ.data ?? []);
   if (casesQ.error) throw new Error(`cases: ${casesQ.error.message}`);
 
   const all = (casesQ.data ?? []) as Row[];
@@ -129,6 +131,11 @@ export async function dashboardStats(range: Range, now = Date.now()) {
     errors: tally(cur.filter((r) => r.status === "error").map((r) => r.error ?? "unknown")),
     insurers: [...insurers.values()].sort((a, b) => b.n - a.n).slice(0, 6),
     needsCheck: done.filter((r) => r.needs_check).length,
+    complaints: {
+      total: complaints.length,
+      delivered: complaints.filter((c) => c.status === "sent").length,
+      byLevel: tally(complaints.map((c) => c.level as string)),
+    },
     funnel: [
       { key: "created", n: cur.length },
       { key: "analysed", n: done.length },

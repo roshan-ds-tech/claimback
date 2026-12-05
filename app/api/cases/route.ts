@@ -9,7 +9,7 @@ const Body = z.object({
   claimed_amount: z.number().int().min(0).max(10_000_000_000).nullable().optional(),
   approved_amount: z.number().int().min(0).max(10_000_000_000).nullable().optional(),
   files: z
-    .array(z.object({ kind: z.enum(["letter", "policy", "discharge"]), name: z.string().min(1).max(200), type: z.string().max(100), size: z.number().int().min(1).max(20 * 1024 * 1024) }))
+    .array(z.object({ kind: z.enum(["letter", "policy", "discharge", "bill"]), name: z.string().min(1).max(200), type: z.string().max(100), size: z.number().int().min(1).max(20 * 1024 * 1024) }))
     .min(1)
     .max(3)
     .refine((f) => f.some((x) => x.kind === "letter"), "letter required")

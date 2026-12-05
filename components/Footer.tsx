@@ -32,6 +32,7 @@ export function Footer({ d }: { d: Dict }) {
             <Link className="small" href="/cases">{d.footer.cases}</Link>
             <Link className="small" href="/rights">{d.footer.rights}</Link>
             <Link className="small" href="/policy-check">{d.footer.policy}</Link>
+            <Link className="small" href="/test-kit">{d.footer.testKit}</Link>
           </nav>
           <div className="stack-12">
             <p className="label">{d.footer.safe}</p>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/Providers";
 import { Dialog } from "@/components/ui/Dialog";
+import { ComplaintDialog } from "./ComplaintDialog";
 import { Ic, P, VerdictBadge } from "@/components/ui/icons";
 import { NumberTicker } from "@/components/ui/NumberTicker";
 import { useSpeech } from "@/components/ui/useSpeech";
@@ -145,6 +146,13 @@ export function ResultView({ initial }: { initial: CaseView }) {
     approved_amount: view.approved_amount, sent_on: sentOn, files: view.docs.map((x) => x.kind),
   };
   const [level, setLevel] = useState<Level>(p.level === "company" ? "company" : p.level);
+  const [fileOpen, setFileOpen] = useState(false);
+  const [fileLevel, setFileLevel] = useState<Level>(level);
+  const [filed, setFiled] = useState(view.complaints ?? []);
+  const openFile = (lv: Level) => {
+    setFileLevel(lv);
+    setFileOpen(true);
+  };
   const [letterLang, setLetterLang] = useState<Lang>(lang);
   const initialBody = view.letter && view.letter.language === lang && view.letter.level === level ? view.letter.body : templateLetter({ level, lang, verdict, facts, findings: view.findings });
   const [body, setBody] = useState(initialBody);
@@ -270,7 +278,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
         <p className="help">{r.next.brackets}</p>
       </div>
       <div className="row" style={{ gap: 10 }}>
-        <a className="btn btn-primary btn-sm" href={mailto} onClick={() => toast(r.toast.email)}>
+        <a className="btn btn-secondary btn-sm" href={mailto} onClick={() => toast(r.toast.email)}>
           <Ic d={P.mail} />
           {r.next.email}
         </a>
@@ -428,6 +436,16 @@ export function ResultView({ initial }: { initial: CaseView }) {
                     <h2 id="next-h" className="rv-next-h">{nextHead}</h2>
                     <p className="rv-next-sub">{nextSub}</p>
                   </div>
+                  <div className="rv-file">
+                    <div className="stack-4">
+                      <p className="rv-file-h">{r.file.ctaH}</p>
+                      <p className="small rv-dim">{r.file.ctaSub}</p>
+                    </div>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => openFile(level)}>
+                      <Ic d={P.send} />
+                      {r.file.cta}
+                    </button>
+                  </div>
                   <div className="rv-paper">{letterCard}</div>
                   {p.stage === "not_sent" ? (
                     <div className="rv-sent">
@@ -454,10 +472,25 @@ export function ResultView({ initial }: { initial: CaseView }) {
                       <div className="row" style={{ gap: 10 }}>
                         <button type="button" className="btn btn-sm rv-sent-btn" onClick={calendar}><Ic d={P.cal} />{r.next.calendar}</button>
                         {p.stage === "waiting_company" && (
-                          <button type="button" className="btn btn-sm rv-ghost" onClick={async () => { await addEvent("reply_received"); makeLetter("bima_bharosa", letterLang); }}>{r.next.replied}</button>
+                          <button type="button" className="btn btn-sm rv-ghost" onClick={async () => { await addEvent("reply_received"); makeLetter("bima_bharosa", letterLang); openFile("bima_bharosa"); }}>{r.next.replied}</button>
                         )}
                         {!isSample && <Link className="btn btn-sm rv-ghost" href="/cases">{r.next.seeCases}</Link>}
                       </div>
+                    </div>
+                  )}
+                  {filed.length > 0 && (
+                    <div className="rv-filed">
+                      <p className="rv-file-h">{r.file.history}</p>
+                      <ul>
+                        {filed.map((c) => (
+                          <li key={c.created_at + c.level}>
+                            <span>{r.file.levels[c.level].t}</span>
+                            <span className="rv-dim mono small">{c.recipient}</span>
+                            <span className="rv-dim small">{fmtDate(c.created_at.slice(0, 10))}</span>
+                            <span className={`chip ${c.status === "sent" ? "chip-yellow" : ""}`}>{r.file.status[c.status]}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                 </>
@@ -482,7 +515,19 @@ export function ResultView({ initial }: { initial: CaseView }) {
                       <Link className="btn rv-ghost" href="/check">{r.valid.another}</Link>
                     </div>
                   ) : (
-                    <div className="rv-paper">{letterCard}</div>
+                    <>
+                      <div className="rv-file">
+                        <div className="stack-4">
+                          <p className="rv-file-h">{r.file.ctaH}</p>
+                          <p className="small rv-dim">{r.file.ctaSub}</p>
+                        </div>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => openFile(level)}>
+                          <Ic d={P.send} />
+                          {r.file.cta}
+                        </button>
+                      </div>
+                      <div className="rv-paper">{letterCard}</div>
+                    </>
                   )}
                 </>
               )}
@@ -593,6 +638,22 @@ export function ResultView({ initial }: { initial: CaseView }) {
         </aside>
       </div>
 
+      <ComplaintDialog
+        open={fileOpen}
+        onClose={() => setFileOpen(false)}
+        view={view}
+        initialLevel={fileLevel}
+        ombudsmanAvailable={p.ombudsmanAvailable}
+        lang={letterLang}
+        facts={facts}
+        currentBody={body}
+        currentLevel={level}
+        onFiled={(evs, c) => {
+          setEvents(evs);
+          setFiled((f) => [c, ...f]);
+        }}
+        onSampleFiled={(type) => addEvent(type)}
+      />
       <Dialog open={Boolean(viewer)} onClose={closeViewer} labelledBy="viewer-h" initialFocus={closeRef}>
         {viewer && (
           <>

@@ -10,7 +10,7 @@ import { ensureAnonSession } from "@/lib/supabase/browser";
 import type { DocKind } from "@/lib/types";
 
 type Slot = { file: File | null; st: "empty" | "up" | "done" | "err"; pct: number; msg?: string };
-const KINDS: DocKind[] = ["letter", "policy", "discharge"];
+const KINDS: DocKind[] = ["letter", "policy", "discharge", "bill"];
 const MAX = 20 * 1024 * 1024;
 const OK_TYPE = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/;
 const sizeLabel = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
