@@ -65,7 +65,8 @@ export default function AboutPage() {
   return (
     <div className="plain-cards">
       <article className="wrap ab">
-        <header className="ab-head">
+        <header className="ab-hero">
+          <div className="ab-head">
           <p className="eyebrow">About ClaimBack</p>
           <h1 className="h2">Health insurance claim rejected? We help families fight back, for free.</h1>
           <p className="lead">
@@ -80,6 +81,34 @@ export default function AboutPage() {
               Test files for judges
             </Link>
           </div>
+          </div>
+          <aside className="ab-flow" aria-label="How a verdict is made">
+            <p className="ab-flow-k">How a verdict is made</p>
+            <ol>
+              <li>
+                <span className="ab-dot">AI</span>
+                <div>
+                  <b>Gemini reads</b>
+                  <p>Letter, policy, discharge summary and bill become facts and exact quotes.</p>
+                </div>
+              </li>
+              <li className="on">
+                <span className="ab-dot">R</span>
+                <div>
+                  <b>Our rules decide</b>
+                  <p>Classifier, clause search and rules R1–R8. No AI in this step.</p>
+                </div>
+              </li>
+              <li>
+                <span className="ab-dot">AI</span>
+                <div>
+                  <b>Gemini writes</b>
+                  <p>Plain words and the appeal letter, in English, ಕನ್ನಡ or हिंदी.</p>
+                </div>
+              </li>
+            </ol>
+            <p className="ab-flow-f">Same papers → same verdict, every time.</p>
+          </aside>
         </header>
 
         <Sec id="ab-how" title="How it works, in 3 steps">

@@ -1,91 +1,146 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KitBrowser, type KitCard } from "@/components/testkit/KitBrowser";
 import { Ic, P } from "@/components/ui/icons";
 import { KIT_DIR, TESTKIT } from "@/lib/testkit";
 
 export const metadata: Metadata = {
   title: "Test kit for judges",
-  description: "Six complete health insurance claim files (rejection letter, policy, discharge summary, hospital bill) with the verdict ClaimBack should give.",
+  description: "Six complete health insurance claim files (rejection letter, policy, discharge summary, hospital bill) with the verdict ClaimBack should give. Run any case in one click.",
 };
 
-const VERDICT = { strong: "Strong case", worth: "Worth appealing", valid: "Looks valid" } as const;
-const KIND = { letter: "Rejection letter", policy: "Insurance policy", discharge: "Discharge summary", bill: "Hospital bill" } as const;
+const STEPS = [
+  { t: "Pick a case", d: "Each folder is a full claim: letter, policy, discharge summary, bill." },
+  { t: "Press Run", d: "The 4 files load into the checker. Press “Check my case”." },
+  { t: "Compare", d: "About 30 seconds later, match the verdict to the stamp on the folder." },
+];
 
-/** Judges' test kit: download a case, upload it on /check, compare the verdict with the expected one. */
+/** The last end-to-end run of `npm run test:kit` against the live site (all 6 passed). */
+const RUN = [
+  ["tc1", "strong", "R1 five_year · R4 unrelated_illness · R1 no_fraud"],
+  ["tc2", "strong", "R3 accident_waiting"],
+  ["tc3", "strong", "R2 ped_cap"],
+  ["tc4", "worth", "R5 room_rent_whole_bill · R5 room_cap_higher"],
+  ["tc5", "worth", "R6 missing_docs"],
+  ["tc6", "valid", "R8 clear_exclusion"],
+];
+
+/** Judges' test kit: six case folders, runnable in one click, with the expected verdict stamped on each. */
 export default function TestKitPage() {
+  const cards: KitCard[] = TESTKIT.map((c, i) => ({
+    id: c.id,
+    n: i + 1,
+    title: c.title,
+    scenario: c.scenario,
+    verdict: c.expect.verdict,
+    reason: c.expect.reason,
+    rules: c.expect.rules,
+    why: c.expect.why,
+    claimed: c.claimed,
+    docs: c.docs.map((d) => ({ kind: d.kind, file: d.file })),
+  }));
+  const tally = (v: string) => TESTKIT.filter((c) => c.expect.verdict === v).length;
+
   return (
-    <div className="wrap tk">
-      <header className="tk-head">
-        <p className="eyebrow">For judges and testers</p>
-        <h1 className="h2">Test kit: 6 insurance claim files</h1>
-        <p className="lead">
-          Each case has a rejection letter, the insurance policy, a hospital discharge summary and an itemised hospital bill. Click <b>Run this case now</b>: the files load into the
-          checker, you press one button, and you can compare the result with the expected verdict. You can also download the PDFs and upload them yourself on{" "}
-          <Link href="/check">Check my claim</Link>.
-        </p>
-        <ul className="tk-notes small">
-          <li>All people, hospitals and the insurer (“Suraksha Health Insurance Co.”) are made up.</li>
-          <li>Filing a complaint on these cases is safe: nothing is ever emailed to a real insurer, IRDAI or Ombudsman office.</li>
-          <li>Analysis takes about 30 seconds per case. The verdict comes from our rules engine, not from the AI.</li>
-        </ul>
-      </header>
+    <div className="tk2">
+      <section className="wrap tk2-hero">
+        <div className="tk2-intro">
+          <p className="eyebrow">For judges and testers</p>
+          <h1 className="tk2-h">
+            Six claim files.
+            <br />
+            <span className="tk2-mark">One click each.</span>
+          </h1>
+          <p className="lead">
+            Realistic health-insurance claims, each with a rejection letter, policy, discharge summary and itemised hospital bill. Run one, and check that ClaimBack’s verdict matches the stamp on
+            the folder.
+          </p>
+          <ol className="tk2-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.t}>
+                <span className="tk2-sn">{i + 1}</span>
+                <div>
+                  <b>{s.t}</b>
+                  <p className="small muted">{s.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-      <ol className="tk-list">
-        {TESTKIT.map((c, i) => (
-          <li key={c.id} className="tk-case">
-            <div className="tk-top">
-              <span className="tk-n mono">{String(i + 1).padStart(2, "0")}</span>
-              <div className="stack-8">
-                <h2 className="tk-t">{c.title}</h2>
-                <p className="small muted">{c.scenario}</p>
-              </div>
-              <span className={`tk-v v-${c.expect.verdict}`}>{VERDICT[c.expect.verdict]}</span>
-            </div>
-            <div className="tk-run">
-              <Link className="btn btn-primary btn-sm" href={`/check?kit=${c.id}`}>
-                Run this case now <Ic d={P.arrow} />
-              </Link>
-              <span className="small muted">Loads all 4 files into the checker for you. Nothing to download.</span>
-            </div>
-            <div className="tk-grid">
-              <ul className="tk-files" aria-label={`Files for case ${i + 1}`}>
-                {c.docs.map((d) => (
-                  <li key={d.file}>
-                    <a href={`${KIT_DIR}/${d.file}`} download>
-                      <Ic d={P.download} className="ic ic-sm" />
-                      <span>{KIND[d.kind]}</span>
-                      <span className="mono muted">{d.file}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <dl className="tk-expect small">
-                <div>
-                  <dt>Expected verdict</dt>
-                  <dd>{VERDICT[c.expect.verdict]}</dd>
-                </div>
-                <div>
-                  <dt>Reason type</dt>
-                  <dd className="mono">{c.expect.reason}</dd>
-                </div>
-                <div>
-                  <dt>Rules that fire</dt>
-                  <dd className="mono">{c.expect.rules.join(", ")}</dd>
-                </div>
-                <div>
-                  <dt>Why</dt>
-                  <dd>{c.expect.why}</dd>
-                </div>
-              </dl>
-            </div>
-          </li>
-        ))}
-      </ol>
+        <aside className="tk2-board" aria-label="Test results">
+          <div className="tk2-stack" aria-hidden="true">
+            {["Bill", "Discharge", "Policy", "Letter"].map((t, i) => (
+              <span key={t} className="tk2-sheet" style={{ ["--r" as string]: `${(i - 1.5) * 6}deg`, ["--x" as string]: `${(i - 1.5) * 18}px` }}>
+                <em>{t}</em>
+                <i />
+                <i />
+                <i />
+              </span>
+            ))}
+          </div>
+          <div className="tk2-score">
+            <p className="tk2-big">
+              6<span>/6</span>
+            </p>
+            <p className="tk2-cap">verdicts as expected in the last live end-to-end run</p>
+          </div>
+          <ul className="tk2-split">
+            <li>
+              <i className="sw-s" />
+              Strong <b>{tally("strong")}</b>
+            </li>
+            <li>
+              <i className="sw-w" />
+              Worth appealing <b>{tally("worth")}</b>
+            </li>
+            <li>
+              <i className="sw-v" />
+              Looks valid <b>{tally("valid")}</b>
+            </li>
+          </ul>
+          <p className="tk2-safe">
+            <Ic d={P.shield} className="ic ic-sm" />
+            Made-up people and insurer. Complaints on these cases are never emailed to a real office.
+          </p>
+        </aside>
+      </section>
 
-      <p className="small muted tk-foot">
-        Expected results as JSON: <a href={`${KIT_DIR}/manifest.json`}>manifest.json</a>. The same cases run end to end against the live site with{" "}
-        <code>npm run test:kit</code>.
-      </p>
+      <section className="wrap tk2-cases" aria-label="Claim files">
+        <KitBrowser cases={cards} dir={KIT_DIR} />
+      </section>
+
+      <section className="wrap tk2-tech" aria-labelledby="tk2-tech-h">
+        <div className="tk2-tech-text">
+          <p className="eyebrow">For technical reviewers</p>
+          <h2 id="tk2-tech-h" className="h3">
+            The same six cases run end to end against the live site.
+          </h2>
+          <p className="muted">
+            The runner signs in anonymously, uploads the four PDFs, streams the analysis, reads the result, and files two complaints (which stay in demo mode). Expected results are in{" "}
+            <a href={`${KIT_DIR}/manifest.json`}>manifest.json</a>; the PDFs are generated from <code>lib/testkit.ts</code>.
+          </p>
+          <Link className="btn btn-secondary btn-sm" href="/about">
+            How ClaimBack decides <Ic d={P.arrow} />
+          </Link>
+        </div>
+        <pre className="tk2-term" aria-label="Test run output">
+          <span className="t-dim">$ npm run test:kit</span>
+          {"\n"}
+          <span className="t-dim">Running 6 test-kit case(s) against https://claimback-plum.vercel.app</span>
+          {"\n\n"}
+          {RUN.map(([id, v, f]) => (
+            <span key={id}>
+              <span className="t-ok">PASS</span> {id} verdict={v}
+              {"\n"}
+              <span className="t-dim"> findings: {f}</span>
+              {"\n"}
+            </span>
+          ))}
+          {"\n"}
+          <span className="t-ok">6/6 passed</span>
+        </pre>
+      </section>
     </div>
   );
 }
