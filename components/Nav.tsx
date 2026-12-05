@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { LANG_LABEL } from "@/lib/i18n/dict";
 import { LANGS } from "@/lib/types";
 import { Ic, P } from "./ui/icons";
+import { LogoMark } from "./ui/logomark";
 import { WORDMARK } from "./ui/wordmark";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -132,6 +133,14 @@ export function Nav() {
       >
         <div className="nav2-shell">
           <Link className="logo" href="/" aria-label={d.nav.home}>
+            <motion.span
+              className="logo-mark"
+              initial={reduce ? false : { rotate: -18, scale: 0.6, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease }}
+            >
+              <LogoMark size={floating ? 36 : 40} />
+            </motion.span>
             <AnimatedLogo />
           </Link>
 
