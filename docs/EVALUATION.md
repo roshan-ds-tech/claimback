@@ -24,7 +24,7 @@ For each judging parameter, the files that show it and the command that checks i
 | `lib/filetype.ts`, `lib/mask.ts` | Files typed by their bytes; Aadhaar and phone numbers masked before saving |
 | `next.config.ts` | Content-Security-Policy and security headers |
 | `scripts/security-check.ts` | 35 live attack checks (`npm run test:security`) |
-| `.github/workflows/ci.yml`, `.github/dependabot.yml` | gitleaks, `npm audit`, Semgrep, weekly updates |
+| `.github/workflows/ci.yml` | gitleaks, `npm audit`, Semgrep on every push |
 
 ## Efficiency
 
