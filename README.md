@@ -27,7 +27,7 @@ Built for **PromptWars × UDTech India** (5 Dec 2026). In English, ಕನ್ನ�
 ## For judges: try it in 3 minutes
 
 1. Open the [live site](https://claimback-plum.vercel.app). Click **See a real example** for an instant sample result (no upload).
-2. Go to [/test-kit](https://claimback-plum.vercel.app/test-kit) and download case 2 (4 PDFs). Upload them on **Check my claim**. Expected verdict: *Strong case* (accidents are exempt from the waiting period).
+2. Click **Test kit** in the navbar ([/test-kit](https://claimback-plum.vercel.app/test-kit)) and press **Run this case now** on any case. Its 4 PDFs load straight into the checker ([/check?kit=tc2](https://claimback-plum.vercel.app/check?kit=tc2)); press **Check my case**. Expected verdict for case 2: *Strong case* (accidents are exempt from the waiting period).
 3. On the result: tap **See the proof**, ask a question under **Ask about your policy** (try Kannada or Hindi), and click **File complaint from ClaimBack**. Demo cases never email a real office.
 
 ## For AI reviewers: architecture at a glance
@@ -94,7 +94,7 @@ Rejection letters quote clauses most families can't read. Few know that complain
 | 5 | Closed for missing pharmacy bills and reports | Worth appealing | R6 |
 | 6 | Cosmetic rhinoplasty, excluded in plain words | Looks valid | R8 |
 
-Upload the four PDFs of a case on **Check my claim**. `npm run make:testkit` rebuilds the PDFs from `lib/testkit.ts`. `npm run test:kit` runs all six end to end against the live site: sign-in, upload, analysis and verdict check. Filing a complaint on these demo cases never emails a real office.
+Press **Run this case now** to load a case's four PDFs into the checker (`/check?kit=tc1` … `tc6`), or download them and upload them yourself on **Check my claim**. `npm run make:testkit` rebuilds the PDFs from `lib/testkit.ts`. `npm run test:kit` runs all six end to end against the live site: sign-in, upload, analysis and verdict check. Filing a complaint on these demo cases never emails a real office.
 
 ## Filing complaints from the portal
 

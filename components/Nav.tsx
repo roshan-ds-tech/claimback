@@ -107,12 +107,12 @@ export function Nav() {
     else if (t.dir < 0 && t.anchor - y > 32) setHidden(false);
   });
 
-  const current = path.startsWith("/rights") ? "rights" : path.startsWith("/cases") ? "cases" : path.startsWith("/about") ? "about" : null;
+  const current = path.startsWith("/rights") ? "rights" : path.startsWith("/cases") ? "cases" : path.startsWith("/about") ? "about" : path.startsWith("/test-kit") ? "kit" : null;
   const links = [
-    { key: "how", label: d.nav.how, href: path === "/" ? "#how" : "/#how" },
+    { key: "about", label: d.nav.about, href: "/about" },
     { key: "rights", label: d.nav.rights, href: "/rights" },
     { key: "cases", label: d.nav.cases, href: "/cases" },
-    { key: "about", label: d.nav.about, href: "/about" },
+    { key: "kit", label: d.nav.testKit, href: "/test-kit" },
   ];
 
   // eslint-disable-next-line react-hooks/set-state-in-effect

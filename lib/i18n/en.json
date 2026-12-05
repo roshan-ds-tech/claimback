@@ -36,7 +36,8 @@
     "closeMenu": "Close menu",
     "main": "Main",
     "mobile": "Mobile",
-    "about": "About"
+    "about": "About",
+    "testKit": "Test kit"
   },
   "footer": {
     "tagline": "Reads your insurance rejection letter, tells you if it's fair, and writes your complaint.",
@@ -461,6 +462,15 @@
       "retry": "Try again",
       "busy": "Too many checks in the last hour. Please try again later, or open a sample case.",
       "generic": "Something went wrong on our side. Your files were deleted. Please try again."
+    },
+    "kit": {
+      "tag": "Test case loaded",
+      "body": "All its files are already added below. Press “Check my case”. Expected verdict: {verdict}.",
+      "verdicts": {
+        "strong": "Strong case",
+        "worth": "Worth appealing",
+        "valid": "Looks valid"
+      }
     }
   },
   "result": {
