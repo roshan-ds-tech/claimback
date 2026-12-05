@@ -60,8 +60,24 @@ async function runCase(c: (typeof TESTKIT)[number]) {
 
   const view = await fetch(`${BASE}/api/cases/${id}`, { headers }).then((r) => r.json());
   const keys = (view.findings ?? []).map((f: { rule: string; key: string; strength: string }) => `${f.rule}:${f.key}(${f.strength})`);
+
+  // File complaints from the portal at two levels. The demo insurer must never be really emailed.
+  const filed: string[] = [];
+  for (const level of ["company", "bima_bharosa"] as const) {
+    const form = new FormData();
+    form.set("payload", JSON.stringify({ level, name: "Test Judge", email: "judge@example.com", body: view.letter?.body ?? "", attachLetterPdf: true, consent: true }));
+    form.append("files", new Blob([new Uint8Array(files[0].bytes)], { type: "application/pdf" }), files[0].name);
+    const res = await fetch(`${BASE}/api/cases/${id}/complaint`, { method: "POST", headers: { cookie: headers.cookie, origin: BASE }, body: form });
+    const j = await res.json().catch(() => ({}));
+    filed.push(`${level}:${res.status}/${j.status ?? j.error}`);
+    if (!res.ok || j.status !== "demo") throw new Error(`complaint ${level} → ${res.status} ${JSON.stringify(j)}`);
+  }
+  const events = ((await fetch(`${BASE}/api/cases/${id}`, { headers }).then((r) => r.json())).events ?? []).map((e: { type: string }) => e.type);
+  if (!events.includes("sent_to_company") || !events.includes("sent_to_irdai")) throw new Error(`tracker not updated: ${events}`);
+
   const ok = view.verdict === c.expect.verdict;
-  return { id: c.id, ok, verdict: view.verdict, expected: c.expect.verdict, reason: view.reason_type, expectedReason: c.expect.reason, findings: keys, seconds: Math.round((Date.now() - t0) / 1000), caseId: id };
+  return {
+    filed, id: c.id, ok, verdict: view.verdict, expected: c.expect.verdict, reason: view.reason_type, expectedReason: c.expect.reason, findings: keys, seconds: Math.round((Date.now() - t0) / 1000), caseId: id };
 }
 
 async function main() {
@@ -74,6 +90,7 @@ async function main() {
       if (!r.ok) failed++;
       console.log(`${r.ok ? "PASS" : "FAIL"} ${r.id}  verdict=${r.verdict} (expected ${r.expected})  reason=${r.reason} (expected ${r.expectedReason})  ${r.seconds}s`);
       console.log(`       findings: ${r.findings.join(", ")}`);
+      console.log(`       complaints: ${r.filed.join(", ")} (demo: nothing emailed to the insurer or IRDAI)`);
     } catch (e) {
       failed++;
       console.log(`ERROR ${c.id}  ${(e as Error).message}`);
