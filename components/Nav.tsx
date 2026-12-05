@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { LANG_LABEL } from "@/lib/i18n/dict";
 import { LANGS } from "@/lib/types";
@@ -89,11 +89,21 @@ export function Nav() {
   const [hover, setHover] = useState<string | null>(null);
   const { scrollY } = useScroll();
 
+  // Direction is decided on accumulated travel, not per event: the tail of a trackpad fling and
+  // 1px layout settles from in-view animations used to flip "hidden" back and forth when scrolling stopped.
+  const travel = useRef({ anchor: 0, dir: 0 });
   useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
     setFloating(y > 24);
-    setHidden(!open && y > 320 && y > prev + 4);
-    if (y < prev - 4) setHidden(false);
+    const t = travel.current;
+    const prev = scrollY.getPrevious() ?? y;
+    const dir = Math.sign(y - prev);
+    if (dir !== 0 && dir !== t.dir) {
+      t.dir = dir;
+      t.anchor = prev;
+    }
+    if (y < 120) setHidden(false);
+    else if (t.dir > 0 && y - t.anchor > 48 && !open) setHidden(true);
+    else if (t.dir < 0 && t.anchor - y > 32) setHidden(false);
   });
 
   const current = path.startsWith("/rights") ? "rights" : path.startsWith("/cases") ? "cases" : null;

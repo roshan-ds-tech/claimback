@@ -15,8 +15,8 @@ const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-kannada
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-deva", display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "ClaimBack — Is your claim rejection fair?", template: "%s · ClaimBack" },
-  description: "Upload your health insurance rejection letter. ClaimBack explains it in plain words, checks it against your policy, and writes your appeal. Free, no sign-up.",
+  title: { default: "ClaimBack — Health insurance claim rejected? Check if it’s fair", template: "%s · ClaimBack" },
+  description: "Health insurance claim rejected or cut in India? Upload the insurer’s letter. ClaimBack explains it in plain words, checks it against your policy, and writes your insurance appeal. Free, no sign-up.",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

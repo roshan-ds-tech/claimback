@@ -1,6 +1,6 @@
 {
   "common": {
-    "cta": "Check my rejection",
+    "cta": "Check my claim",
     "sample": "Try a sample case",
     "disclaimer": "ClaimBack is not a lawyer. It helps you understand and complain.",
     "skip": "Skip to content",
@@ -47,7 +47,7 @@
     "nalsa": "Free legal aid (NALSA) · 15100",
     "policyholder": "IRDAI policyholder help",
     "claimback": "ClaimBack",
-    "check": "Check my rejection",
+    "check": "Check my claim",
     "cases": "My cases",
     "rights": "Know your rights",
     "policy": "Before you buy",
@@ -75,7 +75,7 @@
     "problem": {
       "eyebrow": "The problem",
       "big": "₹{n} crore",
-      "h2": "of health claims were rejected or cut in India in 2023–24. Most families never appeal.",
+      "h2": "of health insurance claims were rejected or cut in India in 2023–24. Most families never appeal.",
       "ringLabel": "paid for every ₹1 claimed in 2023–24",
       "cut": "₹15,100 cr",
       "cutLabel": "cut using policy terms alone in 2023–24",
@@ -83,12 +83,12 @@
     },
     "how": {
       "eyebrow": "How it works",
-      "h2": "From confusing letter to clear answer, in three steps.",
+      "h2": "From a confusing insurance letter to a clear answer, in three steps.",
       "lead": "Most of it happens in about 20 seconds. You stay in control of what you send.",
       "steps": [
         {
           "title": "Upload your letter",
-          "body": "Add the rejection letter. A phone photo works. Add your policy for better results."
+          "body": "Add your insurer’s rejection letter. A phone photo works. Add your policy for better results."
         },
         {
           "title": "We read and check it",
@@ -173,7 +173,7 @@
     },
     "ladder": {
       "eyebrow": "Where to complain",
-      "h2": "Four free steps up. Start at the bottom.",
+      "h2": "Four free steps to challenge your insurer. Start at the bottom.",
       "note": "If one level says no, climb to the next. Tap a step to see when to use it.",
       "label": "Complaint levels",
       "when": "When to use it",
@@ -240,7 +240,7 @@
     },
     "privacy": {
       "eyebrow": "Privacy",
-      "h2": "Your papers stay yours.",
+      "h2": "Your insurance papers stay yours.",
       "items": [
         {
           "title": "No sign-up",
@@ -265,7 +265,7 @@
     "samples": {
       "eyebrow": "Try a sample case",
       "h2": "See a result in one click.",
-      "sub": "Made-up people and a demo insurer. No upload needed.",
+      "sub": "Made-up policyholders and a demo insurer. No upload needed.",
       "tabs": "Sample cases",
       "open": "Open this sample",
       "download": "Download the sample letter (PDF)"
@@ -298,7 +298,7 @@
       ]
     },
     "final": {
-      "h2": "Got a rejection letter? Check it now.",
+      "h2": "Got an insurance rejection letter? Check it now.",
       "lead": "It takes about a minute. You don't need to sign up.",
       "marquee": [
         "Free",
@@ -312,14 +312,14 @@
     },
     "hero2": {
       "eyebrow": "Health insurance · India",
-      "l1": "Claim rejected?",
+      "l1": "Insurance claim rejected?",
       "l2a": "Don’t accept it",
       "l2b": "yet.",
-      "sub": "Upload the letter. In about 30 seconds you’ll know if it’s fair, what it means, and exactly what to send back.",
-      "cta": "Check my letter",
+      "sub": "Upload your insurer’s rejection letter. In about 30 seconds you’ll know if the decision is fair, what it means, and exactly what to send back.",
+      "cta": "Check my insurance claim",
       "example": "See a real example",
-      "proofTag": "Rules",
-      "proof": "Our rules decide. AI only reads and writes.",
+      "proofTag": "Health insurance",
+      "proof": "For rejected or cut claims in India",
       "trust": [
         "Free",
         "No sign-up",
@@ -332,7 +332,7 @@
     },
     "statement": {
       "eyebrow": "Why this exists",
-      "text": "Every year, families get a letter full of clauses they can’t read. Most never write back. In 2023–24, that silence was worth ₹26,000 crore.",
+      "text": "Every year, families get an insurance letter full of clauses they can’t read. Most never write back. In 2023–24, that silence was worth ₹26,000 crore.",
       "hl": "₹26,000",
       "s1": "paid for every ₹1 claimed",
       "s2": "cut using policy terms alone",
@@ -343,7 +343,7 @@
       "eyebrow": "What you get",
       "h2a": "Everything you need to",
       "h2b": "fight back.",
-      "lead": "One page. No jargon. Every point backed by a line from your own papers.",
+      "lead": "One page about your insurance claim. No jargon. Every point backed by a line from your own papers.",
       "c1t": "A clear verdict",
       "c1d": "Strong, worth appealing, or fair. With the money at stake.",
       "c2t": "Proof from your papers",
@@ -361,13 +361,13 @@
     "final2": {
       "a": "Claim it",
       "b": "back.",
-      "lead": "It takes about a minute. It’s free. Nobody needs to know.",
+      "lead": "Your insurance claim is worth one minute. It’s free. Nobody needs to know.",
       "note": "No sign-up"
     }
   },
   "check": {
-    "eyebrow": "Check my rejection",
-    "h1": "Upload your rejection letter.",
+    "eyebrow": "Health insurance claim check",
+    "h1": "Upload your insurance rejection letter.",
     "lead": "Only the letter is needed. Your policy and discharge summary help us find more reasons.",
     "missingTitle": "Please add the rejection letter.",
     "missingBody": "It's the one file we need to check your case.",
@@ -616,7 +616,7 @@
   },
   "cases": {
     "eyebrow": "My cases",
-    "h1": "Track every appeal in one place.",
+    "h1": "Track every insurance appeal in one place.",
     "sub": "Saved on this device only. No account needed.",
     "new": "Check a new rejection",
     "alert": "{who}'s case: the insurer should reply in {n} days. If not, go to Bima Bharosa.",
@@ -698,7 +698,7 @@
   },
   "policy": {
     "eyebrow": "Before you buy",
-    "h1": "Check a policy before you buy it.",
+    "h1": "Check a health insurance policy before you buy it.",
     "lead": "Upload the policy wording. We show the 5 things most likely to get a claim cut later.",
     "soon": "Coming next",
     "items": [

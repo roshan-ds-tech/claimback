@@ -43,3 +43,6 @@ next-env.d.ts
 # allow the template
 !.env.example
 .cache/
+
+# kubernetes secrets
+deploy/k8s/secrets.env

@@ -9,7 +9,7 @@ import { plan } from "@/lib/rules";
 import { hasSupabase, supabaseServer } from "@/lib/supabase/server";
 import type { CaseEvent, Verdict } from "@/lib/types";
 
-export const metadata: Metadata = { title: "My cases", robots: { index: false } };
+export const metadata: Metadata = { title: "My insurance cases", robots: { index: false } };
 
 type Row = { id: string; status: string; verdict: Verdict | null; patient: string | null; treatment: string | null; reason_type: string | null; disputed_amount: number | null; claimed_amount: number | null; rejection_date: string | null; created_at: string; case_events: CaseEvent[] };
 

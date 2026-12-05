@@ -114,7 +114,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   /** Reads the server-sent stage events from POST /api/cases/:id/analyze. */
   const analyse = async (id: string) => {
     const res = await fetch(`/api/cases/${id}/analyze`, { method: "POST" });
-    if (res.status === 429) return fail("busy");
+    if (res.status === 429 || res.status === 503) return fail("busy");
     if (res.status === 409) return router.push(`/case/${id}`); // already analysed or running: show the case
     if (!res.ok || !res.body) return fail("generic");
     const reader = res.body.getReader();
@@ -138,7 +138,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
           setTimeout(() => router.push(`/case/${id}`), 900);
           return;
         }
-        if (ev === "error") return fail(data.code === "unreadable" ? "unreadable" : "generic");
+        if (ev === "error") return fail(data.code === "unreadable" ? "unreadable" : data.code === "busy" ? "busy" : "generic");
       }
     }
     // Stream ended without a final event (e.g. the connection dropped): the case page polls the status column.

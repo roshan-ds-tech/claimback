@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Ic, P } from "@/components/ui/icons";
 import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Before you buy" };
+export const metadata: Metadata = { title: "Check a health insurance policy" };
 
 export default async function PolicyCheckPage() {
   const { d } = await getDict();

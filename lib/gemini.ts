@@ -1,6 +1,8 @@
 import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
+import { breaker, CircuitOpenError } from "./breaker";
+import { namedCache } from "./cache";
 import { INLINE_LIMIT_BYTES } from "./filetype";
 import { REASON_TYPES, type DocKind, type Extracted, type Finding, type Lang, type Level, type Verdict } from "./types";
 
@@ -13,10 +15,10 @@ function client() {
   _client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
   return _client;
 }
-/** Configured model first, then whatever this API key can actually use (discovered once, cached). */
-let discovered: string[] | null = null;
-async function discoverFlashModels(): Promise<string[]> {
-  if (discovered) return discovered;
+/** Configured model first, then whatever this API key can actually use (discovered, cached for 6 hours). */
+const modelCache = namedCache<string[]>("gemini-models", 1, 6 * 60 * 60_000);
+const discoverFlashModels = () => modelCache.getOrLoad("flash", listFlashModels);
+async function listFlashModels(): Promise<string[]> {
   const found: { name: string; score: number }[] = [];
   try {
     const pager = await client().models.list({ config: { pageSize: 100 } });
@@ -31,8 +33,7 @@ async function discoverFlashModels(): Promise<string[]> {
   } catch {
     // listing failed: fall through to known names
   }
-  discovered = [...new Set([...found.sort((a, b) => b.score - a.score).map((x) => x.name), "gemini-2.5-flash", "gemini-flash-latest"])];
-  return discovered;
+  return [...new Set([...found.sort((a, b) => b.score - a.score).map((x) => x.name), "gemini-2.5-flash", "gemini-flash-latest"])];
 }
 const models = async () => [...new Set([process.env.GEMINI_MODEL, ...(await discoverFlashModels())].filter(Boolean) as string[])].slice(0, 4);
 
@@ -41,6 +42,20 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const statusOf = (e: unknown) => (e as { status?: number; code?: number })?.status ?? (e as { code?: number })?.code;
 
 type GenParams = Parameters<GoogleGenAI["models"]["generateContent"]>[0];
+
+/**
+ * Circuit breaker for Gemini: 5 failures (timeouts, 429, 5xx, network) within a minute open it for 30 s.
+ * While open, calls fail at once and the pipeline uses its fallbacks (template explanation and letter)
+ * instead of making every user wait through retries. 400/404 are about the request or model name, not
+ * Gemini's health, so they don't count.
+ */
+const gemini = breaker("gemini", {
+  failureThreshold: 5,
+  windowMs: 60_000,
+  cooldownMs: 30_000,
+  isFailure: (e) => ![400, 401, 403, 404].includes(statusOf(e) ?? 0),
+});
+export const geminiCircuitOpen = () => gemini.snapshot().state === "open";
 
 /**
  * generateContent with production guards: per-attempt timeout, up to 3 attempts with exponential backoff + jitter
@@ -60,14 +75,17 @@ async function generate(params: Omit<GenParams, "model">, timeoutMs: number, tas
       const t0 = Date.now();
       try {
         const thinking = thinkingFor(model);
-        const res = await client().models.generateContent({
-          ...params,
-          model,
-          config: { ...params.config, ...(thinking ? { thinkingConfig: thinking } : {}), abortSignal: AbortSignal.timeout(timeoutMs) },
-        });
+        const res = await gemini.exec(() =>
+          client().models.generateContent({
+            ...params,
+            model,
+            config: { ...params.config, ...(thinking ? { thinkingConfig: thinking } : {}), abortSignal: AbortSignal.timeout(timeoutMs) },
+          }),
+        );
         console.log(JSON.stringify({ level: "info", msg: "gemini", task, model, attempt, ms: Date.now() - t0, tokens: res.usageMetadata?.totalTokenCount }));
         return res;
       } catch (e) {
+        if (e instanceof CircuitOpenError) throw e; // fail fast; callers fall back
         last = e;
         const st = statusOf(e);
         console.warn(JSON.stringify({ level: "warn", msg: "gemini failed", task, model, attempt, status: st ?? null, ms: Date.now() - t0 }));
