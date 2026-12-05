@@ -70,7 +70,7 @@ export async function analyzeCase(caseId: string, onStage: (s: Stage, extra?: Re
   const files: ExtractInput = [];
   for (const obj of listing ?? []) {
     const [kind, ...rest] = obj.name.split("__");
-    if (!["letter", "policy", "discharge"].includes(kind)) continue;
+    if (!["letter", "policy", "discharge", "bill"].includes(kind)) continue;
     const { data: blob } = await sb.storage.from("uploads").download(`${caseId}/${obj.name}`);
     if (!blob || blob.size === 0 || blob.size > MAX_FILE_BYTES) continue;
     const data = Buffer.from(await blob.arrayBuffer());
@@ -118,7 +118,7 @@ export async function analyzeCase(caseId: string, onStage: (s: Stage, extra?: Re
 
   // Keep only the pages a reason points to, so "See the line" works after the files are gone.
   const wanted = new Set(findings.filter((f) => f.source_doc).map((f) => `${f.source_doc}:${f.page ?? 1}`));
-  const docs = (["letter", "policy", "discharge"] as DocKind[])
+  const docs = (["letter", "policy", "discharge", "bill"] as DocKind[])
     .map((kind) => ({
       kind,
       name: files.find((f) => f.kind === kind)?.name ?? kind,

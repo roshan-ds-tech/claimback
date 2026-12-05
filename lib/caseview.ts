@@ -4,6 +4,7 @@ type Row = Record<string, unknown> & {
   findings?: (Finding & { position: number })[];
   letters?: { level: Level; language: Lang; body: string; created_at: string }[];
   case_events?: CaseEvent[];
+  complaints?: CaseView["complaints"];
 };
 
 /** Turn a `cases` row (with findings, letters and events) into what the Result page shows. */
@@ -41,7 +42,8 @@ export function rowToView(r: Row): CaseView {
     docs: (r.docs as CaseView["docs"]) ?? [],
     created_at: r.created_at as string,
     error: (r.error as string) ?? null,
+    complaints: [...(r.complaints ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)),
   };
 }
 
-export const CASE_SELECT = "*, findings(*), letters(level, language, body, created_at), case_events(type, happened_on)";
+export const CASE_SELECT = "*, findings(*), letters(level, language, body, created_at), case_events(type, happened_on), complaints(level, recipient, status, created_at)";

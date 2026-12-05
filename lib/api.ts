@@ -40,10 +40,10 @@ export async function ownsCase(userId: string, caseId: string): Promise<boolean>
   return Boolean(data && data.owner === userId);
 }
 
-export const LIMITS = { analyze: 10, letter: 30, create: 20 } as const;
+export const LIMITS = { analyze: 10, letter: 30, create: 20, complaint: 6 } as const;
 export type Bucket = keyof typeof LIMITS;
 
-/** Per-user hourly limits, counted in Postgres (analyze 10, letter 30, create 20). Fails open if the counter is down. */
+/** Per-user hourly limits, counted in Postgres (analyze 10, letter 30, create 20, complaint 6). Fails open if the counter is down. */
 export async function withinRateLimit(userId: string, bucket: Bucket = "analyze"): Promise<boolean> {
   const sb = supabaseAdmin();
   const { data, error } = await sb.rpc("bump_rate_limit_bucket", { p_owner: userId, p_bucket: bucket, p_limit: LIMITS[bucket] });

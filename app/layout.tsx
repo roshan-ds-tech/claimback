@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Atkinson_Hyperlegible_Next, Bricolage_Grotesque, Geist_Mono, Instrument_Serif, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
+import { Anek_Devanagari, Anek_Kannada, Atkinson_Hyperlegible, Atkinson_Hyperlegible_Next, Bricolage_Grotesque, Geist_Mono, Hind, Hind_Mysuru, Instrument_Serif } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { HideOnAdmin } from "@/components/HideOnAdmin";
 import { Nav } from "@/components/Nav";
@@ -12,8 +12,11 @@ const atkinsonNext = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: 
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--f-atkinson", display: "swap", preload: false });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--f-serif", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
-const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-kannada", display: "swap", preload: false });
-const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-deva", display: "swap", preload: false });
+// Kannada and Hindi: Hind (body, compact and very readable) + Anek (headings, modern, matches Bricolage).
+const kannada = Hind_Mysuru({ subsets: ["kannada", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-kannada", display: "swap", preload: false });
+const kannadaD = Anek_Kannada({ subsets: ["kannada", "latin"], variable: "--f-kannada-d", display: "swap", preload: false });
+const deva = Hind({ subsets: ["devanagari", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-deva", display: "swap", preload: false });
+const devaD = Anek_Devanagari({ subsets: ["devanagari", "latin"], variable: "--f-deva-d", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: { default: "ClaimBack — Health insurance claim rejected? Check if it’s fair", template: "%s · ClaimBack" },
@@ -31,14 +34,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F0F10" },
+    { media: "(prefers-color-scheme: dark)", color: "#FFFFFF" },
   ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang, d } = await getDict();
   return (
-    <html lang={lang} suppressHydrationWarning className={`${bricolage.variable} ${atkinsonNext.variable} ${atkinson.variable} ${kannada.variable} ${deva.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${bricolage.variable} ${atkinsonNext.variable} ${atkinson.variable} ${kannada.variable} ${kannadaD.variable} ${deva.variable} ${devaD.variable} ${serif.variable} ${mono.variable}`}>
       <body>
         <Providers lang={lang}>
           <Nav />

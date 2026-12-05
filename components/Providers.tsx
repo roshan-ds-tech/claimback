@@ -45,7 +45,7 @@ function AnonSession() {
 
 export function Providers({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem disableTransitionOnChange>
       <MotionConfig reducedMotion="user">
         <I18nProvider initial={lang}>
           <ToastHost>

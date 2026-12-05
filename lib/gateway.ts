@@ -27,6 +27,7 @@ export const ROUTES: Route[] = [
   { name: "cases.analyze", pattern: new RegExp(`^/api/cases/${ID}/analyze$`), methods: ["POST"], cls: "ai", maxBody: 1 * KB },
   { name: "cases.letter", pattern: new RegExp(`^/api/cases/${ID}/letter$`), methods: ["POST"], cls: "ai", maxBody: 4 * KB },
   { name: "cases.letterPdf", pattern: new RegExp(`^/api/cases/${ID}/letter\\.pdf$`), methods: ["GET", "POST"], cls: "read", maxBody: 64 * KB },
+  { name: "cases.complaint", pattern: new RegExp(`^/api/cases/${ID}/complaint$`), methods: ["POST"], cls: "write", maxBody: 4300 * KB },
   { name: "cases.events", pattern: new RegExp(`^/api/cases/${ID}/events$`), methods: ["POST"], cls: "write", maxBody: 4 * KB },
   { name: "cases.calendar", pattern: new RegExp(`^/api/cases/${ID}/calendar\\.ics$`), methods: ["GET"], cls: "read" },
 ];

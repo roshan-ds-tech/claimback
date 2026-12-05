@@ -20,7 +20,7 @@ export type LetterFacts = {
   files?: DocKind[];
 };
 
-const DOC_NAMES: Record<Lang, Record<DocKind | "bills" | "id", string>> = {
+const DOC_NAMES: Record<Lang, Record<Exclude<DocKind, "bill"> | "bills" | "id", string>> = {
   en: { letter: "Rejection letter", policy: "Policy schedule and wording", discharge: "Hospital discharge summary", bills: "Final hospital bill", id: "ID proof, with the Aadhaar number hidden" },
   kn: { letter: "ತಿರಸ್ಕಾರ ಪತ್ರ", policy: "ಪಾಲಿಸಿ ಶೆಡ್ಯೂಲ್ ಮತ್ತು ನಿಯಮಗಳು", discharge: "ಆಸ್ಪತ್ರೆ ಡಿಸ್ಚಾರ್ಜ್ ಸಾರಾಂಶ", bills: "ಆಸ್ಪತ್ರೆಯ ಅಂತಿಮ ಬಿಲ್", id: "ಗುರುತಿನ ಪುರಾವೆ (ಆಧಾರ್ ಸಂಖ್ಯೆ ಮರೆಮಾಡಿ)" },
   hi: { letter: "रिजेक्शन पत्र", policy: "पॉलिसी शेड्यूल और शर्तें", discharge: "अस्पताल डिस्चार्ज समरी", bills: "अस्पताल का अंतिम बिल", id: "पहचान पत्र (आधार नंबर छिपाकर)" },
@@ -29,7 +29,7 @@ const DOC_NAMES: Record<Lang, Record<DocKind | "bills" | "id", string>> = {
 export function attachments(lang: Lang, files: DocKind[] = ["letter"]): string[] {
   const n = DOC_NAMES[lang];
   const set = new Set<DocKind>(["letter", ...files]);
-  return [...(["letter", "policy", "discharge"] as DocKind[]).filter((d) => set.has(d)).map((d) => n[d]), n.bills, n.id];
+  return [...(["letter", "policy", "discharge"] as const).filter((d) => set.has(d)).map((d) => n[d]), n.bills, n.id];
 }
 
 const B = "[";
@@ -140,7 +140,7 @@ export function templateLetter(opts: {
     lines.push(t.why);
     points.forEach((p, i) => {
       const tx = findingText(p, lang);
-      const src = p.quote ? ` (${p.source_doc === "policy" ? "Policy" : p.source_doc === "discharge" ? "Discharge summary" : "Your letter"}${p.page ? `, p. ${p.page}` : ""})` : "";
+      const src = p.quote ? ` (${p.source_doc === "policy" ? "Policy" : p.source_doc === "discharge" ? "Discharge summary" : p.source_doc === "bill" ? "Hospital bill" : "Your letter"}${p.page ? `, p. ${p.page}` : ""})` : "";
       lines.push(`${i + 1}. ${tx.body}${src}`);
     });
     lines.push("");

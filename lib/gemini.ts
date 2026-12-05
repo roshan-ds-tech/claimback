@@ -136,7 +136,7 @@ const nB = { type: ["boolean", "null"] };
 const nEnum = (values: string[]) => ({ type: ["string", "null"], enum: [...values, null] });
 const quote = {
   type: ["object", "null"],
-  properties: { doc: { type: "string", enum: ["letter", "policy", "discharge"] }, page: nI, text: S },
+  properties: { doc: { type: "string", enum: ["letter", "policy", "discharge", "bill"] }, page: nI, text: S },
   required: ["doc", "page", "text"],
 };
 
@@ -195,12 +195,12 @@ const EXTRACT_SCHEMA = {
       description: "Only the pages that contain an evidence quote or a policy_text_chunk, transcribed exactly (at most 6 pages; personal numbers may be omitted)",
       items: {
         type: "object",
-        properties: { doc: { type: "string", enum: ["letter", "policy", "discharge"] }, page: { type: "integer" }, text: S },
+        properties: { doc: { type: "string", enum: ["letter", "policy", "discharge", "bill"] }, page: { type: "integer" }, text: S },
         required: ["doc", "page", "text"],
       },
     },
     treatment: { ...nS, description: "Short plain name of the treatment, e.g. 'appendicitis surgery'" },
-    missing_documents: { type: "array", items: { type: "string", enum: ["letter", "policy", "discharge"] } },
+    missing_documents: { type: "array", items: { type: "string", enum: ["letter", "policy", "discharge", "bill"] } },
     readable: { type: "boolean", description: "False if the rejection letter is unreadable or is not an insurance letter" },
   },
   required: [
@@ -214,7 +214,7 @@ const EXTRACT_SCHEMA = {
 };
 
 const EXTRACT_PROMPT = `You read Indian health-insurance documents for ClaimBack.
-The files are labelled before each one: LETTER (the rejection or settlement letter), POLICY, DISCHARGE.
+The files are labelled before each one: LETTER (the rejection or settlement letter), POLICY, DISCHARGE (discharge summary), BILL (itemised hospital bill).
 Return JSON that matches the schema.
 Rules:
 - Quote, never paraphrase, in every "text", "their_words", "letter_reason_text" and evidence field. Copy words exactly.
@@ -225,12 +225,13 @@ Rules:
 - page numbers start at 1 within each document.
 - policy_text_chunks: quote the clauses most relevant to claims (exclusions, waiting periods, room rent, disclosure, moratorium), with clause numbers in "ref".
 - page_texts: transcribe only the pages that contain your evidence quotes or policy_text_chunks (at most 6), so the user can see the line in context.
+- If a BILL is given: when the letter has no claimed amount, claimed_amount is the bill's final total. Set cut_applied_to_whole_bill to true when the letter's deduction was applied to pharmacy, implants or consumables as well as room-linked charges.
 - If a document was not provided, list it in missing_documents.
 - Do not decide whether the rejection is fair. Only read.`;
 
 const ExtractZ = z.object({
   readable: z.boolean().catch(true),
-  page_texts: z.array(z.object({ doc: z.enum(["letter", "policy", "discharge"]), page: z.number().int(), text: z.string() })).catch([]),
+  page_texts: z.array(z.object({ doc: z.enum(["letter", "policy", "discharge", "bill"]), page: z.number().int(), text: z.string() })).catch([]),
 }).passthrough();
 
 export type ExtractInput = { kind: DocKind; mimeType: string; data: Buffer; name: string }[];

@@ -1,27 +1,9 @@
 "use client";
-import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-/** Tiny trend line for KPI cards. */
-export function Sparkline({ data, className = "" }: { data: number[]; className?: string }) {
-  const w = 120;
-  const h = 32;
-  const max = Math.max(1, ...data);
-  const step = data.length > 1 ? w / (data.length - 1) : w;
-  const pts = data.map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`);
-  const area = `0,${h} ${pts.join(" ")} ${w},${h}`;
-  return (
-    <svg className={`adm-spark ${className}`} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-      <polygon points={area} className="area" />
-      <polyline points={pts.join(" ")} className="line" />
-    </svg>
-  );
-}
-
 export type DayPoint = { day: string; strong: number; worth: number; valid: number; other: number; errors: number };
-const SEGMENTS = [
+
+const SERIES = [
   { key: "strong", label: "Strong" },
   { key: "worth", label: "Worth appealing" },
   { key: "valid", label: "Looks valid" },
@@ -29,68 +11,54 @@ const SEGMENTS = [
   { key: "errors", label: "Failed" },
 ] as const;
 
-const fmtDay = (d: string, long = false) =>
-  new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(long ? { weekday: "short" } : {}), timeZone: "UTC" });
+const fmtDay = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** Cases per day, stacked by outcome. Hover or focus a day for its numbers. */
-export function StackedBars({ data }: { data: DayPoint[] }) {
-  const reduce = useReducedMotion();
+/** Cases per day, stacked by outcome. Hovering a day shows its numbers in the header. */
+export function DailyChart({ data }: { data: DayPoint[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const totals = data.map((d) => d.strong + d.worth + d.valid + d.other + d.errors);
   const max = Math.max(4, ...totals);
-  const ticks = [max, Math.round(max / 2), 0];
-  const labelEvery = Math.ceil(data.length / 8);
-  const h = hover ?? data.length - 1;
-  const cur = data[h];
+  const every = Math.ceil(data.length / 7);
+  const i = hover ?? data.length - 1;
+  const d = data[i];
 
   return (
-    <div className="adm-bars-wrap">
-      <div className="adm-bars-head">
-        <div>
-          <p className="adm-k">{fmtDay(cur.day, true)}</p>
-          <p className="adm-v">{totals[h]} <span>cases</span></p>
-        </div>
-        <ul className="adm-legend">
-          {SEGMENTS.map((s) => (
+    <div>
+      <div className="ad-chart-head">
+        <p>
+          <b>{totals[i]}</b> cases on {fmtDay(d.day)}
+        </p>
+        <ul className="ad-legend">
+          {SERIES.map((s) => (
             <li key={s.key}>
-              <i className={`sw sw-${s.key}`} />
-              {s.label}
-              <b>{cur[s.key]}</b>
+              <i className={`k-${s.key}`} />
+              {s.label} <span>{d[s.key]}</span>
             </li>
           ))}
         </ul>
       </div>
-      <div className="adm-bars" onMouseLeave={() => setHover(null)}>
-        <div className="adm-grid" aria-hidden="true">
-          {ticks.map((t) => (
-            <span key={t}>
-              <em>{t}</em>
-            </span>
-          ))}
+      <div className="ad-chart" onMouseLeave={() => setHover(null)}>
+        <div className="ad-axis" aria-hidden="true">
+          <span>{max}</span>
+          <span>{Math.round(max / 2)}</span>
+          <span>0</span>
         </div>
-        <div className="adm-cols" role="list" aria-label="Cases per day">
-          {data.map((d, i) => (
-            <button
-              type="button"
+        <div className="ad-plot" role="list" aria-label="Cases per day">
+          {data.map((p, j) => (
+            <div
+              key={p.day}
               role="listitem"
-              key={d.day}
-              className={`adm-col ${hover === i ? "on" : ""}`}
-              onMouseEnter={() => setHover(i)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(null)}
-              aria-label={`${fmtDay(d.day, true)}: ${totals[i]} cases`}
+              tabIndex={0}
+              className={`ad-day ${hover === j ? "on" : ""}`}
+              onMouseEnter={() => setHover(j)}
+              onFocus={() => setHover(j)}
+              aria-label={`${fmtDay(p.day)}: ${totals[j]} cases`}
             >
-              <motion.span
-                className="stack"
-                style={{ height: `calc((100% - 22px) * ${totals[i] / max})`, transformOrigin: "bottom" }}
-                initial={reduce ? false : { scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={{ duration: 0.6, ease, delay: reduce ? 0 : i * (0.5 / data.length) }}
-              >
-                {SEGMENTS.map((s) => (d[s.key] ? <i key={s.key} className={`seg-${s.key}`} style={{ flexGrow: d[s.key] }} /> : null))}
-              </motion.span>
-              {i % labelEvery === 0 && <small>{fmtDay(d.day)}</small>}
-            </button>
+              <div className="ad-stack" style={{ height: `${(totals[j] / max) * 100}%` }}>
+                {SERIES.map((s) => (p[s.key] ? <i key={s.key} className={`k-${s.key}`} style={{ flexGrow: p[s.key] }} /> : null))}
+              </div>
+              {j % every === 0 && <small>{fmtDay(p.day)}</small>}
+            </div>
           ))}
         </div>
       </div>
@@ -98,109 +66,68 @@ export function StackedBars({ data }: { data: DayPoint[] }) {
   );
 }
 
-/** Share of analysed cases by verdict. */
-export function Donut({ parts, center, sub }: { parts: { key: string; label: string; n: number }[]; center: string; sub: string }) {
-  const reduce = useReducedMotion();
+/** One horizontal bar split by share, with a small table underneath. */
+export function ShareBar({ parts }: { parts: { key: string; label: string; n: number }[] }) {
   const total = parts.reduce((n, p) => n + p.n, 0);
-  const r = 52;
-  const c = 2 * Math.PI * r;
-  const starts = parts.map((_, i) => parts.slice(0, i).reduce((n, p) => n + (total ? (p.n / total) * c : 0), 0));
   return (
-    <div className="adm-donut">
-      <div className="dring">
-        <svg viewBox="0 0 128 128" aria-hidden="true">
-          <circle cx="64" cy="64" r={r} className="track" />
-          {total > 0 &&
-            parts.map((p, i) => {
-              const len = (p.n / total) * c;
-              return (
-                <motion.circle
-                  key={p.key}
-                  cx="64"
-                  cy="64"
-                  r={r}
-                  className={`arc seg-${p.key}`}
-                  strokeDasharray={`${Math.max(0, len - 2)} ${c}`}
-                  strokeDashoffset={-starts[i]}
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.6, ease }}
-                />
-              );
-            })}
-        </svg>
-        <div className="mid">
-          <b>{center}</b>
-          <span>{sub}</span>
-        </div>
+    <div>
+      <div className="ad-share" aria-hidden="true">
+        {total ? parts.map((p) => (p.n ? <i key={p.key} className={`k-${p.key}`} style={{ flexGrow: p.n }} /> : null)) : <i className="k-empty" style={{ flexGrow: 1 }} />}
       </div>
-      <ul className="adm-rows">
-        {parts.map((p) => (
-          <li key={p.key}>
-            <i className={`sw sw-${p.key}`} />
-            <span>{p.label}</span>
-            <b>{p.n}</b>
-            <em>{total ? Math.round((p.n / total) * 100) : 0}%</em>
-          </li>
-        ))}
-      </ul>
+      <table className="ad-mini">
+        <tbody>
+          {parts.map((p) => (
+            <tr key={p.key}>
+              <td>
+                <i className={`ad-dot k-${p.key}`} />
+                {p.label}
+              </td>
+              <td className="num">{p.n}</td>
+              <td className="num muted">{total ? Math.round((p.n / total) * 100) : 0}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-/** Ranked horizontal bars. */
-export function BarList({ items, empty = "No data yet", format = (n: number) => String(n) }: { items: { label: string; n: number; sub?: string }[]; empty?: string; format?: (n: number) => string }) {
-  const reduce = useReducedMotion();
+/** Ranked list: label, count, and a thin bar for scale. */
+export function RankList({ items, empty = "No data yet" }: { items: { label: string; n: number; sub?: string }[]; empty?: string }) {
+  if (!items.length) return <p className="ad-empty">{empty}</p>;
   const max = Math.max(1, ...items.map((i) => i.n));
-  if (!items.length) return <p className="adm-empty">{empty}</p>;
   return (
-    <ul className="adm-barlist">
-      {items.map((it, i) => (
+    <ul className="ad-rank">
+      {items.map((it) => (
         <li key={it.label}>
-          <motion.span
-            className="fill"
-            style={{ width: `${(it.n / max) * 100}%`, transformOrigin: "left" }}
-            initial={reduce ? false : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.55, ease, delay: reduce ? 0 : i * 0.05 }}
-          />
-          <span className="lbl">
-            {it.label}
-            {it.sub && <small>{it.sub}</small>}
-          </span>
-          <b>{format(it.n)}</b>
+          <div className="row1">
+            <span className="lbl">{it.label}</span>
+            {it.sub && <span className="muted sub">{it.sub}</span>}
+            <span className="num">{it.n}</span>
+          </div>
+          <div className="bar">
+            <span style={{ width: `${(it.n / max) * 100}%` }} />
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Steps from a new case to an escalated complaint, with step-to-step conversion. */
-export function Funnel({ steps }: { steps: { label: string; n: number }[] }) {
-  const reduce = useReducedMotion();
-  const top = Math.max(1, steps[0]?.n ?? 1);
+/** Steps as a plain table: count and share of cases started. */
+export function StepsTable({ steps }: { steps: { label: string; n: number }[] }) {
+  const top = steps[0]?.n ?? 0;
   return (
-    <ol className="adm-funnel">
-      {steps.map((s, i) => {
-        const prev = i ? steps[i - 1].n : s.n;
-        return (
-          <li key={s.label}>
-            <div className="t">
-              <span>{s.label}</span>
-              <b>{s.n}</b>
-              {i > 0 && <em>{prev ? Math.round((s.n / prev) * 100) : 0}%</em>}
-            </div>
-            <div className="track">
-              <motion.span
-                style={{ width: `${(s.n / top) * 100}%`, transformOrigin: "left" }}
-                initial={reduce ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.6, ease, delay: reduce ? 0 : i * 0.07 }}
-              />
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+    <table className="ad-mini">
+      <tbody>
+        {steps.map((s) => (
+          <tr key={s.label}>
+            <td>{s.label}</td>
+            <td className="num">{s.n}</td>
+            <td className="num muted">{top ? Math.round((s.n / top) * 100) : 0}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
