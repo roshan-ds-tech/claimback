@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { err } from "@/lib/api";
+import { sendEscalationReminders } from "@/lib/reminders";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-/** Daily: delete leftover uploads (older than 1 hour) and anonymous cases older than 30 days. */
+/** Daily: delete leftover uploads (older than 1 hour) and anonymous cases older than 30 days, and send escalation reminders. */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return err(401, "unauthorized");
@@ -21,5 +22,6 @@ export async function GET(req: NextRequest) {
   const { data: gone } = await sb.from("cases").delete().eq("is_sample", false).lt("created_at", cutoff).select("id");
   // Cases stuck mid-analysis for over an hour are marked as failed.
   await sb.from("cases").update({ status: "error", error: "timeout" }).in("status", ["new", "reading", "checking", "writing"]).lt("updated_at", new Date(Date.now() - 3_600_000).toISOString());
-  return NextResponse.json({ files_removed: files, cases_removed: gone?.length ?? 0 });
+  const reminders = await sendEscalationReminders().catch(() => ({ checked: 0, sent: 0 }));
+  return NextResponse.json({ files_removed: files, cases_removed: gone?.length ?? 0, reminders });
 }

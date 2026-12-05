@@ -702,8 +702,38 @@
         "not_ready": "Your result isn't ready yet.",
         "email_busy": "Email is busy right now. Please try again in a minute.",
         "invalid": "Please check your details and try again.",
-        "generic": "Couldn't send. Please try again."
-      }
+        "generic": "Couldn't send. Please try again.",
+        "address_required": "Add your postal address for the Ombudsman form."
+      },
+      "address": "Your postal address",
+      "addressHelp": "The Ombudsman needs it on the complaint form.",
+      "formNote": "We fill in the Ombudsman's complaint form for you and attach it.",
+      "formPreview": "Preview the form (PDF)"
+    },
+    "ask": {
+      "h": "Ask about your policy",
+      "sub": "Ask anything about your claim or policy, by typing or speaking. Answers come only from your own documents, with the exact line.",
+      "label": "Your question",
+      "placeholder": "e.g. Is my surgery covered by the policy?",
+      "try": "Try a question",
+      "suggestions": [
+        "Is my treatment covered by the policy?",
+        "What does my policy say about waiting periods?",
+        "Why exactly did they reject my claim?"
+      ],
+      "ask": "Ask",
+      "asking": "Looking…",
+      "thinking": "Looking in your documents…",
+      "from": "From your documents",
+      "unverified": "We couldn't match this to an exact line. Please confirm with your insurer in writing.",
+      "listen": "Read aloud",
+      "stop": "Stop",
+      "mic": "Speak your question",
+      "stopMic": "Stop listening",
+      "listening": "Listening… speak now",
+      "busy": "Our reader is busy. Please try again in a minute.",
+      "error": "Couldn't answer that. Please try again.",
+      "note": "Answers are drawn from your documents only. They are not legal advice."
     }
   },
   "cases": {

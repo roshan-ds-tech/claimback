@@ -66,6 +66,7 @@ export function ComplaintDialog({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [bodies, setBodies] = useState<Partial<Record<Level, string>>>({});
   const [subject, setSubject] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -79,8 +80,9 @@ export function ComplaintDialog({
   useEffect(() => {
     if (!open) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("cb_contact") ?? "{}") as { name?: string; email?: string; phone?: string };
+      const saved = JSON.parse(localStorage.getItem("cb_contact") ?? "{}") as { name?: string; email?: string; phone?: string; address?: string };
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAddress((a) => a || saved.address || "");
       setName((n) => n || saved.name || (view.patient ?? "").replace(/\s*\(demo\)\s*/i, "").replace(/X{2,}.*/, "").trim());
       setEmail((e) => e || saved.email || "");
       setPhone((p) => p || saved.phone || "");
@@ -105,7 +107,7 @@ export function ComplaintDialog({
   ];
 
   const step0ok = !("error" in recipient);
-  const step1ok = name.trim().length >= 2 && validEmail(email) && (!phone || /^[+\d][\d\s-]{7,16}$/.test(phone));
+  const step1ok = name.trim().length >= 2 && validEmail(email) && (!phone || /^[+\d][\d\s-]{7,16}$/.test(phone)) && (level !== "ombudsman" || address.trim().length >= 10);
   const step2ok = consent && body.trim().length >= 80 && bytes <= MAX_BYTES;
 
   const addFiles = (list: FileList | null) => {
@@ -115,12 +117,27 @@ export function ComplaintDialog({
     setError(next.reduce((n, f) => n + f.size, 0) > MAX_BYTES ? t.errors.files_too_big : null);
   };
 
+  const previewForm = async () => {
+    const res = await fetch(`/api/cases/${view.id}/ombudsman-form`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, email, phone: phone || null, address, office: office || null }),
+    });
+    if (!res.ok) return setError(t.errors.generic);
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ombudsman-complaint-form.pdf";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+
   const send = async () => {
     if (!step2ok || "error" in recipient) return;
     setBusy(true);
     setError(null);
     try {
-      localStorage.setItem("cb_contact", JSON.stringify({ name, email, phone }));
+      localStorage.setItem("cb_contact", JSON.stringify({ name, email, phone, address }));
     } catch {}
     if (isSample) {
       // Sample cases never reach the server: show what would happen and move the tracker on this device.
@@ -131,7 +148,7 @@ export function ComplaintDialog({
       return;
     }
     const form = new FormData();
-    form.set("payload", JSON.stringify({ level, office: office || null, name, email, phone: phone || null, subject: subj, body, attachLetterPdf: attachPdf, consent: true }));
+    form.set("payload", JSON.stringify({ level, office: office || null, name, email, phone: phone || null, address: level === "ombudsman" ? address : null, subject: subj, body, attachLetterPdf: attachPdf, consent: true }));
     files.forEach((f) => form.append("files", f));
     try {
       const res = await fetch(`/api/cases/${view.id}/complaint`, { method: "POST", body: form });
@@ -252,6 +269,13 @@ export function ComplaintDialog({
                   </label>
                   <input id="fc-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
                 </div>
+                {level === "ombudsman" && (
+                  <div className="field">
+                    <label htmlFor="fc-address">{t.address}</label>
+                    <textarea id="fc-address" className="input fc-address" autoComplete="street-address" rows={3} value={address} onChange={(e) => setAddress(e.target.value)} />
+                    <p className="help">{t.addressHelp}</p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -309,6 +333,14 @@ export function ComplaintDialog({
                     </label>
                   )}
                 </div>
+                {level === "ombudsman" && (
+                  <div className="fc-note fc-form">
+                    <span>{t.formNote}</span>
+                    <button type="button" className="rv-see" onClick={previewForm}>
+                      {t.formPreview}
+                    </button>
+                  </div>
+                )}
                 <label className="fc-check fc-consent">
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                   <span>{fmt(t.consent, { to: recipient.label })}</span>
