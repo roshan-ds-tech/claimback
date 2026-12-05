@@ -5,7 +5,7 @@ import { errMessage, logger, requestId } from "@/lib/log";
 import { analyzeCase, UnreadableError } from "@/lib/pipeline";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 /**
  * Runs Extract → Classify → Clause search → Rules → Verdict → Explain, streaming stage events (SSE).

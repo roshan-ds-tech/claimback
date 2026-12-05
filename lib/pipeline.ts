@@ -161,7 +161,7 @@ export async function analyzeCase(caseId: string, onStage: (s: Stage, extra?: Re
   let explanation: Explanation;
   let letter: string;
   try {
-    const out = await withTimeout(explainAndWrite({ verdict, findings, facts: { ...facts, reason: x.letter_reason_text, diagnosis: x.diagnosis_from_hospital }, lang, level: "company" }), 30_000);
+    const out = await withTimeout(explainAndWrite({ verdict, findings, facts: { ...facts, reason: x.letter_reason_text, diagnosis: x.diagnosis_from_hospital }, lang, level: "company" }), 50_000);
     const fb = templateExplanation(verdict, findings, x, reasonType, lang);
     explanation = { sentence: out.sentence, meaning: out.meaning, reasons: out.reasons.length ? out.reasons : fb.reasons, terms: out.terms.length ? out.terms : fb.terms };
     letter = out.letter;

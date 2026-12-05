@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { INLINE_LIMIT_BYTES } from "./filetype";
 import { REASON_TYPES, type DocKind, type Extracted, type Finding, type Lang, type Level, type Verdict } from "./types";
@@ -13,8 +13,28 @@ function client() {
   _client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
   return _client;
 }
-/** Configured model first, then a stable alias as fallback. */
-const models = () => [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest"].filter(Boolean) as string[])];
+/** Configured model first, then whatever this API key can actually use (discovered once, cached). */
+let discovered: string[] | null = null;
+async function discoverFlashModels(): Promise<string[]> {
+  if (discovered) return discovered;
+  const found: { name: string; score: number }[] = [];
+  try {
+    const pager = await client().models.list({ config: { pageSize: 100 } });
+    for await (const m of pager) {
+      const name = (m.name ?? "").replace(/^models\//, "");
+      const actions = (m as { supportedActions?: string[] }).supportedActions ?? [];
+      if (!/flash/.test(name) || /lite|image|tts|audio|live|embed|thinking|exp/.test(name)) continue;
+      if (actions.length && !actions.includes("generateContent")) continue;
+      const v = Number(/(\d+(?:\.\d+)?)/.exec(name)?.[1] ?? 0);
+      found.push({ name, score: v * 10 + (/preview/.test(name) ? 0 : 5) + (/latest/.test(name) ? 1 : 0) });
+    }
+  } catch {
+    // listing failed: fall through to known names
+  }
+  discovered = [...new Set([...found.sort((a, b) => b.score - a.score).map((x) => x.name), "gemini-2.5-flash", "gemini-flash-latest"])];
+  return discovered;
+}
+const models = async () => [...new Set([process.env.GEMINI_MODEL, ...(await discoverFlashModels())].filter(Boolean) as string[])].slice(0, 4);
 
 const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -26,15 +46,32 @@ type GenParams = Parameters<GoogleGenAI["models"]["generateContent"]>[0];
  * generateContent with production guards: per-attempt timeout, up to 3 attempts with exponential backoff + jitter
  * on 408/429/5xx/network errors, and a fallback model when the configured one is unavailable (404).
  */
-async function generate(params: Omit<GenParams, "model">, timeoutMs: number) {
+/** Reading and rewriting don't need deep reasoning: keep "thinking" minimal for speed (per model family). */
+function thinkingFor(model: string) {
+  if (/gemini-3/.test(model)) return { thinkingLevel: ThinkingLevel.MINIMAL };
+  if (/2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+  return undefined;
+}
+
+async function generate(params: Omit<GenParams, "model">, timeoutMs: number, task: string) {
   let last: unknown;
-  for (const model of models()) {
+  for (const model of await models()) {
     for (let attempt = 0; attempt < 3; attempt++) {
+      const t0 = Date.now();
       try {
-        return await client().models.generateContent({ ...params, model, config: { ...params.config, abortSignal: AbortSignal.timeout(timeoutMs) } });
+        const thinking = thinkingFor(model);
+        const res = await client().models.generateContent({
+          ...params,
+          model,
+          config: { ...params.config, ...(thinking ? { thinkingConfig: thinking } : {}), abortSignal: AbortSignal.timeout(timeoutMs) },
+        });
+        console.log(JSON.stringify({ level: "info", msg: "gemini", task, model, attempt, ms: Date.now() - t0, tokens: res.usageMetadata?.totalTokenCount }));
+        return res;
       } catch (e) {
         last = e;
         const st = statusOf(e);
+        console.warn(JSON.stringify({ level: "warn", msg: "gemini failed", task, model, attempt, status: st ?? null, ms: Date.now() - t0 }));
+        if ((e as Error)?.name === "AbortError" || /aborted/i.test((e as Error)?.message ?? "")) throw e; // out of time: don't retry past the budget
         if (st === 404 || st === 400) break; // try the next model (400 may be an unsupported feature on this model)
         if (st !== undefined && !RETRYABLE.has(st)) throw e;
         if (attempt < 2) await sleep(800 * 2 ** attempt + Math.random() * 400);
@@ -127,7 +164,7 @@ const EXTRACT_SCHEMA = {
     letter_reason_text: { ...nS, description: "The exact sentence(s) in the rejection letter that give the reason, quoted" },
     policy_text_chunks: {
       type: "array",
-      description: "Up to 40 clauses or paragraphs from the policy document, quoted exactly, with page numbers",
+      description: "Up to 25 clauses from the policy document most relevant to this claim (exclusions, waiting periods, room rent, disclosure, moratorium), quoted exactly, with page numbers",
       items: { type: "object", properties: { ref: nS, page: nI, text: S }, required: ["ref", "page", "text"] },
     },
     evidence: {
@@ -137,7 +174,7 @@ const EXTRACT_SCHEMA = {
     },
     page_texts: {
       type: "array",
-      description: "Every page of every document, transcribed exactly (personal numbers may be omitted)",
+      description: "Only the pages that contain an evidence quote or a policy_text_chunk, transcribed exactly (at most 6 pages; personal numbers may be omitted)",
       items: {
         type: "object",
         properties: { doc: { type: "string", enum: ["letter", "policy", "discharge"] }, page: { type: "integer" }, text: S },
@@ -169,7 +206,7 @@ Rules:
 - evidence.policy_start is the exact line that shows when cover started. evidence.diagnosis is the exact diagnosis line from the discharge summary. evidence.letter_reason is the exact reason line from the letter.
 - page numbers start at 1 within each document.
 - policy_text_chunks: quote the clauses most relevant to claims (exclusions, waiting periods, room rent, disclosure, moratorium), with clause numbers in "ref".
-- page_texts: transcribe each page so the user can see the line in context.
+- page_texts: transcribe only the pages that contain your evidence quotes or policy_text_chunks (at most 6), so the user can see the line in context.
 - If a document was not provided, list it in missing_documents.
 - Do not decide whether the rejection is fair. Only read.`;
 
@@ -190,7 +227,8 @@ export async function extractDocuments(files: ExtractInput): Promise<ExtractResu
   try {
     res = await generate(
       { contents: [{ role: "user", parts: [{ text: EXTRACT_PROMPT }, ...fileParts] }], config: { responseMimeType: "application/json", responseJsonSchema: EXTRACT_SCHEMA, temperature: 0 } },
-      90_000,
+      150_000,
+      "extract",
     );
   } finally {
     await cleanup(); // nothing is left on Google's side either
@@ -234,7 +272,7 @@ export async function extractDocuments(files: ExtractInput): Promise<ExtractResu
     exclusion_matches_diagnosis: typeof r.exclusion_matches_diagnosis === "boolean" ? r.exclusion_matches_diagnosis : null,
     letter_reason_text: (r.letter_reason_text as string) ?? null,
     policy_text_chunks: Array.isArray(r.policy_text_chunks)
-      ? (r.policy_text_chunks as Extracted["policy_text_chunks"]).filter((c) => c.text?.trim()).slice(0, 40).map((c) => ({ ref: c.ref ?? null, page: intOrNull(c.page), text: c.text.trim() }))
+      ? (r.policy_text_chunks as Extracted["policy_text_chunks"]).filter((c) => c.text?.trim()).slice(0, 25).map((c) => ({ ref: c.ref ?? null, page: intOrNull(c.page), text: c.text.trim() }))
       : [],
     evidence: { letter_reason: q(ev.letter_reason), policy_start: q(ev.policy_start), diagnosis: q(ev.diagnosis) },
     missing_documents: Array.isArray(r.missing_documents) ? (r.missing_documents as string[]) : [],
@@ -299,7 +337,7 @@ Write in ${LANG_NAME[input.lang]}.
 4. "terms": up to 3 jargon words from their letter, with plain meanings.
 5. "letter": ${LEVEL_NAME[input.level]}. Polite and firm. Name the policy number, claim number, clause, dates and amounts from the facts. List each finding as a numbered point. Ask for a reply within 14 days when writing to the company. End with a list of attached documents and "[your phone number]". Use [brackets] for anything missing.
 Style: short sentences of at most 15 words. Simple words, about a 6th-grade reading level. Active voice.`;
-  const res = await generate({ contents: [{ role: "user", parts: [{ text: prompt }] }], config: { responseMimeType: "application/json", responseJsonSchema: EXPLAIN_SCHEMA, temperature: 0.2 } }, 30_000);
+  const res = await generate({ contents: [{ role: "user", parts: [{ text: prompt }] }], config: { responseMimeType: "application/json", responseJsonSchema: EXPLAIN_SCHEMA, temperature: 0.2 } }, 45_000, "explain");
   const out = ExplainZ.parse(JSON.parse(res.text ?? "{}"));
   // Keep only reasons tied to a real finding.
   const keys = new Set(input.findings.map((f) => f.key));
