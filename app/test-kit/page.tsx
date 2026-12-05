@@ -101,7 +101,7 @@ export default function TestKitPage() {
           </ul>
           <p className="tk2-safe">
             <Ic d={P.shield} className="ic ic-sm" />
-            Made-up people and insurer. Complaints on these cases are never emailed to a real office.
+            Made-up people and insurer. Complaints on these cases are never emailed to a real office. These exact files reuse an earlier live Gemini reading, so judging never waits on the AI quota; the rules and verdict always run live.
           </p>
         </aside>
       </section>
