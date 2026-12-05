@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /** WCAG 2.1 A/AA checks with axe-core on every main page. Serious and critical issues fail the test. */
+// Check the finished page, not a frame mid-animation (entrance animations fade content in).
+test.use({ reducedMotion: "reduce" });
+
 const PAGES = ["/", "/check", "/case/sample-strong", "/test-kit", "/about", "/rights", "/cases", "/policy-check", "/admin/login"];
 
 for (const path of PAGES) {
