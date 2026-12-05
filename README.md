@@ -131,6 +131,12 @@ ClaimBack runs on Vercel, which already provides the reverse proxy, TLS, CDN, lo
 
 Health endpoints: `GET /api/health` (full report), `/api/health/live` (liveness), `/api/health/ready` (readiness, `503` when the database or storage is down).
 
+### Admin dashboard
+
+`/admin` shows usage and outcomes for the last 7, 30 or 90 days (compared with the period before): cases, success rate, analysis time, amount disputed, daily activity by verdict, rejection reasons, the user journey (started → analysed → letter → sent → escalated), insurers, languages, failures, rate-limit use, recent cases and live system health (dependencies, circuit breakers, caches). It shows **no personal data**: no names, policy numbers, letters or files.
+
+Sign-in uses one password from the server environment (`ADMIN_PASSWORD`, 12+ characters). A successful sign-in sets an httpOnly, `SameSite=Strict` cookie signed with HMAC that lasts 12 hours. Attempts are limited to 8 per minute per IP. Without `ADMIN_PASSWORD` the admin area stays switched off.
+
 ### Checks
 
 ```bash
@@ -157,6 +163,7 @@ Every route is also served under the versioned path `/api/v1/...` (the gateway r
 | `GET /api/health` | Full status: dependency checks, circuit states, cache stats, service registry, region |
 | `GET /api/health/live` · `/ready` | Liveness · readiness (503 when the database or storage is down) |
 | `GET /auth/callback` | Finishes a "Save with email" link |
+| `POST /api/admin/login` · `/logout` | Admin sign-in / sign-out (session cookie) |
 
 ## Official links used
 

@@ -123,6 +123,8 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  if (path.startsWith("/admin")) return null; // the admin area has its own shell
+
   return (
     <>
       <a className="skip" href="#main">{d.common.skip}</a>

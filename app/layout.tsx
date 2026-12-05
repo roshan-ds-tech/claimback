@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Atkinson_Hyperlegible_Next, Bricolage_Grotesque, Geist_Mono, Instrument_Serif, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { Footer } from "@/components/Footer";
+import { HideOnAdmin } from "@/components/HideOnAdmin";
 import { Nav } from "@/components/Nav";
 import { Providers } from "@/components/Providers";
 import { getDict } from "@/lib/i18n/server";
@@ -42,7 +43,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers lang={lang}>
           <Nav />
           <main id="main">{children}</main>
-          <Footer d={d} />
+          <HideOnAdmin>
+            <Footer d={d} />
+          </HideOnAdmin>
         </Providers>
       </body>
     </html>
