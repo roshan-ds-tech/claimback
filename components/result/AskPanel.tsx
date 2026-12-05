@@ -41,9 +41,14 @@ export function AskPanel({ caseId }: { caseId: string }) {
   const rec = useRef<Recognition | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setCanListen(Boolean(recognitionCtor())), []);
-  useEffect(() => endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), [turns]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCanListen(Boolean(recognitionCtor()));
+  }, []);
+  // Braces matter: scrollIntoView can return a Promise, and an effect may only return a cleanup function.
+  useEffect(() => {
+    if (turns.length) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [turns]);
 
   const ask = async (question: string) => {
     const text = question.trim();
