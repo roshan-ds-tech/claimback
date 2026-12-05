@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack — My cases</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}">
+<dc-import name="Nav" current="cases" theme="{{theme}}" on-toggle-theme="{{toggleTheme}}" hint-size="100%,77px"></dc-import>
+<main id="main">
+<div class="wrap" style="padding-top: 64px; padding-bottom: 120px">
+<div class="row-between" style="margin-bottom: 40px; align-items: end">
+<div class="stack-12">
+<p class="eyebrow">My cases</p>
+<h1 class="h2">Track every appeal in one place.</h1>
+<p class="muted" style="font-size: 17px">Saved on this device only. No account needed.</p>
+</div>
+<a class="btn btn-primary" href="Check.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg>Check a new rejection</a>
+</div>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<div class="card" style="padding: 18px 22px; display: flex; gap: 14px; align-items: center; margin-bottom: 24px; border: 2px solid var(--accent)">
+<span class="ic-box yellow" style="width: 40px; height: 40px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+<p style="flex: 1; min-width: 0"><b>Meera's case:</b> the insurer should reply in 4 days. If not, go to Bima Bharosa.</p>
+<a class="link small" href="Result.dc.html">Open</a>
+</div>
+<ul class="grid-3">
+<sc-for list="{{cases}}" as="c" hint-placeholder-count="3">
+<li>
+<a class="card card-pad lift stack-16" href="{{c.href}}" style="text-decoration: none; height: 100%">
+<div class="row-between"><span class="{{c.badgeCls}}">{{c.badge}}</span><span class="chip">{{c.stage}}</span></div>
+<div class="stack-8"><p class="h4">{{c.title}}</p><p class="small muted">Suraksha Health Insurance Co. (demo) · {{c.who}}</p></div>
+<div class="grid-2" style="gap: 12px">
+<div class="stack-8" style="gap: 2px"><p class="label muted" style="font-weight: 500">{{c.amountLabel}}</p><p class="num" style="font-size: 26px">{{c.amount}}</p></div>
+<div class="stack-8" style="gap: 2px"><p class="label muted" style="font-weight: 500">Next deadline</p><p class="num" style="font-size: 26px">{{c.deadline}}</p></div>
+</div>
+<div class="stack-8">
+<div class="progress"><span style="{{c.progress}}"></span></div>
+<p class="label muted" style="font-weight: 500">{{c.next}}</p>
+</div>
+</a>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: clamp(32px, 6vw, 80px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; border-style: dashed; border-width: 2px; box-shadow: none">
+<div style="position: relative; width: 120px; height: 104px" aria-hidden="true">
+<div class="paper" style="position: absolute; left: 8px; top: 0; width: 82px; height: 100px; padding: 14px; transform: rotate(-6deg); box-shadow: var(--shadow-2)"><div class="bars"><span style="width: 80%; height: 6px"></span><span style="width: 100%; height: 6px"></span><span style="width: 60%; height: 6px"></span></div></div>
+<span class="ic-box yellow" style="position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; border-radius: 16px"><svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"></path></svg></span>
+</div>
+<h2 class="h3">No cases yet.</h2>
+<p class="muted" style="max-width: 44ch">Check a rejection letter and we'll keep track of your deadlines here.</p>
+<div class="row" style="gap: 12px; justify-content: center"><a class="btn btn-primary" href="Check.dc.html">Check my rejection</a><a class="btn btn-secondary" href="Result.dc.html">Try a sample case</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+<div class="grid-3" aria-busy="true" aria-label="Loading your cases">
+<div class="card card-pad stack-16"><span class="skel" style="width: 60%; height: 34px; border-radius: 99px"></span><span class="skel" style="width: 90%; height: 22px"></span><span class="skel" style="width: 70%; height: 16px"></span><span class="skel" style="width: 100%; height: 52px"></span></div>
+<div class="card card-pad stack-16"><span class="skel" style="width: 60%; height: 34px; border-radius: 99px"></span><span class="skel" style="width: 90%; height: 22px"></span><span class="skel" style="width: 70%; height: 16px"></span><span class="skel" style="width: 100%; height: 52px"></span></div>
+<div class="card card-pad stack-16"><span class="skel" style="width: 60%; height: 34px; border-radius: 99px"></span><span class="skel" style="width: 90%; height: 22px"></span><span class="skel" style="width: 70%; height: 16px"></span><span class="skel" style="width: 100%; height: 52px"></span></div>
+</div>
+</sc-if>
+</div>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"status":{"editor":"enum","options":["list","empty","loading"],"default":"list"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null }; }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const status = this.props.status ?? 'list';
+    const cases = [
+      { href: 'ResultSent.dc.html', badge: 'Strong case', badgeCls: 'badge badge-strong', stage: 'Waiting for reply', title: 'Diabetes non-disclosure', who: 'Meera Rao', amountLabel: 'Disputed', amount: '₹1,85,000', deadline: '4 days', progress: { width: '40%' }, next: 'Step 2 of 5 · reply due 19 Dec 2026' },
+      { href: 'ResultWorth.dc.html', badge: 'Worth appealing', badgeCls: 'badge badge-worth', stage: 'Letter sent', title: 'Room-rent cut', who: 'Arjun Mehta', amountLabel: 'Disputed', amount: '₹45,000', deadline: '12 days', progress: { width: '25%' }, next: 'Step 1 of 5 · sent 3 Dec 2026' },
+      { href: 'ResultValid.dc.html', badge: 'Looks valid', badgeCls: 'badge badge-valid', stage: 'Ombudsman', title: 'Cosmetic surgery', who: 'Kavya Iyer', amountLabel: 'Claimed', amount: '₹95,000', deadline: '41 days', progress: { width: '70%' }, next: 'Step 3 of 5 · hearing to be fixed' }
+    ];
+    return {
+      theme, cases,
+      isList: status === 'list', isEmpty: status === 'empty', isLoading: status === 'loading',
+      toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

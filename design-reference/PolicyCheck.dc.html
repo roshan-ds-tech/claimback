@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack — Before you buy</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}">
+<dc-import name="Nav" current="policy" theme="{{theme}}" on-toggle-theme="{{toggleTheme}}" hint-size="100%,77px"></dc-import>
+<main id="main">
+<div class="wrap-narrow" style="padding-top: 64px; padding-bottom: 120px; max-width: 960px">
+<div class="stack-16" style="margin-bottom: 40px">
+<p class="eyebrow">Before you buy</p>
+<h1 class="h2" style="font-size: clamp(36px, 4vw, 52px)">Find the fine print before it finds you.</h1>
+<p class="lead">Upload a policy. We show the 5 things most likely to get a claim cut later.</p>
+</div>
+
+<sc-if value="{{isUpload}}" hint-placeholder-val="{{ false }}">
+<div class="stack-24">
+<div class="slot" style="padding: 40px; flex-direction: column; text-align: center; gap: 16px">
+<span class="ic-box yellow" style="width: 56px; height: 56px"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg></span>
+<p class="h4">Drop the policy wording here</p>
+<p class="small muted">PDF or phone photos. The brochure is not enough; we need the full wording.</p>
+<div class="row" style="gap: 10px; justify-content: center"><button type="button" class="btn btn-primary" onClick="{{analyse}}">Choose file</button><button type="button" class="btn btn-secondary show-sm" onClick="{{analyse}}">Take photos</button></div>
+</div>
+<ul class="grid-3 small muted">
+<li class="row" style="gap: 10px; flex-wrap: nowrap; align-items: flex-start"><span class="dot" style="margin-top: 8px"></span>Works with any health insurer in India</li>
+<li class="row" style="gap: 10px; flex-wrap: nowrap; align-items: flex-start"><span class="dot" style="margin-top: 8px"></span>Deleted right after reading</li>
+<li class="row" style="gap: 10px; flex-wrap: nowrap; align-items: flex-start"><span class="dot" style="margin-top: 8px"></span>Not advice to buy or skip a policy</li>
+</ul>
+</div>
+</sc-if>
+
+<sc-if value="{{isResult}}" hint-placeholder-val="{{ true }}">
+<div class="stack-24">
+<div class="card" style="padding: 24px 28px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center">
+<div class="stack-8" style="gap: 2px; flex: 1; min-width: 220px"><p class="label muted" style="font-weight: 500">Policy checked</p><p class="h4">Suraksha Family Floater (demo)</p></div>
+<div class="stack-8" style="gap: 2px"><p class="label muted" style="font-weight: 500">Sum insured</p><p class="num" style="font-size: 24px">₹5,00,000</p></div>
+<div class="row" style="gap: 8px"><span class="chip" style="background: var(--text); color: var(--bg); border-color: transparent">2 watch out</span><span class="chip" style="border: 2px solid var(--accent)">2 check this</span><span class="chip">1 fine</span></div>
+</div>
+<ol class="stack-16">
+<sc-for list="{{risks}}" as="r" hint-placeholder-count="5">
+<li class="card card-pad" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px">
+<div class="row-between"><h2 class="h4">{{r.title}}</h2><span class="{{r.chipCls}}" style="{{r.chipStyle}}">{{r.level}}</span></div>
+<figure class="quote"><blockquote><p class="q">“<span class="hl">{{r.quote}}</span>”</p></blockquote><figcaption class="src">Policy wording · page {{r.page}}</figcaption></figure>
+<p style="font-size: 17px"><b>What it means:</b> {{r.means}}</p>
+</li>
+</sc-for>
+</ol>
+<p class="small muted" style="text-align: center">ClaimBack is not a lawyer or an adviser. Use this to ask better questions before you buy.</p>
+</div>
+</sc-if>
+</div>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"stage":{"editor":"enum","options":["upload","result"],"default":"result"},"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null, stage: props.stage ?? 'result' }; }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const L = {
+      watch: { level: 'Watch out', chipCls: 'chip', chipStyle: { background: 'var(--text)', color: 'var(--bg)', borderColor: 'transparent' } },
+      check: { level: 'Check this', chipCls: 'chip', chipStyle: { border: '2px solid var(--accent)', background: 'var(--accent-soft)' } },
+      fine: { level: 'Looks fine', chipCls: 'chip', chipStyle: {} }
+    };
+    const risks = [
+      { k: 'watch', title: 'Room-rent cap', quote: 'Room rent: up to 1% of Sum Insured per day.', page: 2, means: 'That is ₹5,000 a day. A pricier room can cut your whole bill, not just the room.' },
+      { k: 'fine', title: 'Waiting periods', quote: 'Pre-existing diseases: 36 months waiting period.', page: 6, means: 'Old illnesses are covered after 3 years. That is within the legal limit.' },
+      { k: 'check', title: 'Consumables', quote: 'Non-medical items listed in Annexure II are not payable.', page: 11, means: 'Gloves, masks and kits won’t be paid. Ask about a consumables add-on.' },
+      { k: 'check', title: 'Sub-limits', quote: 'Cataract: up to ₹40,000 per eye.', page: 8, means: 'Even with ₹5 lakh cover, cataract surgery pays at most ₹40,000 per eye.' },
+      { k: 'watch', title: 'Co-pay', quote: 'Co-payment: 20% for insured persons aged 61 and above.', page: 3, means: 'From age 61, you pay ₹1 of every ₹5 claimed yourself.' }
+    ].map((r) => ({ ...r, ...L[r.k] }));
+    return {
+      theme, risks,
+      isUpload: this.state.stage === 'upload', isResult: this.state.stage === 'result',
+      analyse: () => this.setState({ stage: 'result' }),
+      toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

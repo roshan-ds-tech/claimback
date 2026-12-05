@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack — Check my rejection</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}">
+<dc-import name="Nav" current="check" theme="{{theme}}" on-toggle-theme="{{toggleTheme}}" hint-size="100%,77px"></dc-import>
+<main id="main">
+
+<!-- FORM -->
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<div class="wrap-narrow" style="padding-top: 64px; padding-bottom: 120px">
+<form class="stack-48" onSubmit="{{submit}}" novalidate>
+<div class="stack-16">
+<p class="eyebrow">Check my rejection</p>
+<h1 class="h2" style="font-size: clamp(36px, 4vw, 52px)">Upload your rejection letter.</h1>
+<p class="lead">Only the letter is needed. Your policy and discharge summary help us find more reasons.</p>
+</div>
+
+<sc-if value="{{showSummaryError}}" hint-placeholder-val="{{ false }}">
+<div class="card fade-up" role="alert" style="padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; border: 2px solid var(--text); box-shadow: 0 0 0 4px var(--accent-soft)">
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin-top: 3px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+<div class="stack-8"><p style="font-weight: 700">Please add the rejection letter.</p><p class="small muted">It's the one file we need to check your case.</p></div>
+</div>
+</sc-if>
+
+<fieldset class="stack-16" style="border: 0; padding: 0; margin: 0">
+<legend class="h4" style="margin-bottom: 16px">Your documents</legend>
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+<div class="{{s.cls}}">
+<span class="{{s.iconCls}}">
+<sc-if value="{{s.isDone}}" hint-placeholder-val="{{ false }}"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8M16 13H8M16 17H8"></path></svg></sc-if>
+</span>
+<div class="stack-8" style="flex: 1; min-width: 0">
+<div class="row" style="gap: 10px"><p style="font-weight: 700; font-size: 19px">{{s.title}}</p><span class="{{s.tagCls}}">{{s.tag}}</span></div>
+<sc-if value="{{s.isEmpty}}" hint-placeholder-val="{{ true }}"><p class="small muted">{{s.help}}</p></sc-if>
+<sc-if value="{{s.isUploading}}" hint-placeholder-val="{{ false }}">
+<div class="stack-8"><div class="row-between small"><span style="font-weight: 600">{{s.file}}</span><span class="muted">{{s.pctLabel}}</span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{s.pct}}" aria-label="Uploading"><span style="{{s.pctW}}"></span></div></div>
+</sc-if>
+<sc-if value="{{s.isDone}}" hint-placeholder-val="{{ false }}"><p class="small muted">{{s.file}} · {{s.size}} · ready</p></sc-if>
+<sc-if value="{{s.isErr}}" hint-placeholder-val="{{ false }}"><p class="error-text" id="letter-err"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true" style="margin-top: 3px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>Add a photo or PDF of the letter to continue.</p></sc-if>
+</div>
+<div class="row" style="gap: 8px; flex: none">
+<sc-if value="{{s.canPick}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="btn btn-secondary btn-sm" onClick="{{s.pick}}" aria-label="{{s.pickLabel}}"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>Choose file</button>
+<button type="button" class="icon-btn show-sm" onClick="{{s.pick}}" aria-label="{{s.cameraLabel}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></button>
+</sc-if>
+<sc-if value="{{s.isDone}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="btn btn-ghost btn-sm" onClick="{{s.remove}}" aria-label="{{s.removeLabel}}">Remove</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+<p class="small muted row" style="gap: 8px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Phone photos work. Lay the page flat and show all four corners.</p>
+</fieldset>
+
+<fieldset class="stack-16" style="border: 0; padding: 0; margin: 0">
+<legend class="h4" style="margin-bottom: 6px">Amounts <span class="muted" style="font-family: var(--font-body); font-weight: 500; font-size: 17px">(optional)</span></legend>
+<p class="small muted" style="margin-bottom: 4px">These help us show exactly how much was cut.</p>
+<div class="grid-2">
+<div class="field"><label for="claimed">How much did you claim?</label><div class="input-prefix"><span aria-hidden="true">₹</span><input id="claimed" class="input" inputmode="numeric" placeholder="e.g. 2,10,000"></div></div>
+<div class="field"><label for="paid">How much did they pay?</label><div class="input-prefix"><span aria-hidden="true">₹</span><input id="paid" class="input" inputmode="numeric" placeholder="Enter 0 if nothing"></div></div>
+</div>
+</fieldset>
+
+<div class="stack-16">
+<button type="submit" class="btn btn-primary btn-lg btn-block">Check my case<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+<p class="small muted row" style="gap: 10px; justify-content: center; text-align: center"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Files are deleted right after reading. Don't upload Aadhaar or bank details.</p>
+</div>
+</form>
+</div>
+</sc-if>
+
+<!-- ANALYSING -->
+<sc-if value="{{isAnalysing}}" hint-placeholder-val="{{ false }}">
+<div class="wrap-narrow" style="padding-top: 96px; padding-bottom: 140px; max-width: 720px">
+<div class="card stack-32" style="padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow-2)" aria-live="polite" aria-busy="{{busy}}">
+<div class="stack-12">
+<p class="eyebrow">Checking your case</p>
+<h1 class="h3" style="font-size: clamp(26px, 3vw, 34px)">{{headline}}</h1>
+<p class="muted" style="font-size: 17px">This takes about 20 seconds. Please keep this page open.</p>
+</div>
+<div class="progress" style="height: 10px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{pct}}" aria-label="Overall progress"><span style="{{pctW}}"></span></div>
+<ol>
+<sc-for list="{{stages}}" as="g" hint-placeholder-count="3">
+<li class="{{g.cls}}">
+<span class="n {{g.pulse}}">
+<sc-if value="{{g.isDone}}" hint-placeholder-val="{{ false }}"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+<sc-if value="{{g.notDone}}" hint-placeholder-val="{{ true }}">{{g.n}}</sc-if>
+</span>
+<div class="stack-8" style="gap: 2px"><p style="font-weight: 700">{{g.label}}</p><p class="small muted">{{g.sub}}</p></div>
+<span class="label muted" style="font-weight: 500">{{g.state}}</span>
+</li>
+</sc-for>
+</ol>
+<sc-if value="{{isDoneAll}}" hint-placeholder-val="{{ false }}">
+<a class="btn btn-primary btn-lg btn-block fade-up" href="Result.dc.html">See my result<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+</sc-if>
+<p class="well small" style="padding: 14px 18px"><b>Good to know:</b> complaining to your insurer is always free.</p>
+</div>
+</div>
+</sc-if>
+
+<!-- READ ERROR -->
+<sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+<div class="wrap-narrow" style="padding-top: 96px; padding-bottom: 140px; max-width: 720px">
+<div class="card stack-24" style="padding: clamp(24px, 5vw, 48px)" role="alert">
+<span class="ic-box"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M12 11v3M12 17h.01"></path></svg></span>
+<h1 class="h3" style="font-size: clamp(26px, 3vw, 34px)">We couldn't read your letter.</h1>
+<p class="muted" style="font-size: 18px">The photo may be blurry or cut off. Nothing was saved, so you can simply try again.</p>
+<ul class="stack-12">
+<li class="row small" style="gap: 10px; flex-wrap: nowrap"><span class="dot"></span>Lay the letter flat, in good light</li>
+<li class="row small" style="gap: 10px; flex-wrap: nowrap"><span class="dot"></span>Make sure all four corners show</li>
+<li class="row small" style="gap: 10px; flex-wrap: nowrap"><span class="dot"></span>Or upload the PDF from your email</li>
+</ul>
+<div class="row" style="gap: 12px"><button type="button" class="btn btn-primary" onClick="{{retry}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Try again</button><a class="btn btn-secondary" href="Result.dc.html">Try a sample case</a></div>
+</div>
+</div>
+</sc-if>
+</main>
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"stage":{"editor":"enum","options":["form","missing","analysing","error"],"default":"form"},"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const stage = props.stage ?? 'form';
+    const missing = stage === 'missing';
+    this.state = {
+      theme: null,
+      view: stage === 'missing' ? 'form' : stage,
+      err: missing,
+      an: 1,
+      slots: missing
+        ? [{ st: 'err' }, { st: 'empty' }, { st: 'empty' }]
+        : [{ st: 'done' }, { st: 'up', pct: 64 }, { st: 'empty' }]
+    };
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+  setSlot(i, v) { const s = this.state.slots.slice(); s[i] = v; this.setState({ slots: s, err: i === 0 ? false : this.state.err }); }
+  pick(i) {
+    this.setSlot(i, { st: 'up', pct: 30 });
+    setTimeout(() => this.setSlot(i, { st: 'up', pct: 78 }), 350);
+    setTimeout(() => this.setSlot(i, { st: 'done' }), 800);
+  }
+  start() {
+    this.setState({ view: 'analysing', an: 0 });
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      const n = this.state.an + 1;
+      this.setState({ an: n });
+      if (n >= 3) clearInterval(this.timer);
+    }, 2200);
+  }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const meta = [
+      { title: 'Rejection letter', tag: 'Required', tagCls: 'chip chip-yellow', help: 'The letter or email that rejected or cut your claim.', file: 'rejection-letter.jpg', size: '1.4 MB' },
+      { title: 'Policy document', tag: 'Better results', tagCls: 'chip', help: 'Your policy schedule and wording. Helps us quote the exact rule.', file: 'policy-2020.pdf', size: '3.2 MB' },
+      { title: 'Hospital discharge summary', tag: 'Better results', tagCls: 'chip', help: 'Shows what you were treated for.', file: 'discharge-summary.pdf', size: '0.8 MB' }
+    ];
+    const slots = this.state.slots.map((s, i) => {
+      const m = meta[i];
+      const st = s.st;
+      return {
+        ...m,
+        cls: 'slot' + (st === 'done' ? ' done' : '') + (st === 'err' ? ' err' : ''),
+        iconCls: st === 'done' ? 'ic-box yellow' : 'ic-box',
+        isEmpty: st === 'empty', isUploading: st === 'up', isDone: st === 'done', notDone: st !== 'done', isErr: st === 'err',
+        canPick: st === 'empty' || st === 'err',
+        pct: s.pct || 0, pctLabel: (s.pct || 0) + '%', pctW: { width: (s.pct || 0) + '%' },
+        pick: () => this.pick(i), remove: () => this.setSlot(i, { st: 'empty' }),
+        pickLabel: 'Choose file for ' + m.title, cameraLabel: 'Take a photo of ' + m.title, removeLabel: 'Remove ' + m.title
+      };
+    });
+    const an = this.state.an;
+    const sd = [
+      { label: 'Reading your letter…', sub: 'Gemini turns your photo into text.' },
+      { label: 'Checking your policy…', sub: 'Our engine finds the reason and the rules.' },
+      { label: 'Writing your appeal…', sub: 'We explain it simply and draft your letter.' }
+    ];
+    const stages = sd.map((g, i) => {
+      const done = i < an, active = i === an;
+      return { ...g, n: i + 1, isDone: done, notDone: !done, cls: 'stage-row ' + (done ? 'done' : (active ? 'active' : 'pending')), pulse: active ? 'pulse' : '', state: done ? 'Done' : (active ? 'Working' : 'Next') };
+    });
+    const pct = Math.min(100, Math.round((an / 3) * 100 + (an < 3 ? 18 : 0)));
+    const heads = ['Reading your letter…', 'Checking your policy…', 'Writing your appeal…', 'Your result is ready.'];
+    return {
+      theme, slots, stages,
+      isForm: this.state.view === 'form', isAnalysing: this.state.view === 'analysing', isError: this.state.view === 'error',
+      showSummaryError: this.state.err,
+      headline: heads[Math.min(an, 3)], pct, pctW: { width: pct + '%' }, isDoneAll: an >= 3, busy: an >= 3 ? 'false' : 'true',
+      submit: (e) => { if (e && e.preventDefault) e.preventDefault(); if (this.state.slots[0].st !== 'done') { const s = this.state.slots.slice(); s[0] = { st: 'err' }; this.setState({ slots: s, err: true }); return; } this.start(); },
+      retry: () => this.setState({ view: 'form' }),
+      toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

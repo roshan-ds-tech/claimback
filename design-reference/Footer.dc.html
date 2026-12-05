@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack footer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}" style="min-height: 0">
+<footer style="border-top: 1px solid var(--line); padding: 72px 0 40px; background: var(--bg)">
+<div class="wrap stack-48">
+<div class="foot-grid">
+<div class="stack-16">
+<a class="logo" href="Main.dc.html" aria-label="ClaimBack, home">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" style="fill: var(--accent)"></rect><path d="M11.5 8.5h7.5l4.5 4.5v12.5h-12z" style="fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linejoin: round"></path><path d="M14.5 18.5l2.2 2.2 4.3-4.7" style="fill: none; stroke: var(--accent-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+<span>ClaimBack</span>
+</a>
+<p class="small muted" style="max-width: 34ch">Reads your insurance rejection letter, tells you if it's fair, and writes your complaint.</p>
+</div>
+<nav class="stack-12" aria-label="Official complaint links">
+<p class="label">Official links</p>
+<a class="small" href="https://bimabharosa.irdai.gov.in" target="_blank" rel="noopener">IRDAI Bima Bharosa · 155255</a>
+<a class="small" href="https://www.cioins.co.in" target="_blank" rel="noopener">Insurance Ombudsman</a>
+<a class="small" href="https://e-jagriti.gov.in" target="_blank" rel="noopener">Consumer Commission (e-Jagriti)</a>
+<a class="small" href="https://consumerhelpline.gov.in" target="_blank" rel="noopener">National Consumer Helpline · 1915</a>
+<a class="small" href="https://nalsa.gov.in" target="_blank" rel="noopener">Free legal aid (NALSA) · 15100</a>
+</nav>
+<nav class="stack-12" aria-label="ClaimBack">
+<p class="label">ClaimBack</p>
+<a class="small" href="Check.dc.html">Check my rejection</a>
+<a class="small" href="Cases.dc.html">My cases</a>
+<a class="small" href="Rights.dc.html">Know your rights</a>
+<a class="small" href="PolicyCheck.dc.html">Before you buy</a>
+</nav>
+<div class="stack-12">
+<p class="label">Stay safe</p>
+<p class="small muted">Beware of fake complaint websites. Use only these official links.</p>
+</div>
+</div>
+<hr class="divider">
+<div class="row-between small muted">
+<p style="font-weight: 700; color: var(--text)">ClaimBack is not a lawyer. It helps you understand and complain.</p>
+<p>Built with Gemini and Supabase</p>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

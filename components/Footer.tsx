@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { LINKS } from "@/lib/links";
+import type { Dict } from "@/lib/i18n/dict";
+import { Logo } from "./ui/icons";
+
+export function Footer({ d }: { d: Dict }) {
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+  return (
+    <footer style={{ borderTop: "1px solid var(--line)", padding: "72px 0 0", overflow: "hidden", background: "var(--bg)" }}>
+      <div className="wrap stack-48">
+        <div className="foot-grid">
+          <div className="stack-16">
+            <Link className="logo" href="/" aria-label={d.nav.home}>
+              <Logo />
+              <span>ClaimBack</span>
+            </Link>
+            <p className="small muted" style={{ maxWidth: "34ch" }}>{d.footer.tagline}</p>
+          </div>
+          <nav className="stack-12" aria-label={d.footer.official}>
+            <p className="label">{d.footer.official}</p>
+            <a className="small" href={LINKS.bimaBharosa.href} {...ext}>{d.footer.bima}</a>
+            <a className="small" href={LINKS.ombudsman.href} {...ext}>{d.footer.ombudsman}</a>
+            <a className="small" href={LINKS.consumer.href} {...ext}>{d.footer.consumer}</a>
+            <a className="small" href={LINKS.helpline.href} {...ext}>{d.footer.helpline}</a>
+            <a className="small" href={LINKS.nalsa.href} {...ext}>{d.footer.nalsa}</a>
+            <a className="small" href={LINKS.policyholder.href} {...ext}>{d.footer.policyholder}</a>
+          </nav>
+          <nav className="stack-12" aria-label={d.footer.claimback}>
+            <p className="label">{d.footer.claimback}</p>
+            <Link className="small" href="/check">{d.footer.check}</Link>
+            <Link className="small" href="/cases">{d.footer.cases}</Link>
+            <Link className="small" href="/rights">{d.footer.rights}</Link>
+            <Link className="small" href="/policy-check">{d.footer.policy}</Link>
+          </nav>
+          <div className="stack-12">
+            <p className="label">{d.footer.safe}</p>
+            <p className="small muted">{d.common.beware}</p>
+          </div>
+        </div>
+        <hr className="divider" />
+        <div className="row-between small muted">
+          <p style={{ fontWeight: 700, color: "var(--text)" }}>{d.common.disclaimer}</p>
+          <p>{d.footer.built}</p>
+        </div>
+      </div>
+      <p className="wordmark" aria-hidden="true">Claim<span className="y">Back</span></p>
+    </footer>
+  );
+}

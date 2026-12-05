@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClaimBack — Your result</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="{{theme}}">
+<dc-import name="Nav" current="result" theme="{{theme}}" on-toggle-theme="{{toggleTheme}}" hint-size="100%,77px"></dc-import>
+<main id="main">
+
+<!-- READY -->
+<sc-if value="{{isReady}}" hint-placeholder-val="{{ true }}">
+<div class="wrap" style="padding-top: 36px; padding-bottom: 120px">
+<div class="row-between" style="margin-bottom: 28px">
+<a class="link small" href="Main.dc.html" style="text-decoration: none"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(180deg)"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>Back to home</a>
+<p class="label muted" style="font-weight: 500">{{d.caseLine}}</p>
+</div>
+
+<div class="result-grid">
+<div class="stack-24">
+
+<!-- 1 Verdict -->
+<section class="card fade-up" style="padding: clamp(24px, 4vw, 44px); display: flex; flex-direction: column; gap: 28px; box-shadow: var(--shadow-2)" aria-labelledby="verdict-h">
+<div class="row-between">
+<span class="badge badge-lg stamp {{d.badgeCls}}">
+<sc-if value="{{isStrong}}" hint-placeholder-val="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></sc-if>
+<sc-if value="{{isWorth}}" hint-placeholder-val="{{ false }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4v19.6C7.6 20.4 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72z" style="fill: var(--accent); stroke: none"></path><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></sc-if>
+<sc-if value="{{isValid}}" hint-placeholder-val="{{ false }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></sc-if>
+{{d.badge}}</span>
+<button type="button" class="btn btn-secondary btn-sm" aria-pressed="{{reading}}" onClick="{{toggleRead}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.4 18.4a9 9 0 0 0 0-12.8"></path></svg>{{readLabel}}</button>
+</div>
+<h1 id="verdict-h" class="h2" style="max-width: 24ch">{{d.sentence}}</h1>
+<div class="stack-16">
+<div class="rbar" role="img" aria-label="{{d.barLabel}}"><span class="paid" style="{{d.paidW}}"></span><span class="{{d.cutCls}}" style="{{d.cutW}}"></span></div>
+<div class="grid-3" style="gap: 16px">
+<div class="stack-8"><p class="label muted row" style="gap: 8px"><span class="key" style="border: 1px solid var(--line-strong); background: var(--surface-2)"></span>You claimed</p><p class="num" style="font-size: 28px; line-height: 1">{{d.claimed}}</p></div>
+<div class="stack-8"><p class="label muted row" style="gap: 8px"><span class="key" style="background: var(--text); opacity: 0.85"></span>They paid</p><p class="num" style="font-size: 28px; line-height: 1">{{d.paid}}</p></div>
+<div class="stack-8"><p class="label muted row" style="gap: 8px"><span class="key {{d.cutCls}}"></span>{{d.cutLabel}}</p><p class="num" style="font-size: 28px; line-height: 1">{{d.cut}}</p></div>
+</div>
+</div>
+</section>
+
+<!-- 2 Meaning -->
+<section class="card card-pad stack-16" aria-labelledby="mean-h">
+<h2 id="mean-h" class="h4">What their letter means</h2>
+<p class="body" style="font-size: 20px; line-height: 1.55">{{d.meaning}}</p>
+<div class="stack-12" style="padding-top: 8px">
+<p class="label muted">Words from your letter. Tap one to see what it means.</p>
+<div class="row" style="gap: 8px">
+<sc-for list="{{terms}}" as="tm" hint-placeholder-count="3">
+<button type="button" class="term-chip" aria-pressed="{{tm.pressed}}" onClick="{{tm.pick}}">{{tm.word}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasTerm}}" hint-placeholder-val="{{ false }}">
+<p class="well fade-up" style="padding: 14px 18px; font-size: 17px" role="status"><b>{{termWord}}</b> = {{termMeaning}}</p>
+</sc-if>
+</div>
+</section>
+
+<!-- 3 Reasons -->
+<section class="card card-pad stack-24" aria-labelledby="why-h">
+<div class="stack-8">
+<h2 id="why-h" class="h4">{{d.reasonsTitle}}</h2>
+<p class="small muted">{{d.reasonsSub}}</p>
+</div>
+<ol class="stack-24">
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px">
+<span style="width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-weight: 700">{{r.n}}</span>
+<div class="stack-12">
+<h3 class="h4" style="font-family: var(--font-body); font-weight: 700; letter-spacing: 0">{{r.title}}</h3>
+<p class="muted" style="font-size: 17px">{{r.body}}</p>
+<sc-if value="{{r.hasQuote}}" hint-placeholder-val="{{ true }}">
+<figure class="quote">
+<blockquote><p class="q">“<span class="hl">{{r.quote}}</span>”</p></blockquote>
+<figcaption class="row-between" style="gap: 8px">
+<span class="src"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg>{{r.src}}</span>
+<button type="button" class="btn btn-ghost btn-sm" style="min-height: 44px; padding: 0 12px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px" onClick="{{r.open}}">See the line</button>
+</figcaption>
+</figure>
+</sc-if>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<!-- 4 Next step: appeal -->
+<sc-if value="{{hasAppeal}}" hint-placeholder-val="{{ true }}">
+<section class="card stack-24" style="padding: clamp(24px, 4vw, 40px); border: 2px solid var(--text)" aria-labelledby="next-h">
+<div class="stack-8">
+<p class="eyebrow">Your next step</p>
+<h2 id="next-h" class="h3">Send this letter to the insurer's grievance officer.</h2>
+<p class="muted" style="font-size: 17px">It's free. They should reply within 14 days.</p>
+</div>
+<div class="field">
+<label for="letter">Your appeal letter. You can edit it.</label>
+<textarea id="letter" class="letter-box">{{d.letter}}</textarea>
+<p class="help">Fill in the parts in [brackets] before sending.</p>
+</div>
+<div class="row" style="gap: 10px">
+<a class="btn btn-primary" href="mailto:grievance@suraksha-demo.in?subject=Appeal%20against%20claim%20decision" onClick="{{emailed}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>Email it</a>
+<button type="button" class="btn btn-secondary" onClick="{{download}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>Download PDF</button>
+<button type="button" class="btn btn-secondary" onClick="{{copy}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>{{copyLabel}}</button>
+<a class="btn btn-secondary" href="https://wa.me/?text=My%20ClaimBack%20appeal%20letter" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>Share on WhatsApp</a>
+</div>
+<p class="small muted">Email goes to grievance@suraksha-demo.in, taken from your letter.</p>
+<hr class="divider">
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div class="row-between">
+<div class="stack-8"><p style="font-weight: 700">Sent it?</p><p class="small muted">We'll track the 14-day reply deadline for you.</p></div>
+<button type="button" class="btn btn-dark" onClick="{{markSent}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>I have sent it</button>
+</div>
+</sc-if>
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+<div class="well fade-up" style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div class="row-between"><p class="h4">Deadline tracker</p><span class="chip chip-yellow">14 days left</span></div>
+<ol class="vline">
+<li class="vstep done"><span class="n"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">Letter sent</p><p class="small muted">5 Dec 2026</p></div></li>
+<li class="vstep on"><span class="n">2</span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">Waiting for their reply</p><p class="small muted">They should reply by 19 Dec 2026.</p></div></li>
+<li class="vstep"><span class="n">3</span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">No reply, or still no?</p><p class="small muted">Go to IRDAI Bima Bharosa. We'll remind you.</p></div></li>
+</ol>
+<div class="row" style="gap: 10px"><button type="button" class="btn btn-secondary btn-sm" onClick="{{calendar}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>Add to calendar</button><a class="btn btn-ghost btn-sm" href="Cases.dc.html">See My cases</a></div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<!-- 4 Next step: valid -->
+<sc-if value="{{isValid}}" hint-placeholder-val="{{ false }}">
+<section class="card stack-24" style="padding: clamp(24px, 4vw, 40px)" aria-labelledby="next-v-h">
+<div class="stack-8">
+<p class="eyebrow">What you can do now</p>
+<h2 id="next-v-h" class="h3">We know this isn't the answer you hoped for.</h2>
+<p class="muted" style="font-size: 17px">You can still ask questions. Here is what may help.</p>
+</div>
+<ul class="stack-16">
+<li class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M16 13H8M16 17H8"></path></svg></span><div class="stack-8"><p style="font-weight: 700">Ask your doctor for a note</p><p class="small muted">If the surgery fixed damage from an accident, burn or cancer, a note can change the answer.</p></div></li>
+<li class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span><div class="stack-8"><p style="font-weight: 700">Ask them to explain in writing</p><p class="small muted">You have the right to a clear reason. We can draft a short request.</p></div></li>
+<li class="row" style="flex-wrap: nowrap; align-items: flex-start; gap: 16px"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></span><div class="stack-8"><p style="font-weight: 700">Talk to someone for free</p><p class="small muted">NALSA legal aid: call 15100.</p></div></li>
+</ul>
+<div class="row" style="gap: 10px"><button type="button" class="btn btn-primary" onClick="{{download}}">Draft a review request</button><a class="btn btn-secondary" href="Check.dc.html">Check another letter</a></div>
+</section>
+</sc-if>
+
+<!-- 5 If they still say no -->
+<section class="card" style="padding: 8px clamp(22px, 3vw, 32px)">
+<details class="fold">
+<summary><span class="stack-8" style="padding: 14px 0"><span class="h4" style="font-family: var(--font-display); font-weight: 650">If they still say no</span><span class="small muted">Next levels, with deadlines and costs</span></span><span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span></summary>
+<ol class="vline" style="padding: 8px 0 28px">
+<li class="vstep"><span class="n">1</span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">IRDAI Bima Bharosa</p><p class="small muted">When: no reply in 14 days, or you disagree with it.</p><p class="small"><b>Deadline:</b> after the insurer's reply · <b>Cost:</b> free</p><a class="link label" href="https://bimabharosa.irdai.gov.in" target="_blank" rel="noopener">bimabharosa.irdai.gov.in · call 155255</a></div></li>
+<li class="vstep"><span class="n">2</span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">Insurance Ombudsman</p><p class="small muted">When: still unhappy. Handles claims up to ₹50 lakh.</p><p class="small"><b>Deadline:</b> within 1 year of the insurer's final reply · <b>Cost:</b> free, no lawyer</p><a class="link label" href="https://www.cioins.co.in" target="_blank" rel="noopener">cioins.co.in</a></div></li>
+<li class="vstep"><span class="n">3</span><div class="stack-8" style="padding-top: 6px"><p style="font-weight: 700">Consumer Commission</p><p class="small muted">When: you want a binding order or compensation.</p><p class="small"><b>Deadline:</b> within 2 years · <b>Cost:</b> no fee up to ₹5 lakh</p><a class="link label" href="https://e-jagriti.gov.in" target="_blank" rel="noopener">e-jagriti.gov.in</a></div></li>
+</ol>
+<p class="small muted" style="padding-bottom: 24px">Free legal aid: NALSA, call 15100. Use only these official links.</p>
+</details>
+</section>
+
+<!-- 6 Documents -->
+<section class="card" style="padding: 8px clamp(22px, 3vw, 32px)">
+<details class="fold">
+<summary><span class="stack-8" style="padding: 14px 0"><span class="h4" style="font-family: var(--font-display); font-weight: 650">Documents to attach</span><span class="small muted">{{docCount}} items · tick them off as you go</span></span><span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></span></summary>
+<div style="padding-bottom: 24px">
+<sc-for list="{{docs}}" as="doc" hint-placeholder-count="5">
+<label class="check-row"><input type="checkbox"><span class="small">{{doc}}</span></label>
+</sc-for>
+</div>
+</details>
+</section>
+
+<p class="small muted" style="text-align: center; padding-top: 8px">ClaimBack is not a lawyer. It helps you understand and complain.</p>
+</div>
+
+<!-- Aside -->
+<aside class="aside-sticky stack-16" aria-label="Case summary">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<p class="label muted">Case summary</p>
+<dl class="stack-12" style="margin: 0">
+<div class="stack-8" style="gap: 2px"><dt class="label muted" style="font-weight: 500">Insurer</dt><dd style="margin: 0; font-weight: 700">Suraksha Health Insurance Co. (demo)</dd></div>
+<div class="stack-8" style="gap: 2px"><dt class="label muted" style="font-weight: 500">Patient</dt><dd style="margin: 0; font-weight: 700">{{d.patient}}</dd></div>
+<div class="stack-8" style="gap: 2px"><dt class="label muted" style="font-weight: 500">Claim number</dt><dd style="margin: 0; font-weight: 700">{{d.claimNo}}</dd></div>
+<div class="stack-8" style="gap: 2px"><dt class="label muted" style="font-weight: 500">Treatment</dt><dd style="margin: 0; font-weight: 700">{{d.treatment}}</dd></div>
+</dl>
+<hr class="divider">
+<div class="stack-8">
+<p class="label muted">Files we read</p>
+<div class="row" style="gap: 6px"><sc-for list="{{d.files}}" as="f" hint-placeholder-count="3"><span class="chip">{{f}}</span></sc-for></div>
+<p class="label row" style="gap: 6px; font-weight: 500; color: var(--muted)"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Deleted after reading</p>
+</div>
+<hr class="divider">
+<a class="btn btn-secondary btn-sm btn-block" href="Cases.dc.html">Save to My cases</a>
+<button type="button" class="btn btn-ghost btn-sm btn-block" onClick="{{deleteCase}}"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>Delete this case</button>
+</div>
+<div class="card" style="padding: 20px; display: flex; gap: 14px; align-items: flex-start">
+<span class="ic-box" style="width: 40px; height: 40px"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></span>
+<div class="stack-8"><p class="small" style="font-weight: 700">Want a person to help?</p><p class="small muted">Free legal aid from NALSA: 15100.</p></div>
+</div>
+</aside>
+</div>
+</div>
+</sc-if>
+
+<!-- LOADING -->
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+<div class="wrap" style="padding-top: 36px; padding-bottom: 120px" aria-busy="true" aria-label="Loading your result">
+<span class="skel" style="width: 220px; height: 18px; margin-bottom: 32px"></span>
+<div class="result-grid">
+<div class="stack-24">
+<div class="card" style="padding: 44px; display: flex; flex-direction: column; gap: 24px"><span class="skel" style="width: 240px; height: 46px; border-radius: 99px"></span><span class="skel" style="width: 92%; height: 40px"></span><span class="skel" style="width: 64%; height: 40px"></span><span class="skel" style="width: 100%; height: 18px; border-radius: 99px"></span><div class="grid-3"><span class="skel" style="height: 52px"></span><span class="skel" style="height: 52px"></span><span class="skel" style="height: 52px"></span></div></div>
+<div class="card card-pad stack-16"><span class="skel" style="width: 40%; height: 24px"></span><span class="skel" style="width: 100%; height: 18px"></span><span class="skel" style="width: 80%; height: 18px"></span></div>
+<div class="card card-pad stack-16"><span class="skel" style="width: 50%; height: 24px"></span><span class="skel" style="width: 100%; height: 90px"></span><span class="skel" style="width: 100%; height: 90px"></span></div>
+</div>
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px"><span class="skel" style="width: 50%; height: 16px"></span><span class="skel" style="width: 90%; height: 20px"></span><span class="skel" style="width: 70%; height: 20px"></span><span class="skel" style="width: 100%; height: 44px; border-radius: 99px"></span></div>
+</div>
+</div>
+</sc-if>
+
+<!-- ERROR -->
+<sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+<div class="wrap-narrow" style="padding-top: 120px; padding-bottom: 160px">
+<div class="card stack-24" style="padding: clamp(28px, 5vw, 56px); align-items: flex-start">
+<span class="ic-box"><svg class="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"></path></svg></span>
+<h1 class="h2">We can't find this case.</h1>
+<p class="lead">It may have been deleted, or the link may be wrong. Your files are never kept, so nothing is lost.</p>
+<div class="row" style="gap: 12px"><a class="btn btn-primary" href="Check.dc.html">Check a rejection</a><a class="btn btn-secondary" href="Cases.dc.html">Go to My cases</a></div>
+</div>
+</div>
+</sc-if>
+</main>
+
+<dc-import name="Footer" theme="{{theme}}" hint-size="100%,560px"></dc-import>
+
+<!-- Document viewer -->
+<sc-if value="{{viewerOpen}}" hint-placeholder-val="{{ false }}">
+<div class="modal-back" onClick="{{closeViewer}}">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="viewer-h" onClick="{{stop}}">
+<div class="row-between" style="padding: 18px 20px 18px 28px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1">
+<div class="stack-8" style="gap: 2px"><p id="viewer-h" style="font-weight: 700">{{v.doc}}</p><p class="label muted" style="font-weight: 500">Page {{v.page}} · line highlighted in yellow</p></div>
+<button type="button" class="icon-btn" aria-label="Close document" onClick="{{closeViewer}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<div style="padding: 28px; background: var(--surface-2)">
+<div class="paper" style="box-shadow: var(--shadow-2); gap: 16px">
+<div class="row-between"><span class="label muted" style="font-weight: 500">Suraksha Health Insurance Co. (demo)</span><span class="label muted" style="font-weight: 500">Page {{v.page}}</span></div>
+<div class="bars"><span style="width: 60%; height: 14px"></span></div>
+<div class="bars"><span style="width: 96%"></span><span style="width: 90%"></span><span style="width: 94%"></span><span style="width: 70%"></span></div>
+<p class="small muted" style="line-height: 1.7">{{v.before}}</p>
+<p style="font-size: 18px; line-height: 1.7; font-weight: 600"><span class="hl" style="outline: 2px solid var(--accent); outline-offset: 2px">{{v.line}}</span></p>
+<div class="bars"><span style="width: 92%"></span><span style="width: 96%"></span><span style="width: 84%"></span><span style="width: 90%"></span><span style="width: 48%"></span></div>
+</div>
+</div>
+<div class="row-between" style="padding: 16px 28px">
+<span class="label muted" style="font-weight: 500">Page {{v.page}} of {{v.pages}}</span>
+<button type="button" class="btn btn-secondary btn-sm" onClick="{{closeViewer}}">Back to my result</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{toast}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"verdict":{"editor":"enum","options":["strong","worth","valid"],"default":"strong"},"status":{"editor":"enum","options":["ready","loading","error"],"default":"ready"},"viewer":{"editor":"boolean","default":false},"sent":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":3900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: null, viewer: props.viewer ? 0 : null, sent: !!props.sent, reading: false, term: null, toast: null, copied: false };
+  }
+  componentWillUnmount() { if (this.tt) clearTimeout(this.tt); }
+  flash(msg) {
+    if (this.tt) clearTimeout(this.tt);
+    this.setState({ toast: msg });
+    this.tt = setTimeout(() => this.setState({ toast: null, copied: false }), 2400);
+  }
+  data(v) {
+    const D = {
+      strong: {
+        badge: 'Strong case to appeal', badgeCls: 'badge-strong',
+        caseLine: 'Case CB-2612-0418 · checked 5 Dec 2026',
+        sentence: 'They rejected your full claim of ₹1,85,000. Your policy does not support this.',
+        claimed: '₹1,85,000', paid: '₹0', cut: '₹1,85,000', cutLabel: 'Disputed', cutCls: 'cut',
+        paidW: { width: '0%' }, cutW: { width: '100%' },
+        barLabel: 'Claimed ₹1,85,000. Paid ₹0. Disputed ₹1,85,000.',
+        meaning: 'They say you hid diabetes when you bought the policy. So they won’t pay for your appendicitis surgery.',
+        terms: [['Repudiated', 'rejected in full.'], ['Non-disclosure', 'not telling them something when you bought the policy.'], ['PED', 'an illness you had before buying the policy.']],
+        reasonsTitle: 'Why this may be wrong', reasonsSub: '3 reasons, each from your own documents.',
+        reasons: [
+          { title: 'Your policy has run for over 5 years', body: 'After 5 years of continuous cover, they can’t reject for non-disclosure unless they prove fraud.', quote: 'Policy start date: 12 March 2020. Renewed without break.', src: 'Your policy schedule · page 1', doc: 'Policy schedule', page: 1, pages: 3, before: 'Policy number SHI-HL-2020-118204 · Plan: Family Floater · Sum insured ₹5,00,000', line: 'Policy start date: 12 March 2020. Renewed without break.' },
+          { title: 'Appendicitis has nothing to do with diabetes', body: 'Your treatment was for appendicitis. The letter doesn’t say how diabetes caused it.', quote: 'Diagnosis: acute appendicitis. Laparoscopic appendectomy done.', src: 'Discharge summary · page 1', doc: 'Hospital discharge summary', page: 1, pages: 2, before: 'Admitted 02 Nov 2026 with pain in the lower right abdomen. Ultrasound done on admission.', line: 'Diagnosis: acute appendicitis. Laparoscopic appendectomy done.' },
+          { title: 'They name no fraud', body: 'The letter gives no proof that you hid anything on purpose.', quote: 'The claim is repudiated under Clause 4.1 for non-disclosure of pre-existing disease.', src: 'Rejection letter · page 1', doc: 'Rejection letter', page: 1, pages: 1, before: 'We have reviewed the documents submitted for claim SHI/CL/2026/04812.', line: 'The claim is repudiated under Clause 4.1 for non-disclosure of pre-existing disease.' }
+        ],
+        letter: 'To the Grievance Officer,\nSuraksha Health Insurance Co. (demo)\n\nSubject: Appeal against rejection of claim SHI/CL/2026/04812\nPolicy number: SHI-HL-2020-118204\n\nDear Sir or Madam,\n\nI am writing to appeal your letter dated 21 November 2026. It rejected my claim of ₹1,85,000 for appendicitis surgery.\n\n1. My policy has run without a break since 12 March 2020. That is more than 5 years. After 5 years of continuous cover, a claim cannot be rejected for non-disclosure, except for proven fraud.\n2. Your letter does not claim or show any fraud.\n3. The treatment was for acute appendicitis. It is not related to diabetes.\n\nPlease review this decision and settle the full claim. Please reply within 14 days.\n\nYours faithfully,\nMeera Rao (demo)\nPhone: [your phone number]',
+        docs: ['Rejection letter dated 21 Nov 2026', 'Policy schedule showing the 2020 start date', 'Renewal receipts for each year', 'Hospital discharge summary', 'Final hospital bill', 'ID proof, with the Aadhaar number hidden'],
+        patient: 'Meera Rao (demo)', claimNo: 'SHI/CL/2026/04812', treatment: 'Appendicitis surgery',
+        files: ['rejection-letter.jpg', 'policy.pdf', 'discharge.pdf']
+      },
+      worth: {
+        badge: 'Worth appealing', badgeCls: 'badge-worth',
+        caseLine: 'Case CB-2612-0377 · checked 5 Dec 2026',
+        sentence: 'They cut ₹45,000. Part of this cut may not be allowed.',
+        claimed: '₹2,10,000', paid: '₹1,65,000', cut: '₹45,000', cutLabel: 'Disputed', cutCls: 'cut',
+        paidW: { width: '78.6%' }, cutW: { width: '21.4%' },
+        barLabel: 'Claimed ₹2,10,000. Paid ₹1,65,000. Disputed ₹45,000.',
+        meaning: 'Your room cost more than your plan allows. So they cut a share of every charge on the bill, not just the room.',
+        terms: [['Proportionate deduction', 'cutting every charge on the bill by the same share.'], ['Room-rent cap', 'the most they pay for your room each day.'], ['Sum insured', 'the most your policy pays in a year.']],
+        reasonsTitle: 'Why this may be wrong', reasonsSub: '2 reasons, each from your own documents.',
+        reasons: [
+          { title: 'Medicines and implants can’t be cut this way', body: 'A room-rent cut should only touch room-linked charges. Your bill has ₹62,000 of medicines and implants.', quote: 'Proportionate deduction shall not apply to pharmacy, implants and consumables.', src: 'Policy wording · page 12', doc: 'Policy wording', page: 12, pages: 38, before: 'Section 3.4 Room rent limits. Where the room category exceeds the eligible limit, charges may be reduced in proportion.', line: 'Proportionate deduction shall not apply to pharmacy, implants and consumables.' },
+          { title: 'Your room limit may be higher', body: 'Your schedule allows 1% of ₹5 lakh, so ₹5,000 a day. They used ₹4,000.', quote: 'Room rent: up to 1% of Sum Insured per day.', src: 'Your policy schedule · page 2', doc: 'Policy schedule', page: 2, pages: 3, before: 'Sum insured: ₹5,00,000 · Co-payment: nil', line: 'Room rent: up to 1% of Sum Insured per day.' }
+        ],
+        letter: 'To the Grievance Officer,\nSuraksha Health Insurance Co. (demo)\n\nSubject: Request to review deduction on claim SHI/CL/2026/03911\nPolicy number: SHI-HL-2022-094417\n\nDear Sir or Madam,\n\nYour letter dated 18 November 2026 reduced my claim from ₹2,10,000 to ₹1,65,000.\n\n1. Your policy wording (page 12) says proportionate deduction does not apply to pharmacy, implants and consumables. My bill has ₹62,000 of these.\n2. My schedule allows room rent up to 1% of the sum insured per day. With ₹5,00,000 cover, that is ₹5,000 a day, not ₹4,000.\n\nPlease recalculate the claim and pay the amount wrongly cut. Please share a line-by-line calculation within 14 days.\n\nYours faithfully,\nArjun Mehta (demo)\nPhone: [your phone number]',
+        docs: ['Claim settlement letter dated 18 Nov 2026', 'Policy schedule (page 2)', 'Policy wording (page 12)', 'Itemised hospital bill', 'Pharmacy and implant bills'],
+        patient: 'Arjun Mehta (demo)', claimNo: 'SHI/CL/2026/03911', treatment: 'Knee ligament surgery',
+        files: ['settlement-letter.pdf', 'policy.pdf', 'hospital-bill.pdf']
+      },
+      valid: {
+        badge: 'Rejection looks valid', badgeCls: 'badge-valid',
+        caseLine: 'Case CB-2612-0291 · checked 5 Dec 2026',
+        sentence: 'This rejection looks valid. Your policy does not cover cosmetic surgery.',
+        claimed: '₹95,000', paid: '₹0', cut: '₹95,000', cutLabel: 'Not covered', cutCls: 'cut-grey',
+        paidW: { width: '0%' }, cutW: { width: '100%' },
+        barLabel: 'Claimed ₹95,000. Paid ₹0. Not covered ₹95,000.',
+        meaning: 'They say the surgery was to change how you look, not to treat an illness or injury. Your policy does not pay for that.',
+        terms: [['Exclusion', 'something the policy never pays for.'], ['Cosmetic', 'done to change how you look.']],
+        reasonsTitle: 'Why it looks valid', reasonsSub: 'We checked your policy. The rule they used is real and clear.',
+        reasons: [
+          { title: 'Cosmetic surgery is excluded', body: 'Your policy lists it under things it will not pay for.', quote: 'Cosmetic or aesthetic treatment of any description is excluded, unless needed after an accident, burn or cancer.', src: 'Policy wording · page 9', doc: 'Policy wording', page: 9, pages: 38, before: 'Section 4.2 Permanent exclusions. The company shall not be liable to make any payment for the following:', line: 'Cosmetic or aesthetic treatment of any description is excluded, unless needed after an accident, burn or cancer.' },
+          { title: 'When it could still be covered', body: 'If the surgery repaired damage from an accident, a burn or cancer, ask your doctor for a note. Then ask for a review.', hasQuote: false }
+        ],
+        letter: '',
+        docs: ['Rejection letter', 'Policy wording (page 9)', 'Doctor’s note, if the surgery was medically needed'],
+        patient: 'Kavya Iyer (demo)', claimNo: 'SHI/CL/2026/02775', treatment: 'Nose surgery',
+        files: ['rejection-letter.jpg', 'policy.pdf']
+      }
+    };
+    return D[v] || D.strong;
+  }
+  renderVals() {
+    const theme = this.state.theme ?? this.props.theme ?? 'light';
+    const verdict = this.props.verdict ?? 'strong';
+    const status = this.props.status ?? 'ready';
+    const d = this.data(verdict);
+    const reasons = d.reasons.map((r, i) => ({ ...r, n: i + 1, hasQuote: r.hasQuote !== false, open: () => this.setState({ viewer: i }) }));
+    const vi = this.state.viewer;
+    const vr = (vi !== null && vi !== undefined && reasons[vi] && reasons[vi].hasQuote) ? reasons[vi] : reasons[0];
+    const terms = d.terms.map((t, i) => ({ word: t[0], pressed: this.state.term === i ? 'true' : 'false', pick: () => this.setState({ term: this.state.term === i ? null : i }) }));
+    const ti = this.state.term;
+    return {
+      theme, d, reasons, terms,
+      isStrong: verdict === 'strong', isWorth: verdict === 'worth', isValid: verdict === 'valid',
+      hasAppeal: verdict !== 'valid',
+      isReady: status === 'ready', isLoading: status === 'loading', isError: status === 'error',
+      hasTerm: ti !== null && ti !== undefined && !!d.terms[ti],
+      termWord: (ti !== null && d.terms[ti]) ? d.terms[ti][0] : '',
+      termMeaning: (ti !== null && d.terms[ti]) ? d.terms[ti][1] : '',
+      docs: d.docs, docCount: d.docs.length,
+      reading: this.state.reading ? 'true' : 'false',
+      readLabel: this.state.reading ? 'Stop reading' : 'Read aloud',
+      toggleRead: () => this.setState({ reading: !this.state.reading }),
+      copyLabel: this.state.copied ? 'Copied!' : 'Copy',
+      copy: () => { this.setState({ copied: true }); this.flash('Letter copied'); },
+      download: () => this.flash('Letter downloaded'),
+      emailed: () => this.flash('Opening your email app'),
+      calendar: () => this.flash('Added to your calendar'),
+      deleteCase: () => this.flash('Case deleted'),
+      isSent: this.state.sent, notSent: !this.state.sent,
+      markSent: () => this.setState({ sent: true }),
+      viewerOpen: vi !== null && vi !== undefined,
+      v: vr,
+      closeViewer: () => this.setState({ viewer: null }),
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      hasToast: !!this.state.toast, toast: this.state.toast || '',
+      toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

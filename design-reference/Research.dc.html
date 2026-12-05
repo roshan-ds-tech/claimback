@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>21st.dev component picks for ClaimBack</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./claimback.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Kannada:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="cb" data-theme="light" style="width: 1440px; min-height: 2300px; padding: 80px 96px; box-sizing: border-box">
+<div class="row-between" style="align-items: end; margin-bottom: 48px">
+<div class="stack-16" style="max-width: 760px">
+<p class="eyebrow">Deliverable 1 · Research</p>
+<h1 class="h2">21st.dev components we picked, and how we changed them</h1>
+<p class="lead">Every pick is restyled to the cream, black and yellow palette. Nothing ships as copied. Check each licence on its 21st.dev page before you install it.</p>
+</div>
+<div class="card" style="padding: 20px 24px; max-width: 360px">
+<p class="label">Rules for every component</p>
+<ul class="stack-8 small muted" style="margin-top: 10px">
+<li>Yellow only for actions and “strong case”</li>
+<li>Durations 200–600 ms, ease-out, no bounce</li>
+<li>Reduced motion: final state, no movement</li>
+<li>44 px touch targets, visible focus ring</li>
+</ul>
+</div>
+</div>
+<table class="tbl">
+<thead><tr><th style="width: 20%">21st.dev component</th><th style="width: 16%">Author / library</th><th style="width: 18%">Used in ClaimBack</th><th>What we changed</th></tr></thead>
+<tbody>
+<tr><td><b>Tubelight Navbar</b><br><span class="label muted" style="font-weight: 500">licence listed: MIT</span></td><td>Ayushmaan Singh (@ayushmxxn)</td><td>Top navbar, all pages</td><td>The light bar is yellow; the pill is cream and white. We added the language switch, theme toggle and CTA. Each link is 40 px tall in a 48 px pill. On mobile it becomes a menu sheet.</td></tr>
+<tr><td><b>Background Paths</b></td><td>@kokonutd (Kokonut UI)</td><td>Hero background</td><td>Cut from dozens of paths to 6. They use the grey <span class="kbd">--line</span> token, and only one path carries a yellow pulse (9 s loop). Under reduced motion, the paths are static and grey.</td></tr>
+<tr><td><b>Container Text Flip</b></td><td>@manuarora700 (Aceternity UI)</td><td>Hero kicker: rejected → reviewed → recovered</td><td>The flip is replaced by a blur-fade, 480 ms, every 2.4 s, inside a small pill. It's announced with aria-live="polite" and stops on the last word under reduced motion.</td></tr>
+<tr><td><b>Animated Beam</b></td><td>@dillionverma (Magic UI)</td><td>“How ClaimBack decides” diagram</td><td>A single yellow beam per connector shows that data flows from Gemini to our engine and back. Boxes are plain cards. The engine sits in a yellow-outlined panel so it reads as “the decider”.</td></tr>
+<tr><td><b>Feature Steps</b> (Features category)</td><td>Pick one marked MIT</td><td>“What you get”</td><td>Replaced the boxed bento. Four numbered tabs auto-advance every 4.2 s with a thin progress line. The matching part of one result preview lights up while the rest dims to 30%.</td></tr>
+<tr><td><b>Animated Circular Progress Bar</b></td><td>@dillionverma (Magic UI)</td><td>Problem band: 71 paise ring</td><td>A single yellow ring on black that fills to 71% once (1.6 s), beside the counting ₹30,000 crore figure. There are no boxes around the stats, only a hairline divider.</td></tr>
+<tr><td><b>CardStack</b></td><td>@ruixen.ui</td><td>Sample cases</td><td>Three demo letters fanned like papers on a table. Picking a case brings its letter to the front (600 ms) with its verdict stamped at the bottom.</td></tr>
+<tr><td><b>Tracing Beam</b></td><td>Aceternity UI (@manuarora700)</td><td>“How it works” step rail</td><td>A 2 px rail beside the three steps fills with yellow as the letter transforms. It is tied to scroll on the live site.</td></tr>
+<tr><td><b>AI Loader</b></td><td>@beratberkayg</td><td>Hero letter</td><td>Reduced to a single yellow scan line that sweeps the demo letter every 3.6 s, next to a “Reading your letter…” chip.</td></tr>
+<tr><td><b>Multi Step Loader</b></td><td>Aceternity UI (@manuarora700)</td><td>Analysing screen</td><td>The full-screen overlay is now an inline card with 3 labelled stages, a progress bar and a calm “keep this page open” note. The active stage pulses softly; finished stages turn black with a tick.</td></tr>
+<tr><td><b>File Upload Field Input</b></td><td>@bidyut10</td><td>Check page: 3 upload slots</td><td>The single field became three slots, with “Required” and “Better results” chips. Each slot shows empty, uploading, ready and error states, and gets a camera button on mobile. The grid background is removed.</td></tr>
+<tr><td><b>Spotlight Card</b></td><td>@easemize</td><td>Verdict card, sample case cards</td><td>The cursor spotlight is replaced by a 4 px lift and a soft shadow, which suits a serious topic better. The verdict badge “stamps” on (480 ms, scale 1.18 → 1).</td></tr>
+<tr><td><b>Number Ticker</b></td><td>Magic UI (@dillionverma)</td><td>₹ amounts on the result and the ₹30,000 crore figure</td><td>Uses Indian digit grouping (en-IN), tabular figures and a 600 ms count-up when in view. Under reduced motion, the final number shows at once.</td></tr>
+<tr><td><b>Accordion</b></td><td>shadcn/ui (@shadcn)</td><td>FAQ, “If they still say no”, documents checklist</td><td>Built on native details and summary for free keyboard support. A round chevron turns yellow when open, and the body fades in over 320 ms.</td></tr>
+<tr><td><b>Blur Fade</b></td><td>@dillionverma (Magic UI)</td><td>Section and card entrances</td><td>Cards rise 8 px over 320 ms, once per section. We never stagger more than 3 items.</td></tr>
+<tr><td><b>Marquee</b></td><td>@dillionverma (Magic UI)</td><td>Final call to action</td><td>A slow 36 s strip of promises (Free · No sign-up · Plain words…) in the display face with yellow dots. It fades at the edges and stops under reduced motion. It holds no tappable content.</td></tr>
+<tr><td><b>Limelight Nav</b></td><td>@easemize</td><td>Backup for the navbar</td><td>This is the fallback if the Tubelight licence doesn't suit. It gets the same yellow indicator restyle.</td></tr>
+<tr><td><b>Timeline</b> (Steppers / Timelines categories)</td><td>Pick one marked MIT</td><td>Deadline tracker; Home complaint “staircase”</td><td>On Home the ladder became four rising steps you can tap, with the active step in yellow and its details below. The Result page keeps a vertical timeline with a yellow active dot.</td></tr>
+</tbody>
+</table>
+<p class="small muted" style="margin-top: 32px">Seen on 21st.dev on 5 Dec 2026: home page, Magic UI and Aceternity UI library pages, and the navbar category. Before shipping, confirm each author and licence on the component's page.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
