@@ -5,4 +5,4 @@ useDefault = true
 [allowlist]
 description = "Fake test values and local-only/build paths"
 paths = ['''\.env\.local''', '''^\.next/''', '''node_modules/''']
-regexes = ['''test-key-123456''']
+regexes = ['''test-key-123456''', '''guess-1234567''', '''9999999999999\.forged''']
