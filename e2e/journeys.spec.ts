@@ -144,3 +144,18 @@ test.describe("full analysis (live, uses Gemini)", () => {
     await expect(page.getByText("Strong case to appeal").first()).toBeVisible();
   });
 });
+
+test.describe("theme", () => {
+  test.use({ colorScheme: "dark" });
+  test("opens in light mode even when the device prefers dark, and the toggle still works", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await page.getByRole("button", { name: "Switch to dark theme" }).locator("visible=true").first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+
+  test("the tab icon files are served", async ({ request }) => {
+    for (const p of ["/favicon.ico", "/icon.svg", "/favicon-32.png", "/apple-touch-icon.png"]) expect((await request.get(p)).status(), p).toBe(200);
+  });
+});

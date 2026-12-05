@@ -1,7 +1,8 @@
 /**
  * The ClaimBack mark: a shield holding a health claim document (cross, folded yellow corner) with a yellow sweep
  * that breaks out of the shield on the left. The gap around the sweep is a mask, so the mark sits cleanly on any
- * background (glass navbar included). Same artwork as public/icon.svg.
+ * background (glass navbar included). The tab icons (public/icon.svg, favicon.ico) are a bold version of it on a
+ * yellow tile, made by scripts/make-favicons.ts.
  */
 const SHIELD = "M32 5.5C39.5 9.8 46.5 11.5 53.5 11.5V29.5C53.5 43.5 45 53.2 32 58.5C19 53.2 10.5 43.5 10.5 29.5V11.5C17.5 11.5 24.5 9.8 32 5.5Z";
 const DOC = "M23.5 17H35.5L42.5 24V42Q42.5 45 39.5 45H23.5Q20.5 45 20.5 42V20Q20.5 17 23.5 17Z";
