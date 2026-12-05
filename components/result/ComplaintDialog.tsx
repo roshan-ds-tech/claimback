@@ -226,10 +226,14 @@ export function ComplaintDialog({
                       <span className="small muted">{lv.ok ? t.levels[lv.id].d : lv.why}</span>
                       {lv.ok && lv.id === "company" && view.grievance_email && (
                         <span className="fc-addr">
-                          {view.grievance_email} · {t.fromLetter}
+                          <span className="fc-email">{view.grievance_email}</span> <span className="fc-from">· {t.fromLetter}</span>
                         </span>
                       )}
-                      {lv.id === "bima_bharosa" && <span className="fc-addr">complaints@irdai.gov.in</span>}
+                      {lv.id === "bima_bharosa" && (
+                        <span className="fc-addr">
+                          <span className="fc-email">complaints@irdai.gov.in</span>
+                        </span>
+                      )}
                     </span>
                   </label>
                 ))}
