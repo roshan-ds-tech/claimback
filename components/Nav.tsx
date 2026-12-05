@@ -8,23 +8,28 @@ import { useI18n } from "@/lib/i18n/client";
 import { LANG_LABEL } from "@/lib/i18n/dict";
 import { LANGS } from "@/lib/types";
 import { Ic, P } from "./ui/icons";
+import { WORDMARK } from "./ui/wordmark";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/** Logo whose tick draws itself once on load. */
+/** Wordmark whose marker swipe sweeps across "back" once on load. */
 function AnimatedLogo() {
   const reduce = useReducedMotion();
+  const h = 34;
+  const w = Math.round((WORDMARK.width / WORDMARK.height) * h);
   return (
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <rect width="34" height="34" rx="10" style={{ fill: "var(--accent)" }} />
-      <path d="M11.5 8.5h7.5l4.5 4.5v12.5h-12z" style={{ fill: "none", stroke: "var(--accent-ink)", strokeWidth: 2, strokeLinejoin: "round" }} />
-      <motion.path
-        d="M14.5 18.5l2.2 2.2 4.3-4.7"
-        style={{ fill: "none", stroke: "var(--accent-ink)", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" }}
-        initial={reduce ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.6, ease, delay: 0.3 }}
-      />
+    <svg className="cb-wordmark" width={w} height={h} viewBox={WORDMARK.viewBox} aria-hidden="true" focusable="false">
+      <path d={WORDMARK.claim} transform={WORDMARK.claimTransform} style={{ fill: "var(--text)" }} />
+      <g transform={WORDMARK.swipeGroupTransform}>
+        <motion.path
+          d={WORDMARK.swipe}
+          style={{ fill: "var(--accent)", transformBox: "fill-box", transformOrigin: "0% 50%" }}
+          initial={reduce ? false : { scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.6, ease, delay: 0.3 }}
+        />
+        <path d={WORDMARK.back} transform={WORDMARK.backTransform} style={{ fill: "var(--accent-ink)" }} />
+      </g>
     </svg>
   );
 }
@@ -118,7 +123,6 @@ export function Nav() {
         <div className="nav2-shell">
           <Link className="logo" href="/" aria-label={d.nav.home}>
             <AnimatedLogo />
-            <span>ClaimBack</span>
           </Link>
 
           <nav aria-label={d.nav.main} className="hide-sm nav2-links" onMouseLeave={() => setHover(null)}>

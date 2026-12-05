@@ -17,7 +17,14 @@ const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-deva
 export const metadata: Metadata = {
   title: { default: "ClaimBack — Is your claim rejection fair?", template: "%s · ClaimBack" },
   description: "Upload your health insurance rejection letter. ClaimBack explains it in plain words, checks it against your policy, and writes your appeal. Free, no sign-up.",
-  icons: { icon: "/icon.svg" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

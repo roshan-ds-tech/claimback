@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LINKS } from "@/lib/links";
 import type { Dict } from "@/lib/i18n/dict";
-import { Logo } from "./ui/icons";
+import { Wordmark } from "./ui/wordmark";
 
 export function Footer({ d }: { d: Dict }) {
   const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -11,8 +11,7 @@ export function Footer({ d }: { d: Dict }) {
         <div className="foot-grid">
           <div className="stack-16">
             <Link className="logo" href="/" aria-label={d.nav.home}>
-              <Logo />
-              <span>ClaimBack</span>
+              <Wordmark height={36} />
             </Link>
             <p className="small muted" style={{ maxWidth: "34ch" }}>{d.footer.tagline}</p>
           </div>
@@ -43,7 +42,7 @@ export function Footer({ d }: { d: Dict }) {
           <p>{d.footer.built}</p>
         </div>
       </div>
-      <p className="wordmark" aria-hidden="true">Claim<span className="y">Back</span></p>
+      <p className="wordmark" aria-hidden="true">Claim<span className="y">back</span></p>
     </footer>
   );
 }
