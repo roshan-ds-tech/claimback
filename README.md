@@ -11,6 +11,19 @@ Built for **PromptWars × UDTech India** (5 Dec 2026). In English, ಕನ್ನ�
 
 > ClaimBack is not a lawyer. It helps families understand a rejection and complain through official channels.
 
+## Submission summary
+
+- **Chosen vertical:** Societal Benefit. ClaimBack helps Indian families get back health-insurance money they are owed, in their own language, for free.
+- **Approach and logic:** Gemini only *reads* the documents and *writes* the words. A fixed rules engine based on IRDAI regulations makes the decision, so the same papers always get the same verdict. See [How it works](#how-it-works--our-engine-decides-gemini-reads-and-writes).
+- **How the solution works:** upload the rejection letter → Gemini extracts the facts with exact quotes → our classifier, clause search and rules engine decide the verdict and deadlines → Gemini explains it simply and drafts the appeal → the family files it to the insurer, IRDAI or the Ombudsman from the site. See [In one minute](#in-one-minute) and [For judges](#for-judges-try-it-in-3-minutes).
+- **Assumptions:**
+  - The policy is an Indian retail health-insurance policy regulated by IRDAI, so the IRDAI rules (5-year moratorium, 36-month cap on pre-existing disease waiting periods, accident exemption from waiting periods, room-rent deductions) apply.
+  - The rejection letter names the reason and the insurer's grievance email. If it doesn't, ClaimBack says so and treats a vague reason as a point in the family's favour.
+  - Documents are readable photos or PDFs. Gemini returns `null` instead of guessing when a fact is unclear, and the result asks the family to check it.
+  - The rules reflect regulations as published up to December 2026. The room-rent rule (R5) stays at "check" until the IRDAI circular's exact wording is confirmed.
+  - ClaimBack is not a lawyer. It explains and helps file complaints through official channels; it does not give legal advice.
+  - The demo uses made-up people and a made-up insurer, so no real office is ever emailed from a demo case.
+
 ## In one minute
 
 **Who it's for:** Indian families whose health-insurance claim was rejected or cut.
