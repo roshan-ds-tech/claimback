@@ -16,7 +16,8 @@ const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "70
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--f-serif", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
 // Kannada and Hindi: Hind (body, compact and very readable) + Anek (headings, modern, matches Bricolage).
-const kannada = Hind_Mysuru({ subsets: ["kannada", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-kannada", display: "swap", preload: false });
+// Next.js has no fallback metrics for Hind Mysuru, so no size-matched fallback is generated for it.
+const kannada = Hind_Mysuru({ subsets: ["kannada", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-kannada", display: "swap", preload: false, adjustFontFallback: false });
 const kannadaD = Anek_Kannada({ subsets: ["kannada", "latin"], variable: "--f-kannada-d", display: "swap", preload: false });
 const deva = Hind({ subsets: ["devanagari", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-deva", display: "swap", preload: false });
 const devaD = Anek_Devanagari({ subsets: ["devanagari", "latin"], variable: "--f-deva-d", display: "swap", preload: false });

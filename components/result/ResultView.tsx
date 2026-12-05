@@ -116,7 +116,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
     if (!isSample) return;
     try {
       const saved = JSON.parse(localStorage.getItem(evKey) ?? "[]");
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- tracker events saved in this browser, read after mount
       if (Array.isArray(saved) && saved.length) setEvents(saved);
     } catch {}
   }, [isSample, evKey]);
@@ -174,7 +174,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
   useEffect(() => {
     const lv = new URLSearchParams(window.location.search).get("file");
     if (lv === "company" || lv === "bima_bharosa" || lv === "ombudsman") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- open the complaint dialog from the ?file= link once
       setFileLevel(lv);
       setFileOpen(true);
     }

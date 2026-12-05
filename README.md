@@ -74,7 +74,7 @@ Analysis pipeline (lib/pipeline.ts), streamed to the browser as Server-Sent Even
   ▼
 Act: complaint filed by email (Resend), Ombudsman form PDF (pdf-lib), deadline tracker, 14-day reminder (cron)
 Ask: grounded Q&A over the case's own documents; every cited quote is verified word for word
-Ops: circuit breakers, caching, per-user and per-IP rate limits, health checks, admin dashboard, 90 tests + live e2e kit
+Ops: circuit breakers, caching, per-user and per-IP rate limits, health checks, admin dashboard, 118 unit + 132 browser tests + live e2e kit
 ```
 
 | Layer | Technology |
@@ -88,18 +88,32 @@ Ops: circuit breakers, caching, per-user and per-IP rate limits, health checks, 
 
 ---
 
-## Quality and testing
+## Evaluation scorecard
 
-Full details in [docs/QA.md](docs/QA.md). Each command reruns its check:
+How ClaimBack meets each judging parameter, with the evidence and the command that reproduces it. Details: [docs/EVALUATION.md](docs/EVALUATION.md) and [docs/QA.md](docs/QA.md).
 
-| Command | What it proves |
+| Parameter | Evidence | Reproduce |
+|---|---|---|
+| **Code quality** | TypeScript strict with no `any`, `@ts-ignore` or TODOs. ESLint (Next.js + TypeScript rules) clean; every lint exception states its reason. Engine is pure functions (`lib/rules.ts`); I/O at the edges; env validated with zod. | `npm run check` |
+| **Security** | Row-level security on every table; private storage with signed URLs; files typed by their bytes and deleted after reading; CSRF origin check; per-user and per-IP rate limits; strict CSP and security headers; personal numbers masked; secrets only in env. 35 live attack checks, gitleaks, Semgrep (OWASP Top 10), `npm audit` (0 vulnerabilities), Dependabot. | `npm run test:security` |
+| **Efficiency** | Functions run in Mumbai next to the database; CSS inlined; caches and circuit breakers; one Gemini read per case. Lighthouse desktop 99–100, mobile 89–97. Load test: 222 req/s, p95 167 ms, 0 errors. | `npm run test:load` |
+| **Testing** | 118 unit and integration tests, coverage thresholds enforced in CI (lib: 73% statements, 75% lines; rules 91%, classifier 95%, Gemini wrapper 81%). 132 Playwright browser tests on Chromium, Firefox, Safari, Pixel 7 and iPhone 14. 6/6 live end-to-end claim files. | `npm run test:coverage` · `npm run test:e2e` · `npm run test:kit` |
+| **Accessibility** | axe-core WCAG 2.1 AA with 0 serious or critical issues on 9 pages, plus dark theme, Kannada and Hindi, and the open complaint dialog. Keyboard: skip link, focus trap, Escape. Read-aloud and voice questions; reduced motion respected. Lighthouse accessibility 100. | `npx playwright test e2e/a11y.spec.ts` |
+| **Problem statement alignment** | Gemini turns a messy stack of medical and insurance papers (photos, PDFs, voice questions) into structured facts, which our rules **verify**, then into **actions**: a verdict, an appeal letter, a complaint sent to the insurer, IRDAI or Ombudsman, deadlines and reminders. See the mapping below. | [/test-kit](https://claimback-plum.vercel.app/test-kit) |
+
+### Problem statement alignment
+
+The challenge: *a Gemini-powered app for societal benefit, a bridge between human intent and complex systems, that turns unstructured, messy, real-world inputs (voice, photos, a messy stack of medical history) into structured, verified, life-saving actions.*
+
+| The challenge asks for | ClaimBack |
 |---|---|
-| `npm test` | 90 unit and integration tests (rules, classifier, pipeline, gateway, breaker, complaints, quote checking) |
-| `npm run test:e2e` | Playwright journeys + axe accessibility + responsive checks on Chromium, Firefox, Safari, Pixel and iPhone |
-| `npm run test:kit` | The 6 test claim files end to end on the live site: 6/6 verdicts as expected |
-| `npm run test:security` | 35 live checks: cross-user isolation (API, RLS, storage), CSRF, gateway, admin, headers |
-| `npm run test:load` | Read-only load and stress test: 222 req/s on pages, p95 167 ms, abuse rate-limited |
-| CI | gitleaks secret scan, `npm audit`, Semgrep (OWASP Top 10), Playwright, build, post-deploy health |
+| Gemini-powered | Gemini 2.5/3 Flash reads every document, explains the result and writes the letters, in English, Kannada and Hindi |
+| Messy, real-world input | Phone photos or PDFs of the rejection letter, policy, discharge summary and hospital bill; questions by voice |
+| Structured | A strict JSON schema: dates, amounts, reasons, diagnosis, policy clauses, each with the page it came from |
+| Verified | Rules R1–R8 (not AI) decide the verdict; a k-NN classifier cross-checks the reason; every quote is matched word for word against the document |
+| Actions | Appeal letter PDF; complaint emailed to the insurer, IRDAI or the Ombudsman; filled Ombudsman form; deadlines and reminders |
+| Bridge to a complex system | Turns IRDAI rules and policy clauses into the one next step a family should take |
+| Societal benefit | About ₹26,000 crore of health claims were rejected or cut in 2023–24 (IRDAI); most families never appeal. ClaimBack is free, needs no sign-up, works in 3 languages and deletes the files |
 
 ## The problem
 
@@ -229,7 +243,7 @@ Without any keys, Home, Rights and all three sample cases work fully; only real 
 | Concern | How it's handled |
 |---|---|
 | Config | `lib/env.ts` validates env at startup (names only are logged, never values); missing pieces switch features off instead of crashing. `GET /api/health` reports database, storage, classifier data and Gemini readiness. |
-| Gemini reliability | Per-call timeouts (90 s read, 30 s write), 3 attempts with exponential backoff + jitter on 408/429/5xx, fallback model on 404. Photos over ~14 MB total go through the Gemini **Files API** and are deleted from Google right after. |
+| Gemini reliability | Per-call timeouts (150 s read, 45 s write, 30 s ask), up to 3 attempts with exponential backoff + jitter on 408/5xx, the next Flash model at once on a quota limit (429) or unknown model (404), a retry without "thinking" if a model rejects it, and a circuit breaker. Photos over ~14 MB total go through the Gemini **Files API** and are deleted from Google right after. |
 | Never blocked by AI | If Gemini's writing step fails, templates fill the result in all 3 languages; if no embedding model is reachable, a keyword classifier takes over. Verdicts never depend on Gemini. |
 | One analysis per case | `claim_case_for_analysis` atomically moves a case from `new`/`error` to `reading`; double clicks get `409`. Runs stuck for 5 minutes can be retried; the daily cron marks them failed. |
 | Uploads | Signed upload URLs to a private bucket (no 4.5 MB Vercel limit). Files are typed by their **first bytes** (PDF, JPEG, PNG, WebP, HEIC only), capped at 20 MB, and deleted as soon as reading ends — on success *and* on failure. |

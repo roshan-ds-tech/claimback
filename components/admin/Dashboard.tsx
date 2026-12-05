@@ -95,7 +95,7 @@ function Card({ id, title, sub, action, children, className = "", i = 0 }: { id?
 function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- theme is only known in the browser; render the icon after mount to avoid a hydration mismatch
   useEffect(() => setMounted(true), []);
   const dark = mounted && resolvedTheme === "dark";
   return (

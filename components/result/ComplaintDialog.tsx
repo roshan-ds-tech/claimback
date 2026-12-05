@@ -81,7 +81,7 @@ export function ComplaintDialog({
     if (!open) return;
     try {
       const saved = JSON.parse(localStorage.getItem("cb_contact") ?? "{}") as { name?: string; email?: string; phone?: string; address?: string };
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- prefill from details saved in this browser, read after mount
       setAddress((a) => a || saved.address || "");
       setName((n) => n || saved.name || (view.patient ?? "").replace(/\s*\(demo\)\s*/i, "").replace(/X{2,}.*/, "").trim());
       setEmail((e) => e || saved.email || "");

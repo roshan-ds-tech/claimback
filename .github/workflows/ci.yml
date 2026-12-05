@@ -1,5 +1,5 @@
 # CI: every push and pull request.
-#   static     lint, typecheck, unit + integration tests (Vitest), production build
+#   static     lint, typecheck, unit + integration tests with coverage thresholds (Vitest), production build
 #   security   secret scan (gitleaks), dependency audit (npm audit), static security analysis (Semgrep)
 #   browser    Playwright journeys, accessibility (axe, WCAG 2.1 AA) and responsive checks
 #   live       after a push to main: wait for Vercel's deploy, then check /api/health/ready
@@ -39,7 +39,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
 
   security:

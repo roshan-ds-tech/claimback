@@ -184,7 +184,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     if (view !== "error" || errKind !== "aibusy" || !aiRetry) return;
     if (aiRetry.left <= 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- countdown finished: back to the form for the automatic retry
       setView("form");
       setResubmit(true);
       return;
@@ -194,7 +194,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   }, [view, errKind, aiRetry]);
   useEffect(() => {
     if (!resubmit || view !== "form") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot flag for the automatic resubmit
     setResubmit(false);
     formRef.current?.requestSubmit();
   }, [resubmit, view]);

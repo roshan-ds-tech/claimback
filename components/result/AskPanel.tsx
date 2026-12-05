@@ -42,7 +42,7 @@ export function AskPanel({ caseId }: { caseId: string }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- speech recognition support is only known in the browser
     setCanListen(Boolean(recognitionCtor()));
   }, []);
   // Braces matter: scrollIntoView can return a Promise, and an effect may only return a cleanup function.
