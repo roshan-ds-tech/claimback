@@ -54,7 +54,7 @@ function ThemeToggle() {
   const { d } = useI18n();
   const [mounted, setMounted] = useState(false);
   const reduce = useReducedMotion();
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- theme is only known in the browser; render the icon after mount to avoid a hydration mismatch
   useEffect(() => setMounted(true), []);
   const dark = mounted && resolvedTheme === "dark";
   return (
@@ -115,7 +115,7 @@ export function Nav() {
     { key: "kit", label: d.nav.testKit, href: "/test-kit" },
   ];
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close the mobile menu when the route changes
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;

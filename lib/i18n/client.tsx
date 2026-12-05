@@ -28,7 +28,7 @@ export function I18nProvider({ initial, children }: { initial: Lang; children: R
       // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from browser storage once on mount
       if (isLang(saved) && saved !== initial) setLang(saved);
     } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount; later changes come from setLang
   }, []);
 
   return <I18n.Provider value={{ lang, d: dict(lang), setLang }}>{children}</I18n.Provider>;

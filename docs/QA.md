@@ -6,10 +6,11 @@ Every check below was run and verified, and each one can be repeated with a sing
 
 | Layer | What it covers | Command | Result |
 |---|---|---|---|
-| Static checks | TypeScript strict, ESLint | `npm run typecheck && npm run lint` | clean |
-| Unit + integration | Rules R1–R8 and deadlines, classifier, the whole analysis pipeline (fake DB, mocked Gemini), API gateway, cache, circuit breaker, rate limiter, complaint recipients, grounded-answer quote checking, Ombudsman form, file sniffing, masking | `npm test` (Vitest) | 91 / 91 |
+| Static checks | TypeScript strict, ESLint; every lint exception states its reason | `npm run typecheck && npm run lint` | clean |
+| Coverage | `lib/` (the engine and server code): 72.6% statements, 60% branches, 75% lines; rules 91%, classifier 95%, gateway 96%, Gemini wrapper 81% | `npm run test:coverage` | thresholds enforced in CI |
+| Unit + integration | Rules R1–R8 and deadlines, classifier, the whole analysis pipeline (fake DB, mocked Gemini), API gateway, cache, circuit breaker, rate limiter, complaint recipients, grounded-answer quote checking, Ombudsman form, file sniffing, masking, Gemini retries and model fallback, output validation, email transport, escalation reminders, API guards, health checks, translation completeness | `npm run test:coverage` (Vitest, coverage thresholds enforced) | 118 / 118 |
 | Browser journeys | Home → checker, language switch (EN/ಕನ್ನಡ/हिंदी), mobile menu, sample result → proof → PDF → file a complaint → tracker, Ask panel, checker validation, one-click test-kit load, test-kit filter, My cases, About/Rights/admin redirect, 404 | `npm run test:e2e` (Playwright) | all pass on Chromium, Firefox, WebKit (Safari), Pixel 7, iPhone 14 |
-| Accessibility | axe-core, WCAG 2.1 A/AA, every main page; serious/critical issues fail | part of `test:e2e` | 0 violations |
+| Accessibility | axe-core, WCAG 2.1 A/AA: 9 pages, dark theme, Kannada and Hindi, open complaint dialog; keyboard skip link, focus trap and Escape | part of `test:e2e` | 0 serious or critical |
 | Responsive | No horizontal overflow on 7 pages × 3 languages × 5 device profiles | part of `test:e2e` | pass |
 | Visual regression | Screenshot baselines for home, sample result, test kit, about | `npm run test:visual` | baselines stored (macOS) |
 | End-to-end, live | 6 claim files through the live site: upload → Gemini → rules → verdict → 2 complaints (demo) | `npm run test:kit` | 6 / 6 verdicts as expected |
@@ -114,3 +115,4 @@ Fixes applied:
 - **Error alerting:** errors are recorded and shown in the admin, but nothing notifies anyone (no email or Slack alert yet).
 - **Visual baselines:** they're macOS-specific, so CI runs the functional browser tests only.
 - **Gemini quota:** the free tier limits how many analyses can run per minute.
+- **Coverage:** thin wrappers over the Supabase SDK, the admin statistics and the client-side language store have no unit tests; they're exercised by the browser and live security tests instead.
