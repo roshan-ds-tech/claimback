@@ -21,4 +21,4 @@ Please email **dhinakarans9080@gmail.com** with the steps to reproduce. Don't op
 
 - `npm run test:security`: 35 live checks (cross-user access through the API, Postgres and storage; CSRF; gateway rules; admin; cron secret; headers).
 - CI on every push: gitleaks, `npm audit --audit-level=high`, Semgrep (TypeScript, Next.js, OWASP Top 10, secrets).
-- Dependabot opens weekly dependency and GitHub Actions updates.
+- Dependabot opens weekly dependency and GitHub Actions updates, waiting 7 days after each release (cooldown) against hijacked versions.
