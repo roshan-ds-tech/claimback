@@ -36,11 +36,23 @@ Every check below was run and verified, and each one can be repeated with a sing
 | /check | 91 | 100 | 96 | 100 | 92 |
 | /test-kit | 88 | 100 | 96 | 100 | 92 |
 
+**Lighthouse (live, after the fixes)**
+
+| Page | Mobile perf | Desktop perf | Accessibility | Best practices | SEO |
+|---|---|---|---|---|---|
+| / | 90–97 (LCP 1.6–3.6 s, varies by run) | 99 | 100 | 100 | 100 |
+| /case/sample-strong | 89 | 99 | 100 | 100 | 100 |
+| /check | 96 | 100 | 100 | 100 | 100 |
+| /test-kit | 90 | 100 | 100 | 100 | 100 |
+
+Mobile numbers use Lighthouse's simulated slow 4G and 4× slower CPU; desktop LCP is 0.6–0.8 s on every page. Real visitors' LCP, INP and CLS are now recorded and shown in Admin → Monitoring.
+
 Fixes applied:
 - **Mobile LCP:** CSS is now inlined (no render-blocking request), and the hero text is painted with the first HTML instead of fading in.
 - **SEO:** removed a canonical tag that pointed every page at `/`; sample results are now indexable.
 - **Network:** added a preconnect to Supabase.
 - **Accessibility:** contrast and ARIA fixes found by axe.
+- **Fonts:** the body font uses `display: optional`, so slow first loads never swap fonts late (which delayed LCP).
 
 ## Problems these checks found (all fixed)
 
