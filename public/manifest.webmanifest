@@ -4,7 +4,7 @@
   "description": "Is your health insurance claim rejection fair? Check it free.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0B0B",
+  "background_color": "#FFFFFF",
   "theme_color": "#F5B700",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
