@@ -10,7 +10,8 @@ import { getDict } from "@/lib/i18n/server";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-bricolage", axes: ["opsz"], display: "swap" });
-const atkinsonNext = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--f-atkinson-next", display: "swap", adjustFontFallback: false, fallback: ["Atkinson Hyperlegible", "Arial", "sans-serif"] });
+// Body text font: "optional" means no late swap on slow first loads, so the main text counts for LCP immediately.
+const atkinsonNext = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--f-atkinson-next", display: "optional", adjustFontFallback: false, fallback: ["Atkinson Hyperlegible", "Arial", "sans-serif"] });
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--f-atkinson", display: "swap", preload: false });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--f-serif", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
