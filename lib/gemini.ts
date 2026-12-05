@@ -1,7 +1,7 @@
 import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import { breaker, CircuitOpenError } from "./breaker";
+import { breaker } from "./breaker";
 import { namedCache } from "./cache";
 import { INLINE_LIMIT_BYTES } from "./filetype";
 import { REASON_TYPES, type DocKind, type Extracted, type Finding, type Lang, type Level, type Verdict } from "./types";
