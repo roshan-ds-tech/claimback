@@ -18,9 +18,42 @@ const kannadaD = Anek_Kannada({ subsets: ["kannada", "latin"], variable: "--f-ka
 const deva = Hind({ subsets: ["devanagari", "latin"], weight: ["400", "500", "600", "700"], variable: "--f-deva", display: "swap", preload: false });
 const devaD = Anek_Devanagari({ subsets: ["devanagari", "latin"], variable: "--f-deva-d", display: "swap", preload: false });
 
+const SITE = "https://claimback-plum.vercel.app";
+const DESCRIPTION =
+  "Health insurance claim rejected or cut in India? Upload the insurer’s letter. ClaimBack explains it in plain words, checks it against your policy with fixed rules, and files your complaint to the insurer, IRDAI or the Ombudsman. Free, no sign-up. English, Kannada, Hindi.";
+
+/** Structured data for search engines and AI reviewers: what ClaimBack is and does. */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "ClaimBack",
+  url: SITE,
+  applicationCategory: "LegalService",
+  operatingSystem: "Any (web browser)",
+  inLanguage: ["en-IN", "kn-IN", "hi-IN"],
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+  description: DESCRIPTION,
+  audience: { "@type": "Audience", audienceType: "Indian families with rejected or cut health insurance claims" },
+  featureList: [
+    "Reads health insurance rejection letters, policies, discharge summaries and hospital bills (Google Gemini)",
+    "Deterministic verdict from rules based on IRDAI regulations (5-year moratorium, 36-month PED cap, accident exemption, room-rent deductions)",
+    "Every reason quotes the exact line and page from the user's documents",
+    "Appeal letter in English, Kannada or Hindi, filed by email to the insurer, IRDAI or the Insurance Ombudsman",
+    "Pre-filled Insurance Ombudsman complaint form (Rule 14)",
+    "Deadline tracking and escalation reminders",
+    "Grounded question answering over the user's own documents with verified quotes",
+  ],
+  creator: { "@type": "Organization", name: "ClaimBack (PromptWars × UDTech India 2026)" },
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  openGraph: { type: "website", siteName: "ClaimBack", url: SITE, title: "ClaimBack: health insurance claim rejected? Check if it’s fair", description: DESCRIPTION, locale: "en_IN" },
+  twitter: { card: "summary", title: "ClaimBack", description: DESCRIPTION },
+  alternates: { canonical: "/" },
   title: { default: "ClaimBack — Health insurance claim rejected? Check if it’s fair", template: "%s · ClaimBack" },
-  description: "Health insurance claim rejected or cut in India? Upload the insurer’s letter. ClaimBack explains it in plain words, checks it against your policy, and writes your insurance appeal. Free, no sign-up.",
+  description: DESCRIPTION,
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -43,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} suppressHydrationWarning className={`${bricolage.variable} ${atkinsonNext.variable} ${atkinson.variable} ${kannada.variable} ${kannadaD.variable} ${deva.variable} ${devaD.variable} ${serif.variable} ${mono.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
         <Providers lang={lang}>
           <Nav />
           <main id="main">{children}</main>

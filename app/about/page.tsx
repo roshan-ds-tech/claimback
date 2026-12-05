@@ -1,0 +1,191 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Ic, P } from "@/components/ui/icons";
+
+export const metadata: Metadata = {
+  title: "About ClaimBack: how it works",
+  description:
+    "ClaimBack helps Indian families challenge rejected health insurance claims: it reads the rejection letter, decides with fixed rules if it is fair, explains it in simple words, and files the complaint. How it works, in simple words and in technical detail.",
+};
+
+const STEPS = [
+  { n: "1", t: "Upload the letter", d: "A phone photo of the rejection letter is enough. Adding the policy, discharge summary and hospital bill gives better results." },
+  { n: "2", t: "Get a clear answer", d: "In about 30 seconds: Strong case, Worth appealing or Looks valid. Every reason quotes the exact line and page from your own papers." },
+  { n: "3", t: "Complain from here", d: "A ready letter, sent by email to the insurer, IRDAI or the Insurance Ombudsman. We track the deadlines and remind you to escalate." },
+];
+
+const FEATURES = [
+  ["Plain-language verdict", "Strong, Worth appealing or Looks valid, with the money at stake."],
+  ["Proof from your papers", "Each reason shows the exact line and page it relies on."],
+  ["Complaint filed for you", "Emailed to the insurer's grievance officer, IRDAI or one of 17 Ombudsman offices. Replies go to the family."],
+  ["Ombudsman form, filled in", "A PDF in the Rule 14 format, attached automatically."],
+  ["Ask about your policy", "Type or speak a question; answers quote only your documents."],
+  ["Deadlines and reminders", "A tracker for every step, and an email when it's time to escalate."],
+  ["Three languages", "English, ಕನ್ನಡ and हिंदी, with read-aloud."],
+  ["Private by design", "No sign-up. Files are deleted right after reading. Aadhaar and phone numbers are masked."],
+];
+
+const RULES = [
+  ["R1", "5-year moratorium", "After 60 months of continuous cover, non-disclosure can't be used without proven fraud."],
+  ["R2", "Pre-existing disease cap", "The waiting period for pre-existing diseases can't exceed 36 months."],
+  ["R3", "Accidents", "The first 30-day waiting period doesn't apply to accidents."],
+  ["R4", "Unrelated illness", "Treatment unrelated to the cited old illness can't be refused for it."],
+  ["R5", "Room rent", "Proportionate cuts can't touch medicines, implants or consumables."],
+  ["R6", "Missing papers", "A claim can't simply be closed for documents that can be sent later."],
+  ["R7", "Vague reasons", "A rejection should name the clause; vague or non-payable cuts need an item list."],
+  ["R8", "Clear exclusions", "If the policy excludes the treatment in plain words, ClaimBack says the rejection looks valid."],
+];
+
+const STACK = [
+  ["Frontend", "Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion"],
+  ["AI: reading and writing only", "Google Gemini via @google/genai, JSON-schema output validated with zod, model fallback"],
+  ["Decision engine (no AI)", "Rules R1–R8 and deadlines D1–D2 in TypeScript; k-NN classifier on gte-small embeddings; pgvector clause search"],
+  ["Data", "Supabase Postgres with pgvector, private Storage, anonymous Auth, row-level security on every table"],
+  ["Email", "Resend with a verified domain; reply-to and copy go to the family"],
+  ["Hosting and quality", "Vercel (Mumbai region), GitHub Actions CI, 90 automated tests and a live end-to-end test kit"],
+];
+
+/** About: what ClaimBack is, in simple words for people and in detail for technical and AI reviewers. */
+export default function AboutPage() {
+  return (
+    <div className="plain-cards">
+      <article className="wrap ab">
+        <header className="ab-head">
+          <p className="eyebrow">About ClaimBack</p>
+          <h1 className="h2">Health insurance claim rejected? We help families fight back, for free.</h1>
+          <p className="lead">
+            In India, insurers rejected or cut about <b>₹26,000 crore</b> of health claims in 2023–24. Rejection letters are full of clauses most people can’t read, so families give up, even when the
+            rules are on their side. ClaimBack reads the letter, checks it against the policy and the regulator’s rules, explains it simply, and files the complaint.
+          </p>
+          <div className="row" style={{ gap: 12 }}>
+            <Link className="btn btn-primary" href="/check">
+              Check a claim <Ic d={P.arrow} />
+            </Link>
+            <Link className="btn btn-secondary" href="/test-kit">
+              Test files for judges
+            </Link>
+          </div>
+        </header>
+
+        <section aria-labelledby="ab-how" className="ab-sec">
+          <h2 id="ab-how" className="h3">How it works, in 3 steps</h2>
+          <ol className="ab-steps">
+            {STEPS.map((s) => (
+              <li key={s.n} className="card card-pad">
+                <span className="ab-n">{s.n}</span>
+                <h3 className="h4">{s.t}</h3>
+                <p className="muted">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="ab-trust" className="ab-sec ab-trust">
+          <h2 id="ab-trust" className="h3">Why the answer can be trusted</h2>
+          <p className="lead">
+            <b>AI reads and writes. Rules decide.</b> Gemini turns the documents into text and explains the result in simple words. The verdict itself comes from fixed rules based on IRDAI
+            regulations, so the same papers always get the same answer, and every reason points to a real line in the family’s own documents.
+          </p>
+        </section>
+
+        <section aria-labelledby="ab-feat" className="ab-sec">
+          <h2 id="ab-feat" className="h3">What families get</h2>
+          <ul className="ab-feats">
+            {FEATURES.map(([t, d]) => (
+              <li key={t}>
+                <Ic d={P.check} />
+                <div>
+                  <b>{t}.</b> <span className="muted">{d}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <hr className="divider" />
+
+        <section aria-labelledby="ab-tech" className="ab-sec">
+          <p className="eyebrow">For technical reviewers</p>
+          <h2 id="ab-tech" className="h3">Architecture</h2>
+          <ol className="ab-pipe">
+            <li>
+              <b>Upload.</b> The browser uploads files straight to private Supabase Storage with signed URLs. Files are typed by their first bytes, and deleted as soon as reading ends.
+            </li>
+            <li>
+              <b>Read (AI).</b> Gemini extracts facts and exact quotes as JSON, against a schema, validated with zod. Personal numbers are masked before anything is saved.
+            </li>
+            <li>
+              <b>Decide (no AI).</b> A k-nearest-neighbour classifier on gte-small embeddings (pgvector, 90 labelled examples) names the rejection reason. A pgvector search finds the matching policy
+              clauses. Rules R1–R8 produce findings and the verdict; D1–D2 compute deadlines and the next office.
+            </li>
+            <li>
+              <b>Write (AI).</b> Gemini explains the engine’s findings and drafts the letter in the chosen language. If Gemini is unavailable, templates take over; the verdict never depends on it.
+            </li>
+            <li>
+              <b>Act.</b> The complaint is emailed from the portal to fixed official addresses only. A pre-filled Ombudsman form is attached. Events drive the deadline tracker, and a daily job sends
+              escalation reminders.
+            </li>
+            <li>
+              <b>Ask.</b> Questions are answered only from the case’s documents. Every quote the AI cites is checked word for word against its source, and unmatched quotes are dropped.
+            </li>
+          </ol>
+
+          <h3 className="h4 ab-sub">The rules engine</h3>
+          <div className="ab-table-wrap">
+            <table className="ab-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rule</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">What it checks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RULES.map(([id, name, what]) => (
+                  <tr key={id}>
+                    <td className="mono">{id}</td>
+                    <td>{name}</td>
+                    <td className="muted">{what}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="h4 ab-sub">Technology</h3>
+          <dl className="ab-stack">
+            {STACK.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h3 className="h4 ab-sub">Reliability, safety and privacy</h3>
+          <ul className="ab-feats">
+            {[
+              "Circuit breakers on Gemini, embeddings and email; the app fails fast and falls back instead of hanging.",
+              "Rate limits per IP (API gateway) and per user (Postgres); request ids in every log line.",
+              "Row-level security on every table; anonymous sessions; no names or documents in the admin dashboard.",
+              "Complaints only go to the insurer's address read from its own letter, IRDAI, or the Ombudsman offices. The demo insurer is never emailed.",
+              "90 automated tests, plus a live end-to-end test kit: 6 claim files, 6 out of 6 verdicts as expected.",
+            ].map((t) => (
+              <li key={t}>
+                <Ic d={P.shield} />
+                <div className="muted">{t}</div>
+              </li>
+            ))}
+          </ul>
+          <p className="small muted ab-links">
+            More detail: the README on{" "}
+            <a href="https://github.com/roshan-ds-tech/claimback" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            , a machine-readable summary at <a href="/llms.txt">/llms.txt</a>, and live system health at <a href="/api/health">/api/health</a>.
+          </p>
+        </section>
+      </article>
+    </div>
+  );
+}

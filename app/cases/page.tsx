@@ -16,12 +16,12 @@ type Row = { id: string; status: string; verdict: Verdict | null; patient: strin
 async function myCases(): Promise<Row[]> {
   if (!hasSupabase()) return [];
   const sb = await supabaseServer();
-  const { data: u } = await sb.auth.getUser();
-  if (!u.user) return [];
+  // One query, no separate user lookup: row-level security returns only this visitor's cases
+  // (and samples, which we exclude). No session → no rows.
   const { data } = await sb
     .from("cases")
     .select("id, status, verdict, patient, treatment, reason_type, disputed_amount, claimed_amount, rejection_date, created_at, case_events(type, happened_on)")
-    .eq("owner", u.user.id)
+    .eq("is_sample", false)
     .order("created_at", { ascending: false })
     .limit(50);
   return (data ?? []) as Row[];

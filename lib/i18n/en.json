@@ -35,7 +35,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "main": "Main",
-    "mobile": "Mobile"
+    "mobile": "Mobile",
+    "about": "About"
   },
   "footer": {
     "tagline": "Reads your insurance rejection letter, tells you if it's fair, and writes your complaint.",
@@ -53,7 +54,8 @@
     "policy": "Before you buy",
     "safe": "Stay safe",
     "built": "Built with Gemini and Supabase",
-    "testKit": "Test kit for judges"
+    "testKit": "Test kit for judges",
+    "about": "About and how it works"
   },
   "home": {
     "kick": "Your claim",
