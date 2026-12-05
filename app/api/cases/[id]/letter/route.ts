@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+
+export const maxDuration = 60;
 import { err, guard, withinRateLimit } from "@/lib/api";
 import { CASE_SELECT, rowToView } from "@/lib/caseview";
 import { explainAndWrite, geminiReady, withTimeout } from "@/lib/gemini";
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   let body: string;
   try {
     if (!geminiReady()) throw new Error("no gemini");
-    body = (await withTimeout(explainAndWrite({ verdict, findings: v.findings, facts, lang: language, level }), 25_000)).letter;
+    body = (await withTimeout(explainAndWrite({ verdict, findings: v.findings, facts, lang: language, level }), 50_000)).letter;
   } catch {
     body = templateLetter({ level, lang: language, verdict, facts, findings: v.findings });
   }
