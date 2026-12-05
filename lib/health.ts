@@ -8,7 +8,7 @@ import { supabaseAdmin } from "./supabase/admin";
 type Check = "ok" | "off" | "fail";
 type Checks = { gemini: Check; database: Check; classifier: Check; storage: Check };
 
-/** Dependency checks are cached for 10 s: with many replicas and probes every few seconds, the database isn't hammered. */
+/** Dependency checks are cached for 10 s, so frequent monitor pings don't hammer the database. */
 const probe = namedCache<Checks>("health", 1, 10_000);
 
 async function runChecks(): Promise<Checks> {
@@ -50,8 +50,8 @@ export async function healthReport() {
   };
 }
 
-/** Ready to take traffic: the database and storage answer. Gemini being down is not a reason to drop out of the
- *  load balancer, since samples, saved cases and letters still work through the fallbacks. */
+/** Ready to take traffic: the database and storage answer. Gemini being down doesn't count, since samples,
+ *  saved cases and letters still work through the fallbacks. */
 export async function isReady() {
   const c = await dependencyChecks();
   return !features().serverDb || (c.database === "ok" && c.storage === "ok");

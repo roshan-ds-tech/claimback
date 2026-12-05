@@ -118,20 +118,16 @@ Without any keys, Home, Rights and all three sample cases work fully; only real 
 
 ### Production infrastructure
 
-Full details, diagrams and commands: [`deploy/README.md`](deploy/README.md).
+ClaimBack runs on Vercel, which already provides the reverse proxy, TLS, CDN, load balancing and autoscaling, so there is no Docker, Kubernetes or nginx to maintain. What the app adds on top:
 
-| # | Concern | Where | What it does |
-|---|---|---|---|
-| 1 | **Rate limiting** | `deploy/nginx/nginx.conf`, `lib/gateway.ts` + `lib/ratelimit.ts`, Postgres `bump_rate_limit_bucket` | Three layers: nginx per-IP `limit_req` → app gateway per-IP sliding window by route class (read 120/min, write 30, AI 12) with `RateLimit-*` / `Retry-After` headers → per-user hourly quotas in Postgres shared by every instance. |
-| 2 | **Caching** | `lib/cache.ts`, `/api/samples`, `next.config.ts`, nginx `proxy_cache` | In-memory LRU + TTL with single-flight loading (embeddings of identical text, sample views, Gemini model list, health probes); HTTP `ETag` → `304`, `s-maxage` + `stale-while-revalidate` for the CDN; immutable assets cached at nginx. Personal data is `no-store` everywhere. |
-| 3 | **Load balancing** | nginx `upstream` (least_conn), Kubernetes Service + HPA | 3+ replicas; `least_conn` so long SSE analyses spread out; passive health checks and retry of idempotent requests on another replica; readiness probes drop unhealthy pods. `x-served-by` shows which replica answered. |
-| 4 | **Reverse proxy** | `deploy/nginx/nginx.conf`, `deploy/k8s/gateway.yaml` | One public entry point; TLS termination; SSE-safe buffering/timeouts; gzip; JSON access logs with request id and upstream. |
-| 5 | **API gateway** | `proxy.ts` + `lib/gateway.ts`, Gateway API `HTTPRoute` | Route table with method allow-lists (`405` + `Allow`), unknown routes `404`, body-size limits (`413`), versioned `/api/v1/*`, request ids, per-IP limits, `Server-Timing` — all before a handler runs. |
-| 6 | **CI/CD** | `.github/workflows/ci.yml` | Lint → typecheck → tests → build; Docker build + container smoke test; nginx `-t`; kustomize render + kubeconform; on `main`: push image to GHCR, deploy to Vercel, post-deploy health check. |
-| 7 | **Docker** | `Dockerfile`, `docker-compose.yml` | Multi-stage, Next.js standalone, non-root, read-only filesystem, `HEALTHCHECK`; compose runs 3 replicas behind nginx. |
-| 8 | **Kubernetes** | `deploy/k8s/` (kustomize) | Deployment (rolling, zero-downtime, probes, `preStop`, spread across zones), Services, HPA (3–12), PDB, Gateway/HTTPRoute, NetworkPolicy, CronJob, restricted Pod Security. |
-| 9 | **Service discovery** | `lib/services.ts`, cluster DNS, Docker DNS in nginx | Upstreams resolved from `SERVICE_<NAME>_URL` or derived defaults; the app is found via `claimback.claimback.svc.cluster.local` (+ headless `claimback-pods`); nginx re-resolves `app` every 10 s so scaled replicas join on their own. `/api/health` shows the registry. |
-| 10 | **Circuit breaker** | `lib/breaker.ts` around Gemini and the embedding function | closed → open after repeated failures → half-open trial → closed. While Gemini's circuit is open, new analyses get `503 busy` at once and letters use templates; while the embed circuit is open, the same model runs locally. States are in `/api/health`. |
+| Concern | Where | What it does |
+|---|---|---|
+| **Rate limiting** | `lib/gateway.ts` + `lib/ratelimit.ts`, Postgres `bump_rate_limit_bucket` | Per-IP sliding window by route class (read 120/min, write 30, AI 12) with `RateLimit-*` / `Retry-After` headers, then per-user hourly quotas in Postgres shared by every instance. |
+| **Caching** | `lib/cache.ts`, `/api/samples`, `next.config.ts` | In-memory LRU + TTL with single-flight loading (embeddings of identical text, sample views, Gemini model list, health checks); HTTP `ETag` → `304`, `s-maxage` + `stale-while-revalidate` on Vercel's CDN. Personal data is `no-store` everywhere. |
+| **API gateway** | `proxy.ts` + `lib/gateway.ts` | Route table with method allow-lists (`405` + `Allow`), unknown routes `404`, body-size limits (`413`), versioned `/api/v1/*`, request ids, per-IP limits, `Server-Timing`, all before a handler runs. |
+| **Circuit breaker** | `lib/breaker.ts` around Gemini and the embedding function | closed → open after repeated failures → half-open trial → closed. While Gemini's circuit is open, new analyses get `503 busy` at once and letters use templates; while the embed circuit is open, the same model runs locally. |
+| **Service registry** | `lib/services.ts` | Upstream URLs in one place (`SERVICE_<NAME>_URL` override or derived from the Supabase URL); `/api/health` lists them with their circuit state. |
+| **CI/CD** | `.github/workflows/ci.yml` + Vercel Git integration | Every push and PR: lint → typecheck → tests → build. Every push to `main` is deployed by Vercel, then CI checks the live `/api/health/ready`. |
 
 Health endpoints: `GET /api/health` (full report), `/api/health/live` (liveness), `/api/health/ready` (readiness, `503` when the database or storage is down).
 
@@ -158,8 +154,8 @@ Every route is also served under the versioned path `/api/v1/...` (the gateway r
 | `GET/POST /api/cases/:id/letter.pdf` | Letter as PDF (Kannada/Hindi letters use the browser's print-to-PDF, which shapes Indic scripts correctly) |
 | `GET /api/samples/:slug` | A pre-computed sample case |
 | `GET /api/cron/cleanup` | Daily cleanup |
-| `GET /api/health` | Full status: dependency checks, circuit states, cache stats, service registry, replica |
-| `GET /api/health/live` · `/ready` | Liveness · readiness (503 takes a replica out of the load balancer) |
+| `GET /api/health` | Full status: dependency checks, circuit states, cache stats, service registry, region |
+| `GET /api/health/live` · `/ready` | Liveness · readiness (503 when the database or storage is down) |
 | `GET /auth/callback` | Finishes a "Save with email" link |
 
 ## Official links used

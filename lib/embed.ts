@@ -33,7 +33,7 @@ async function viaLocal(texts: string[]): Promise<number[][]> {
   if (!local) {
     local = (async () => {
       const { pipeline, env } = await import("@huggingface/transformers");
-      env.cacheDir = process.env.TRANSFORMERS_CACHE_DIR ?? (process.env.VERCEL ? "/tmp/transformers" : "./.cache/transformers");
+      env.cacheDir = process.env.VERCEL ? "/tmp/transformers" : "./.cache/transformers";
       return (await pipeline("feature-extraction", "Xenova/gte-small", { dtype: "q8" })) as unknown as Extractor;
     })();
     local.catch(() => (local = null));

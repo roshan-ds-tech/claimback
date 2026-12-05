@@ -51,7 +51,7 @@ export function rateHeaders(r: RateResult): Record<string, string> {
   return h;
 }
 
-/** Client IP as seen by the first trusted proxy (Vercel's edge, nginx or the ingress controller). */
+/** Client IP as seen by the first trusted proxy (Vercel's edge). */
 export function clientIp(h: Headers): string {
   return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
