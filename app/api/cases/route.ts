@@ -11,7 +11,7 @@ const Body = z.object({
   files: z
     .array(z.object({ kind: z.enum(["letter", "policy", "discharge", "bill"]), name: z.string().min(1).max(200), type: z.string().max(100), size: z.number().int().min(1).max(20 * 1024 * 1024) }))
     .min(1)
-    .max(3)
+    .max(4)
     .refine((f) => f.some((x) => x.kind === "letter"), "letter required")
     .refine((f) => new Set(f.map((x) => x.kind)).size === f.length, "one file per slot"),
 });
