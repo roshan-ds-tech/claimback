@@ -1,0 +1,20 @@
+# Pods accept traffic only from the Gateway's namespace and from inside this namespace (the cleanup CronJob),
+# and may only call DNS and HTTPS (Supabase, Gemini).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: claimback
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: claimback }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: envoy-gateway-system } }
+        - podSelector: {}
+      ports: [{ port: 3000 }]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - ports: [{ port: 443, protocol: TCP }]

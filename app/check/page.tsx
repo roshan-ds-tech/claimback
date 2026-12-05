@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckFlow } from "@/components/check/CheckFlow";
 import { hasSupabase } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Check my rejection" };
+export const metadata: Metadata = { title: "Check my insurance claim" };
 
 export default function CheckPage() {
   return (

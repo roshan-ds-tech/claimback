@@ -5,7 +5,7 @@ import { ResultLoading, ResultNotFound } from "@/components/result/States";
 import { getDict } from "@/lib/i18n/server";
 import { loadCase } from "@/lib/load-case";
 
-export const metadata: Metadata = { title: "Your result", robots: { index: false } };
+export const metadata: Metadata = { title: "Your insurance claim result", robots: { index: false } };
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

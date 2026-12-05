@@ -4,8 +4,21 @@ import { isSameOrigin } from "./origin";
 import { supabaseAdmin } from "./supabase/admin";
 import { hasSupabase, supabaseServer } from "./supabase/server";
 
+/** Seconds until the next hourly window of the Postgres counters opens. */
+const untilNextHour = (now = Date.now()) => Math.ceil((3_600_000 - (now % 3_600_000)) / 1000);
+
 export const err = (status: number, error: string, extra: Record<string, unknown> = {}) =>
-  NextResponse.json({ error, ...extra }, { status, headers: { "cache-control": "no-store" } });
+  NextResponse.json(
+    { error, ...extra },
+    {
+      status,
+      headers: {
+        "cache-control": "no-store",
+        ...(status === 429 ? { "retry-after": String(untilNextHour()) } : {}),
+        ...(status === 503 && typeof extra.retryAfter === "number" ? { "retry-after": String(extra.retryAfter) } : {}),
+      },
+    },
+  );
 
 /** CSRF: data-changing requests must come from our own origin. */
 export function sameOrigin(req: NextRequest): boolean {

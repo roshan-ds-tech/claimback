@@ -9,7 +9,7 @@ import { REASON_TYPES } from "@/lib/types";
 
 const bytes = (...xs: (number | string)[]) => {
   const out: number[] = [];
-  for (const x of xs) typeof x === "number" ? out.push(x) : out.push(...[...x].map((c) => c.charCodeAt(0)));
+  for (const x of xs) out.push(...(typeof x === "number" ? [x] : [...x].map((c) => c.charCodeAt(0))));
   while (out.length < 16) out.push(0);
   return new Uint8Array(out);
 };

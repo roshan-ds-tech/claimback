@@ -1,0 +1,9 @@
+# Node drains and cluster upgrades never take more than one replica away at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: claimback
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: claimback }

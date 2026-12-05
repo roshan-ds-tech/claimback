@@ -1,0 +1,11 @@
+# Non-secret settings. NEXT_PUBLIC_* are also baked into the image at build time (they ship to browsers).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: claimback-config
+data:
+  NEXT_PUBLIC_SUPABASE_URL: "https://ntbxhjkihnsyqdgavcdc.supabase.co"
+  # Service discovery (lib/services.ts): override any upstream here, e.g. an in-cluster embedding service:
+  # SERVICE_EMBED_URL: "http://embed.claimback.svc.cluster.local:8000/embed"
+  TRANSFORMERS_CACHE_DIR: "/tmp/transformers"
+  NODE_OPTIONS: "--max-old-space-size=1024"

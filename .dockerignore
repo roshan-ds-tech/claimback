@@ -1,0 +1,17 @@
+.git
+.github
+.next
+.vercel
+.cache
+node_modules
+coverage
+.env*
+!.env.example
+*.pem
+deploy
+design-reference
+supabase/.temp
+supabase/.branches
+tsconfig.tsbuildinfo
+Dockerfile
+docker-compose.yml

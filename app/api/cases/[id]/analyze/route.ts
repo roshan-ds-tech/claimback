@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { claimForAnalysis, err, guard, withinRateLimit } from "@/lib/api";
+import { CircuitOpenError } from "@/lib/breaker";
 import { features } from "@/lib/env";
+import { geminiCircuitOpen } from "@/lib/gemini";
 import { errMessage, logger, requestId } from "@/lib/log";
 import { analyzeCase, UnreadableError } from "@/lib/pipeline";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -20,6 +22,8 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   const g = await guard(req, id);
   if ("res" in g) return g.res;
   if (!features().gemini) return err(503, "reader_off", { rid });
+  // Gemini's circuit is open: say "busy, try in a minute" now, before using up the user's hourly quota.
+  if (geminiCircuitOpen()) return err(503, "busy", { rid, retryAfter: 30 });
   if (!(await withinRateLimit(g.user.id, "analyze"))) return err(429, "rate_limited", { rid });
   if (!(await claimForAnalysis(g.user.id, id))) return err(409, "already_running_or_done", { rid });
 
@@ -40,7 +44,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
         const { verdict } = await analyzeCase(id, (stage, extra) => send(stage, extra ?? {}));
         log.info("done", { verdict });
       } catch (e) {
-        const code = e instanceof UnreadableError ? "unreadable" : "failed";
+        const code = e instanceof UnreadableError ? "unreadable" : e instanceof CircuitOpenError ? "busy" : "failed";
         log.error("failed", { code, reason: errMessage(e) });
         await supabaseAdmin().from("cases").update({ status: "error", error: code }).eq("id", id);
         send("error", { code });

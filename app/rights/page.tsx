@@ -5,7 +5,7 @@ import { Ic, P } from "@/components/ui/icons";
 import { getDict } from "@/lib/i18n/server";
 import { LINKS } from "@/lib/links";
 
-export const metadata: Metadata = { title: "Know your rights" };
+export const metadata: Metadata = { title: "Your health insurance rights" };
 
 const HREFS = [LINKS.policyholder.href, LINKS.policyholder.href, LINKS.bimaBharosa.href, LINKS.ombudsman.href, LINKS.irdai.href, LINKS.nalsa.href];
 
