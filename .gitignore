@@ -44,5 +44,3 @@ next-env.d.ts
 !.env.example
 .cache/
 
-# kubernetes secrets
-deploy/k8s/secrets.env

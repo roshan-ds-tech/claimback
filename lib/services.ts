@@ -5,13 +5,8 @@ import { breakerStates } from "./breaker";
  * Service discovery: one place that says where each upstream lives, instead of URLs scattered in the code.
  *
  * Resolution order for every service:
- *   1. SERVICE_<NAME>_URL     set by the platform (a Kubernetes ConfigMap, docker-compose, Vercel env)
+ *   1. SERVICE_<NAME>_URL     an env var override (e.g. on Vercel, to point at a different embed function)
  *   2. a derived default      e.g. the embed function lives under the Supabase project URL
- *
- * Inside Kubernetes the app itself is found through cluster DNS (Service "claimback" →
- * claimback.claimback.svc.cluster.local, plus a headless Service listing every pod), and nginx in
- * docker-compose re-resolves the "app" name through Docker's DNS so new replicas join the pool on their own.
- * See deploy/README.md.
  */
 export type ServiceName = "supabase" | "embed" | "gemini" | "self";
 
@@ -53,8 +48,7 @@ export function serviceRegistry() {
   });
 }
 
-/** Which replica answered. Shown in /api/health and the x-served-by header, so load balancing is visible. */
+/** Which region/instance answered. Shown in /api/health and the x-served-by header. */
 export function instanceId(): string {
-  // Not $HOSTNAME: the standalone server uses it as the bind address (0.0.0.0) in containers.
-  return process.env.POD_NAME ?? (process.env.VERCEL ? `vercel-${process.env.VERCEL_REGION ?? "fn"}` : hostname());
+  return process.env.VERCEL ? `vercel-${process.env.VERCEL_REGION ?? "fn"}` : hostname();
 }

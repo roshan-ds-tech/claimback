@@ -3,9 +3,6 @@ import type { NextConfig } from "next";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseWs = supabase.replace(/^https:/, "wss:");
 const isDev = process.env.NODE_ENV !== "production";
-/** Self-hosting over plain HTTP (docker-compose on localhost): don't force https for subresources. */
-const plainHttp = process.env.SELF_HOST_HTTP === "1";
-const standalone = process.env.NEXT_OUTPUT === "standalone";
 
 /** Strict but workable CSP: scripts from self only (inline for Next's bootstrap), data only to our Supabase project. */
 const csp = [
@@ -20,12 +17,12 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(plainHttp ? [] : ["upgrade-insecure-requests"]),
+  "upgrade-insecure-requests",
 ].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
-  ...(plainHttp ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -35,16 +32,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Docker/Kubernetes builds set NEXT_OUTPUT=standalone: a self-contained server.js with only the files it needs.
-  // Vercel builds leave it unset.
-  output: standalone ? "standalone" : undefined,
-  // transformers.js loads onnxruntime-node at run time, which file tracing can't see. The container needs it for
-  // the local embedding fallback (Linux binaries only; the image is Linux).
-  ...(standalone && {
-    outputFileTracingIncludes: {
-      "/api/cases/\\[id\\]/analyze": ["./node_modules/onnxruntime-node/{package.json,dist/**,lib/**}", "./node_modules/onnxruntime-node/bin/napi-v*/linux/**"],
-    },
-  }),
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

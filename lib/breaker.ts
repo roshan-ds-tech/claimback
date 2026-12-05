@@ -6,7 +6,7 @@
  * half_open  after the cool-down, `halfOpenMax` trial calls go through; a success closes the circuit,
  *            a failure opens it again.
  *
- * State lives in this server instance. On Vercel (Fluid Compute) and in a Kubernetes pod an instance serves
+ * State lives in this server instance. On Vercel (Fluid Compute) an instance serves
  * many requests, so one bad minute trips the breaker for everyone that instance serves.
  */
 export type BreakerState = "closed" | "open" | "half_open";

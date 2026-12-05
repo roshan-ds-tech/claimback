@@ -9,7 +9,7 @@ const RID = /^[A-Za-z0-9._:-]{6,128}$/;
 /**
  * The network edge of the app.
  *  · /api/*  → API gateway (lib/gateway.ts): routing, /api/v1 versioning, method and body-size checks, per-IP rate limits.
- *  · every request → a request id (kept from nginx / the ingress if it sent one) and a fresh Supabase session cookie.
+ *  · every request → a request id (kept if the caller sent a valid one) and a fresh Supabase session cookie.
  */
 export async function proxy(request: NextRequest) {
   const t0 = performance.now();

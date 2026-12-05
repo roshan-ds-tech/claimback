@@ -138,8 +138,8 @@ describe("service discovery", () => {
   it("prefers SERVICE_<NAME>_URL, else derives from the Supabase project", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
     expect(resolveService("embed")).toMatchObject({ url: "https://abc.supabase.co/functions/v1/embed", source: "derived" });
-    vi.stubEnv("SERVICE_EMBED_URL", "http://embed.claimback.svc.cluster.local:8000/");
-    expect(resolveService("embed")).toMatchObject({ url: "http://embed.claimback.svc.cluster.local:8000", source: "env" });
+    vi.stubEnv("SERVICE_EMBED_URL", "https://embed.example.com/v1/");
+    expect(resolveService("embed")).toMatchObject({ url: "https://embed.example.com/v1", source: "env" });
     vi.unstubAllEnvs();
   });
 });
