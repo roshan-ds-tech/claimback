@@ -287,7 +287,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
         <textarea id="letter" className="letter-box" lang={letterLang} value={making ? r.next.making : body} onChange={(e) => setBody(e.target.value)} aria-busy={making} disabled={making} />
         <p className="help">{r.next.brackets}</p>
       </div>
-      <div className="row" style={{ gap: 10 }}>
+      <div className="row rv-actions" style={{ gap: 10 }}>
         <a className="btn btn-secondary btn-sm" href={mailto} onClick={() => toast(r.toast.email)}>
           <Ic d={P.mail} />
           {r.next.email}
@@ -446,7 +446,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
                     <h2 id="next-h" className="rv-next-h">{nextHead}</h2>
                     <p className="rv-next-sub">{nextSub}</p>
                   </div>
-                  <div className="rv-file">
+                  <div className="rv-send">
                     <div className="stack-4">
                       <p className="rv-file-h">{r.file.ctaH}</p>
                       <p className="small rv-dim">{r.file.ctaSub}</p>
@@ -526,7 +526,7 @@ export function ResultView({ initial }: { initial: CaseView }) {
                     </div>
                   ) : (
                     <>
-                      <div className="rv-file">
+                      <div className="rv-send">
                         <div className="stack-4">
                           <p className="rv-file-h">{r.file.ctaH}</p>
                           <p className="small rv-dim">{r.file.ctaSub}</p>
