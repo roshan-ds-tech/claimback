@@ -148,6 +148,22 @@ export function ResultView({ initial }: { initial: CaseView }) {
   };
   const [level, setLevel] = useState<Level>(p.level === "company" ? "company" : p.level);
   const [fileOpen, setFileOpen] = useState(false);
+  const [active, setActive] = useState("sec-meaning");
+  useEffect(() => {
+    const ids = ["sec-meaning", "sec-why", "sec-next", "sec-ask", "sec-ladder"];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setActive(vis[0].target.id);
+      },
+      { rootMargin: "-140px 0px -55% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
   const [fileLevel, setFileLevel] = useState<Level>(level);
   const [filed, setFiled] = useState(view.complaints ?? []);
   const openFile = (lv: Level) => {
@@ -311,6 +327,14 @@ export function ResultView({ initial }: { initial: CaseView }) {
 
   const pctPaid = Math.round(paidPct);
 
+  const JUMPS = [
+    { id: "sec-meaning", label: r.jumpTo.meaning },
+    { id: "sec-why", label: r.jumpTo.why },
+    { id: "sec-next", label: r.jumpTo.next },
+    { id: "sec-ask", label: r.jumpTo.ask },
+    { id: "sec-ladder", label: r.jumpTo.help },
+  ];
+
   return (
     <div className="rv">
       {/* ── Verdict header: full width, no card ── */}
@@ -351,6 +375,26 @@ export function ResultView({ initial }: { initial: CaseView }) {
           </div>
         </div>
       </header>
+
+      {/* At a glance + jump links: the page is long, so the next step and every section are one tap away. */}
+      <nav className="rv-jump" aria-label={r.jump}>
+        <div className="wrap rv-jump-in">
+          <p className="rv-jump-next">
+            <span className={`rv-jump-dot v-${verdict}`} aria-hidden="true" />
+            <b>{r.next.eyebrow}:</b> <span>{verdict === "valid" ? r.valid.h : nextHead}</span>
+            {daysLeft !== null && p.stage === "waiting_company" && <span className="chip chip-yellow">{daysLeft >= 0 ? fmt(r.next.left, { n: daysLeft }) : r.next.overdue}</span>}
+          </p>
+          <ol className="rv-jump-links">
+            {JUMPS.map((j, i) => (
+              <li key={j.id}>
+                <a href={`#${j.id}`} className={active === j.id ? "on" : ""} aria-current={active === j.id ? "location" : undefined}>
+                  <span className="mono">0{i + 1}</span> {j.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </nav>
 
       <div className="wrap rv-body">
         <div className="rv-main">

@@ -7,7 +7,7 @@ Every check below was run and verified, and each one can be repeated with a sing
 | Layer | What it covers | Command | Result |
 |---|---|---|---|
 | Static checks | TypeScript strict, ESLint | `npm run typecheck && npm run lint` | clean |
-| Unit + integration | Rules R1–R8 and deadlines, classifier, the whole analysis pipeline (fake DB, mocked Gemini), API gateway, cache, circuit breaker, rate limiter, complaint recipients, grounded-answer quote checking, Ombudsman form, file sniffing, masking | `npm test` (Vitest) | 90 / 90 |
+| Unit + integration | Rules R1–R8 and deadlines, classifier, the whole analysis pipeline (fake DB, mocked Gemini), API gateway, cache, circuit breaker, rate limiter, complaint recipients, grounded-answer quote checking, Ombudsman form, file sniffing, masking | `npm test` (Vitest) | 91 / 91 |
 | Browser journeys | Home → checker, language switch (EN/ಕನ್ನಡ/हिंदी), mobile menu, sample result → proof → PDF → file a complaint → tracker, Ask panel, checker validation, one-click test-kit load, test-kit filter, My cases, About/Rights/admin redirect, 404 | `npm run test:e2e` (Playwright) | all pass on Chromium, Firefox, WebKit (Safari), Pixel 7, iPhone 14 |
 | Accessibility | axe-core, WCAG 2.1 A/AA, every main page; serious/critical issues fail | part of `test:e2e` | 0 violations |
 | Responsive | No horizontal overflow on 7 pages × 3 languages × 5 device profiles | part of `test:e2e` | pass |
@@ -104,6 +104,10 @@ Fixes applied:
 - [x] Environment variables configured as Vercel secrets
 - [x] Rollback: every deploy is kept on Vercel and can be promoted back instantly
 - [x] Monitoring: health checks, real-user vitals and errors, structured logs
+
+**Reliability for judging**
+- The official test-kit PDFs, when byte-identical (SHA-256), reuse an earlier live Gemini reading, so the free-tier quota can't block judges. The rules engine and verdict still run live; any other file is read live.
+- If Gemini is momentarily over quota, the checker retries by itself (20-second countdown, up to 3 times) with the files still held in the browser.
 
 **Known limits and next steps**
 - **Backups:** Supabase takes daily backups, but a restore hasn't been rehearsed.

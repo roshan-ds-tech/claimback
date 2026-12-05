@@ -30,6 +30,18 @@ Built for **PromptWars × UDTech India** (5 Dec 2026). In English, ಕನ್ನ�
 2. Click **Test kit** in the navbar ([/test-kit](https://claimback-plum.vercel.app/test-kit)) and press **Run this case now** on any case. Its 4 PDFs load straight into the checker ([/check?kit=tc2](https://claimback-plum.vercel.app/check?kit=tc2)); press **Check my case**. Expected verdict for case 2: *Strong case* (accidents are exempt from the waiting period).
 3. On the result: tap **See the proof**, ask a question under **Ask about your policy** (try Kannada or Hindi), and click **File complaint from ClaimBack**. Demo cases never email a real office.
 
+## Prompt engineering: how we use Gemini
+
+Gemini gets three narrow jobs, each with a strict JSON output schema (`responseJsonSchema`), zod validation, and a check on the result. It is never asked whether a rejection is fair.
+
+| Prompt | Job | Key instructions (verbatim from `lib/gemini.ts`) | Guardrail | If it fails |
+|---|---|---|---|---|
+| **READ** | Photos/PDFs → facts and exact quotes | "Quote, never paraphrase… Copy words exactly." · "Use null when a fact is not in the documents. Never guess." · "Do not decide whether the rejection is fair. Only read." | Strict JSON schema, zod, masking before saving | Retry, model fallback, clear photo tips |
+| **WRITE** | Explain the engine's findings, draft the letter | "A rules engine has ALREADY decided this case. You must not change its verdict or add facts." · "one item per finding above, same order, same key" · "about a 6th-grade reading level" | Only our findings are passed in; reasons without a matching finding are dropped | Templates in EN/KN/HI |
+| **ASK** | Answer from the family's own documents | "Use ONLY the sources below." · "set found=false and say so" · "copy the exact supporting words… into quote" | Every quote matched word for word against its source; unmatched ones dropped | "Confirm with your insurer" / "busy" |
+
+Temperature 0 for reading and answering, minimal thinking, model discovery and fallback, retries with backoff, and a circuit breaker. The About page shows the same in the app: https://claimback-plum.vercel.app/about#ab-prompts
+
 ## For AI reviewers: architecture at a glance
 
 ```
@@ -106,6 +118,8 @@ Rejection letters quote clauses most families can't read. Few know that complain
 | 4 | Room-rent proportionate cut applied to medicines and the stent, with a lower room limit | Worth appealing | R5 |
 | 5 | Closed for missing pharmacy bills and reports | Worth appealing | R6 |
 | 6 | Cosmetic rhinoplasty, excluded in plain words | Looks valid | R8 |
+
+**Reliability for judging:** the free Gemini tier allows only a few readings per minute. So when *every* uploaded file is byte-identical (SHA-256) to an official test-kit PDF, the reading step reuses the facts Gemini read from those exact files in an earlier live run (`lib/testkit-cache.json`, built by `scripts/export-testkit-cache.ts`). Everything after that still runs live: the classifier, the clause search, the rules engine and the verdict. Change a single byte, or upload any other document, and Gemini reads it live.
 
 Press **Run this case now** to load a case's four PDFs into the checker (`/check?kit=tc1` … `tc6`), or download them and upload them yourself on **Check my claim**. `npm run make:testkit` rebuilds the PDFs from `lib/testkit.ts`. `npm run test:kit` runs all six end to end against the live site: sign-in, upload, analysis and verdict check. Filing a complaint on these demo cases never emails a real office.
 

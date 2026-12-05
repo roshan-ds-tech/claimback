@@ -45,6 +45,37 @@ const STACK = [
   ["Hosting and quality", "Vercel (Mumbai region), GitHub Actions CI, 90 automated tests and a live end-to-end test kit"],
 ];
 
+/** The three Gemini prompts (excerpts from lib/gemini.ts), with how each is constrained and checked. */
+const PROMPTS = [
+  {
+    name: "1 · READ",
+    job: "Turn photos and PDFs into facts and exact quotes",
+    excerpt:
+      "Quote, never paraphrase, in every \"text\", \"their_words\", \"letter_reason_text\" and evidence field. Copy words exactly.\nUse null when a fact is not in the documents. Never guess.\n…\nDo not decide whether the rejection is fair. Only read.",
+    output: "JSON matching a strict schema: dates, amounts, reasons, diagnosis, clauses, page-level evidence",
+    guard: "Schema-enforced output, zod validation, Aadhaar and phone masking before anything is saved",
+    fallback: "Retry, then the next Gemini model; an unreadable upload gets clear photo tips, and the files are still deleted",
+  },
+  {
+    name: "2 · WRITE",
+    job: "Explain the engine's decision and draft the letter",
+    excerpt:
+      "A rules engine has ALREADY decided this case. You must not change its verdict or add facts.\n…\n\"reasons\": one item per finding above, same order, same \"key\", max 3.\n…\nStyle: short sentences of at most 15 words. Simple words, about a 6th-grade reading level.",
+    output: "Verdict sentence, 2-line meaning, one plain reason per finding, jargon glossary, appeal letter in EN/KN/HI",
+    guard: "Only findings from our rules are passed in; reasons without a matching finding key are dropped",
+    fallback: "Hand-written templates in all three languages; the verdict and proof are unchanged",
+  },
+  {
+    name: "3 · ASK",
+    job: "Answer a family's question from their own documents",
+    excerpt:
+      "Use ONLY the sources below. They are the family's own documents.\nIf the sources don't answer the question, set found=false and say so in one sentence, then suggest asking the insurer in writing.\n…\nCite 1 to 3 sources: copy the exact supporting words (in their original language) into \"quote\".",
+    output: "Answer in the user's language plus 1–3 citations, each a source id and an exact quote",
+    guard: "Every quote is checked word for word against the source it names; unmatched quotes are dropped",
+    fallback: "No matching quote: the answer is marked \"confirm with your insurer\"; quota exhausted: a clear \"busy\" message",
+  },
+];
+
 /** One section: title (and optional kicker) in a left column, content on the right. */
 function Sec({ id, kicker, title, children }: { id: string; kicker?: string; title: string; children: React.ReactNode }) {
   return (
@@ -138,6 +169,51 @@ export default function AboutPage() {
                 <div>
                   <b>{t}.</b> <span className="muted">{d}</span>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </Sec>
+
+        <Sec id="ab-prompts" kicker="Prompt engineering" title="How we prompt Gemini">
+          <p className="muted ab-lead">
+            Three prompts, each with one narrow job, a strict output schema and a check on the result. The model is never asked to decide whether a rejection is fair.
+          </p>
+          <div className="ab-prompts">
+            {PROMPTS.map((pr) => (
+              <article key={pr.name} className="ab-prompt">
+                <header>
+                  <span className="mono ab-pn">{pr.name}</span>
+                  <span className="ab-pjob">{pr.job}</span>
+                </header>
+                <pre className="ab-pq" tabIndex={0}>{pr.excerpt}</pre>
+                <dl>
+                  <div>
+                    <dt>Output</dt>
+                    <dd>{pr.output}</dd>
+                  </div>
+                  <div>
+                    <dt>Guardrail</dt>
+                    <dd>{pr.guard}</dd>
+                  </div>
+                  <div>
+                    <dt>If it fails</dt>
+                    <dd>{pr.fallback}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+          <ul className="ab-feats">
+            {[
+              "Temperature 0 for reading and answering; minimal “thinking” for speed, so the pipeline isn't slowed by reasoning it doesn't need.",
+              "JSON Schema in the request (responseJsonSchema) plus zod validation on the response: malformed output never reaches the user.",
+              "Quotes are copied, never paraphrased, then matched word for word against the document before they are shown.",
+              "The writing prompt receives only the engine’s findings and the verdict, so it can explain them but cannot invent new reasons.",
+              "Model discovery and fallback across Gemini Flash versions, retries with backoff, and a circuit breaker when the quota runs out.",
+            ].map((t) => (
+              <li key={t}>
+                <Ic d={P.check} />
+                <div className="muted">{t}</div>
               </li>
             ))}
           </ul>

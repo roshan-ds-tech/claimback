@@ -68,6 +68,15 @@ test.describe("sample result", () => {
     await expect(page.getByText(/Deadline tracker/)).toBeVisible();
   });
 
+  test("the at-a-glance bar shows the next step and jumps to sections", async ({ page }) => {
+    await page.goto("/case/sample-strong");
+    const bar = page.getByRole("navigation", { name: "On this page" });
+    await expect(bar).toContainText("Your next step");
+    await bar.getByRole("link", { name: /Ask/ }).click();
+    await expect(page).toHaveURL(/#sec-ask$/);
+    await expect(page.getByRole("heading", { name: "Ask about your policy" })).toBeInViewport();
+  });
+
   test("the Ask panel is there with suggested questions", async ({ page }) => {
     await page.goto("/case/sample-worth");
     await expect(page.getByRole("heading", { name: "Ask about your policy" })).toBeVisible();

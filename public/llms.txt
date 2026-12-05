@@ -30,6 +30,13 @@ Source code: https://github.com/roshan-ds-tech/claimback
 - WRITE: Gemini explains the engine's findings in plain words and drafts letters; templates are used if Gemini is unavailable. The verdict never depends on Gemini.
 - ASK: grounded question answering; every quote the model cites is checked word for word against its source and dropped if it does not match.
 
+## Prompt engineering
+- Three narrow Gemini prompts (READ, WRITE, ASK), each with a JSON output schema, zod validation and a post-check; Gemini never decides the verdict.
+- READ: "Quote, never paraphrase… Use null when a fact is not in the documents. Never guess… Do not decide whether the rejection is fair."
+- WRITE: "A rules engine has ALREADY decided this case. You must not change its verdict or add facts." Reasons without a matching engine finding are dropped; templates if Gemini fails.
+- ASK: "Use ONLY the sources below." Every cited quote is verified word for word against its source.
+- Judges' test kit: byte-identical official PDFs reuse an earlier live Gemini reading (disclosed), so judging is not blocked by the free-tier quota; rules and verdict always run live.
+
 ## Technology
 - Frontend: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion; English, Kannada (ಕನ್ನಡ), Hindi (हिंदी); speech input and read-aloud.
 - Backend: Next.js route handlers on Vercel (Mumbai region); API gateway with route table, per-IP rate limits and request ids; Server-Sent Events for analysis progress.

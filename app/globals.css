@@ -1888,3 +1888,35 @@ html:is([lang="kn"], [lang="hi"]) .line-mask { padding: 0.14em 0 0.16em; margin:
 .adm-errs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-word; }
 @media (max-width: 640px) { .adm-vitals li { grid-template-columns: 50px 1fr; } .adm-vmeta, .adm-vlimit { grid-column: 2; } }
 .deco-t::before { content: attr(data-t); }
+
+/* Result page: sticky "at a glance" bar with section jump links */
+.rv-jump { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.rv-jump-in { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.rv-jump-next { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; min-width: 0; }
+.rv-jump-next > span:not(.chip):not(.rv-jump-dot) { color: var(--muted); }
+.rv-jump-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.rv-jump-dot.v-strong { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.rv-jump-dot.v-worth { background: var(--text); }
+.rv-jump-links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.rv-jump-links::-webkit-scrollbar { display: none; }
+.rv-jump-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease); }
+.rv-jump-links a .mono { font-size: 11.5px; }
+.rv-jump-links a:hover { color: var(--text); background: var(--surface-2); }
+.rv-jump-links a.on { color: var(--accent-ink); background: var(--accent); }
+.rsec, #sec-next { scroll-margin-top: 140px; }
+@media (max-width: 760px) {
+  .rv-jump-next { font-size: 14px; }
+  .rv-jump-links { width: 100%; }
+}
+/* About: prompt engineering cards */
+.ab-lead { max-width: 70ch; }
+.ab-prompts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ab-prompt { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.ab-prompt header { display: flex; flex-direction: column; gap: 4px; }
+.ab-pn { align-self: flex-start; padding: 3px 9px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.ab-pjob { font-weight: 700; line-height: 1.35; }
+.ab-pq { margin: 0; padding: 12px 14px; border-radius: 10px; background: #111; color: #E8E8E8; font: 12.5px/1.6 var(--f-mono-stack); white-space: pre-wrap; border-left: 3px solid var(--accent); }
+.ab-prompt dl { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.ab-prompt dt { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ab-prompt dd { margin: 0; line-height: 1.5; }
+@media (max-width: 1100px) { .ab-prompts { grid-template-columns: minmax(0, 1fr); } }

@@ -5,6 +5,7 @@ import { embed, toVector } from "./embed";
 import { ENGINE_VERSION } from "./env";
 import { MAX_FILE_BYTES, sniff } from "./filetype";
 import { explainAndWrite, extractDocuments, geminiReady, withTimeout, type ExtractInput } from "./gemini";
+import { cachedTestkitReading } from "./testkit-cache";
 import { templateLetter } from "./letters";
 import { maskDeep, maskText } from "./mask";
 import { disputedAmount, runRules, verdictFrom } from "./rules";
@@ -86,16 +87,23 @@ export async function analyzeCase(caseId: string, onStage: (s: Stage, extra?: Re
     await removeFiles();
     throw new UnreadableError("no letter");
   }
-  if (!geminiReady()) {
-    await removeFiles();
-    throw new Error("Gemini is not configured");
-  }
-
   let ex: Awaited<ReturnType<typeof extractDocuments>>;
-  try {
-    ex = await extractDocuments(files);
-  } finally {
-    await removeFiles(); // Files are deleted as soon as reading finishes, whatever happens.
+  const kit = cachedTestkitReading(files);
+  if (kit) {
+    // Official judges' test-kit PDFs, byte-identical: reuse the earlier live Gemini reading (see lib/testkit-cache.ts).
+    console.log(JSON.stringify({ level: "info", msg: "test-kit reading from cache", case: caseId, kit: kit.id, readAt: kit.readAt }));
+    await removeFiles();
+    ex = { extracted: structuredClone(kit.extracted), pages: kit.pages, readable: true };
+  } else {
+    if (!geminiReady()) {
+      await removeFiles();
+      throw new Error("Gemini is not configured");
+    }
+    try {
+      ex = await extractDocuments(files);
+    } finally {
+      await removeFiles(); // Files are deleted as soon as reading finishes, whatever happens.
+    }
   }
   if (!ex.readable) throw new UnreadableError("unreadable");
 

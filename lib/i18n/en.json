@@ -461,7 +461,10 @@
       ],
       "retry": "Try again",
       "busy": "Too many checks in the last hour. Please try again later, or open a sample case.",
-      "generic": "Something went wrong on our side. Your files were deleted. Please try again."
+      "generic": "Something went wrong on our side. Your files were deleted. Please try again.",
+      "aiBusy": "Our AI reader is busy for a moment.",
+      "aiBusyRetry": "Nothing is lost. We’ll try again by ourselves in {n} seconds, with the same files.",
+      "aiBusyGaveUp": "It’s still busy. Please try again in a minute, or open a sample case."
     },
     "kit": {
       "tag": "Test case loaded",
@@ -746,6 +749,14 @@
       "busy": "Our reader is busy. Please try again in a minute.",
       "error": "Couldn't answer that. Please try again.",
       "note": "Answers are drawn from your documents only. They are not legal advice."
+    },
+    "jump": "On this page",
+    "jumpTo": {
+      "meaning": "Meaning",
+      "why": "Reasons",
+      "next": "Next step",
+      "ask": "Ask",
+      "help": "More help"
     }
   },
   "cases": {

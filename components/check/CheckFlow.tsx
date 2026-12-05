@@ -38,7 +38,11 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   const [slots, setSlots] = useState<Slot[]>(KINDS.map(() => ({ file: null, st: "empty", pct: 0 })));
   const [missing, setMissing] = useState(false);
   const [view, setView] = useState<"form" | "analysing" | "error">("form");
-  const [errKind, setErrKind] = useState<"unreadable" | "busy" | "generic">("unreadable");
+  const [errKind, setErrKind] = useState<"unreadable" | "busy" | "aibusy" | "generic">("unreadable");
+  // Gemini momentarily over quota: retry by itself (re-submitting the files still held in the browser).
+  const [aiRetry, setAiRetry] = useState<{ left: number; attempt: number } | null>(null);
+  const [resubmit, setResubmit] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [an, setAn] = useState(0);
   const [caseId, setCaseId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,6 +97,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   }, [view]);
 
   const fail = (kind: typeof errKind) => {
+    if (kind === "aibusy") setAiRetry((r) => ((r?.attempt ?? 0) < 3 ? { left: 20, attempt: (r?.attempt ?? 0) + 1 } : null));
     setErrKind(kind);
     setView("error");
     setBusy(false);
@@ -142,7 +147,8 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
   /** Reads the server-sent stage events from POST /api/cases/:id/analyze. */
   const analyse = async (id: string) => {
     const res = await fetch(`/api/cases/${id}/analyze`, { method: "POST" });
-    if (res.status === 429 || res.status === 503) return fail("busy");
+    if (res.status === 429) return fail("busy");
+    if (res.status === 503) return fail("aibusy");
     if (res.status === 409) return router.push(`/case/${id}`); // already analysed or running: show the case
     if (!res.ok || !res.body) return fail("generic");
     const reader = res.body.getReader();
@@ -161,17 +167,37 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
         if (ev === "checking") setAn(1);
         if (ev === "writing") setAn(2);
         if (ev === "done") {
+          setAiRetry(null);
           setAn(3);
           setBusy(false);
           setTimeout(() => router.push(`/case/${id}`), 900);
           return;
         }
-        if (ev === "error") return fail(data.code === "unreadable" ? "unreadable" : data.code === "busy" ? "busy" : "generic");
+        if (ev === "error") return fail(data.code === "unreadable" ? "unreadable" : data.code === "busy" ? "aibusy" : "generic");
       }
     }
     // Stream ended without a final event (e.g. the connection dropped): the case page polls the status column.
     router.push(`/case/${id}`);
   };
+
+  // Countdown, then go back to the form and submit it again with the same files.
+  useEffect(() => {
+    if (view !== "error" || errKind !== "aibusy" || !aiRetry) return;
+    if (aiRetry.left <= 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setView("form");
+      setResubmit(true);
+      return;
+    }
+    const t = setTimeout(() => setAiRetry((r) => (r ? { ...r, left: r.left - 1 } : r)), 1000);
+    return () => clearTimeout(t);
+  }, [view, errKind, aiRetry]);
+  useEffect(() => {
+    if (!resubmit || view !== "form") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setResubmit(false);
+    formRef.current?.requestSubmit();
+  }, [resubmit, view]);
 
   const retry = () => {
     setSlots(KINDS.map(() => ({ file: null, st: "empty", pct: 0 })));
@@ -232,8 +258,13 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
             <svg className="ic ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d={P.file} /><path d="M12 11v3M12 17h.01" /></svg>
           </span>
           <h1 ref={headRef} tabIndex={-1} className="h3" style={{ fontSize: "clamp(26px, 3vw, 34px)", outline: "none" }}>
-            {errKind === "unreadable" ? c.err.h1 : errKind === "busy" ? c.err.busy : c.err.generic}
+            {errKind === "unreadable" ? c.err.h1 : errKind === "busy" ? c.err.busy : errKind === "aibusy" ? c.err.aiBusy : c.err.generic}
           </h1>
+          {errKind === "aibusy" && (
+            <p className="muted" style={{ fontSize: 18 }} aria-live="polite">
+              {aiRetry ? c.err.aiBusyRetry.replace("{n}", String(Math.max(0, aiRetry.left))) : c.err.aiBusyGaveUp}
+            </p>
+          )}
           {errKind === "unreadable" && (
             <>
               <p className="muted" style={{ fontSize: 18 }}>{c.err.body}</p>
@@ -248,7 +279,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
             </>
           )}
           <div className="row" style={{ gap: 12 }}>
-            <button type="button" className="btn btn-primary" onClick={retry}>
+            <button type="button" className="btn btn-primary" onClick={errKind === "aibusy" && aiRetry ? () => setAiRetry((r) => (r ? { ...r, left: 0 } : r)) : retry}>
               <Ic d={P.retry} />
               {c.err.retry}
             </button>
@@ -261,7 +292,7 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
 
   return (
     <div className="wrap-narrow" style={{ paddingTop: 64, paddingBottom: 120 }}>
-      <form className="stack-48" onSubmit={submit} noValidate>
+      <form ref={formRef} className="stack-48" onSubmit={submit} noValidate>
         <div className="stack-16">
           <p className="eyebrow">{c.eyebrow}</p>
           <h1 className="h2" style={{ fontSize: "clamp(36px, 4vw, 52px)" }}>{c.h1}</h1>
