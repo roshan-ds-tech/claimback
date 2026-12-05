@@ -1,4 +1,6 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import { clientIp } from "./ratelimit";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOrigin } from "./origin";
 import { supabaseAdmin } from "./supabase/admin";
@@ -52,6 +54,21 @@ export async function withinRateLimit(userId: string, bucket: Bucket = "analyze"
   // Older schema without buckets.
   const old = await sb.rpc("bump_rate_limit", { p_owner: userId, p_limit: LIMITS.analyze });
   return old.error ? true : old.data === true;
+}
+
+/** Per-IP hourly limits in Postgres, shared by every server instance (the gateway's in-memory limiter is per instance). */
+export const IP_LIMITS = { ip_ask: 60, ip_analyze: 30, ip_complaint: 20, ip_create: 60 } as const;
+
+/** The IP is stored only as a salted one-way hash, shaped as a uuid for the counter table. */
+function ipKey(req: NextRequest): string {
+  const h = createHash("sha256").update(`claimback-ip:${process.env.CRON_SECRET ?? ""}:${clientIp(req.headers)}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** True while this IP is within its hourly limit for the bucket. Fails open if the counter is down. */
+export async function withinIpLimit(req: NextRequest, bucket: keyof typeof IP_LIMITS): Promise<boolean> {
+  const { data, error } = await supabaseAdmin().rpc("bump_rate_limit_bucket", { p_owner: ipKey(req), p_bucket: bucket, p_limit: IP_LIMITS[bucket] });
+  return error ? true : data === true;
 }
 
 /** Atomically move a case into analysis. False if it is already running, already done, or not this user's. */

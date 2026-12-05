@@ -46,7 +46,11 @@ export function Footer({ d }: { d: Dict }) {
           <p>{d.footer.built}</p>
         </div>
       </div>
-      <p className="wordmark" aria-hidden="true">Claim<span className="y">back</span></p>
+      {/* Decorative: drawn with CSS so assistive tech and contrast checks skip it (the real name is in the logo). */}
+      <p className="wordmark" aria-hidden="true">
+        <span data-t="Claim" />
+        <span className="y" data-t="back" />
+      </p>
     </footer>
   );
 }

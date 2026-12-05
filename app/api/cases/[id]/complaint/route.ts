@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { err, guard, withinRateLimit } from "@/lib/api";
+import { err, guard, withinIpLimit, withinRateLimit } from "@/lib/api";
 import { CircuitOpenError } from "@/lib/breaker";
 import { EVENT_FOR, complaintSubject, isDemoAddress, recipientFor, validEmail } from "@/lib/complaints";
 import { caseRef } from "@/lib/format";
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   if (!to.demo && !mailEnabled()) return err(503, "mail_off");
   const { count } = await sb.from("complaints").select("id", { count: "exact", head: true }).eq("case_id", id);
   if ((count ?? 0) >= PER_CASE_MAX) return err(429, "case_limit");
-  if (!(await withinRateLimit(g.user.id, "complaint"))) return err(429, "rate_limited", { rid });
+  if (!(await withinIpLimit(req, "ip_complaint")) || !(await withinRateLimit(g.user.id, "complaint"))) return err(429, "rate_limited", { rid });
 
   const ref = caseRef(c.id, c.created_at);
   const subject = p.subject?.trim() || complaintSubject(p.level, c);

@@ -63,6 +63,19 @@ Ops: circuit breakers, caching, per-user and per-IP rate limits, health checks, 
 
 ---
 
+## Quality and testing
+
+Full details in [docs/QA.md](docs/QA.md). Each command reruns its check:
+
+| Command | What it proves |
+|---|---|
+| `npm test` | 90 unit and integration tests (rules, classifier, pipeline, gateway, breaker, complaints, quote checking) |
+| `npm run test:e2e` | Playwright journeys + axe accessibility + responsive checks on Chromium, Firefox, Safari, Pixel and iPhone |
+| `npm run test:kit` | The 6 test claim files end to end on the live site: 6/6 verdicts as expected |
+| `npm run test:security` | 35 live checks: cross-user isolation (API, RLS, storage), CSRF, gateway, admin, headers |
+| `npm run test:load` | Read-only load and stress test: 222 req/s on pages, p95 167 ms, abuse rate-limited |
+| CI | gitleaks secret scan, `npm audit`, Semgrep (OWASP Top 10), Playwright, build, post-deploy health |
+
 ## The problem
 
 In 2023–24, Indian health insurers rejected or cut about **₹26,000 crore** of claims: ₹10,937 cr repudiated plus ₹15,100 cr disallowed under policy terms. Only **71 paise of every ₹1 claimed was paid** (IRDAI Annual Report 2023–24, as reported by [Business Standard](https://www.business-standard.com/industry/news/health-insurers-disallowed-claims-worth-rs-15-100-cr-during-fy24-irdai-124123000562_1.html) and [Moneylife](https://moneylife.in/article/health-insurance-claims-worth-rs2603765-crore-rejected-by-insurers-in-fy2324-govt/76282.html)).

@@ -20,6 +20,7 @@ const KB = 1024;
 export const ROUTES: Route[] = [
   { name: "health", pattern: /^\/api\/health(\/(live|ready))?$/, methods: ["GET"], cls: "ops" },
   { name: "cron.cleanup", pattern: /^\/api\/cron\/cleanup$/, methods: ["GET"], cls: "ops" },
+  { name: "telemetry", pattern: /^\/api\/telemetry$/, methods: ["POST"], cls: "public", maxBody: 8 * KB },
   { name: "samples.get", pattern: /^\/api\/samples\/[a-z-]{1,40}$/, methods: ["GET"], cls: "public" },
   { name: "admin.login", pattern: /^\/api\/admin\/login$/, methods: ["POST"], cls: "auth", maxBody: 1 * KB },
   { name: "admin.logout", pattern: /^\/api\/admin\/logout$/, methods: ["POST"], cls: "write", maxBody: 1 * KB },

@@ -3,7 +3,8 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { useRef } from "react";
 
 function Word({ children, p, i, n }: { children: React.ReactNode; p: MotionValue<number>; i: number; n: number }) {
-  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.16, 1]);
+  // Starts at 0.45, not lower: unlit words stay readable (3:1 for large text) while the effect is still visible.
+  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.45, 1]);
   return (
     <motion.span className="w" style={{ opacity }}>
       {children}
@@ -30,12 +31,15 @@ export function ScrollWords({ text, className = "", render }: { text: string; cl
       </p>
     );
   return (
-    <p ref={ref} className={className} aria-label={text}>
-      {words.map((w, i) => (
-        <Word key={i} p={scrollYProgress} i={i} n={words.length}>
-          <span aria-hidden="true">{render ? render(w, i) : w}</span>
-        </Word>
-      ))}
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <Word key={i} p={scrollYProgress} i={i} n={words.length}>
+            {render ? render(w, i) : w}
+          </Word>
+        ))}
+      </span>
     </p>
   );
 }

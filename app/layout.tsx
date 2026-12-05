@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Kannada, Atkinson_Hyperlegible, Atkinson_Hyperlegible_Next, Bricolage_Grotesque, Geist_Mono, Hind, Hind_Mysuru, Instrument_Serif } from "next/font/google";
+import { preconnect } from "react-dom";
 import { Footer } from "@/components/Footer";
 import { HideOnAdmin } from "@/components/HideOnAdmin";
 import { Nav } from "@/components/Nav";
 import { Providers } from "@/components/Providers";
+import { Telemetry } from "@/components/Telemetry";
 import { getDict } from "@/lib/i18n/server";
 import "./globals.css";
 
@@ -51,7 +53,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   openGraph: { type: "website", siteName: "ClaimBack", url: SITE, title: "ClaimBack: health insurance claim rejected? Check if it’s fair", description: DESCRIPTION, locale: "en_IN" },
   twitter: { card: "summary", title: "ClaimBack", description: DESCRIPTION },
-  alternates: { canonical: "/" },
   title: { default: "ClaimBack — Health insurance claim rejected? Check if it’s fair", template: "%s · ClaimBack" },
   description: DESCRIPTION,
   icons: {
@@ -73,10 +74,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang, d } = await getDict();
+  // Every page opens an anonymous Supabase session on load: start that connection early.
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) preconnect(process.env.NEXT_PUBLIC_SUPABASE_URL);
   return (
     <html lang={lang} suppressHydrationWarning className={`${bricolage.variable} ${atkinsonNext.variable} ${atkinson.variable} ${kannada.variable} ${kannadaD.variable} ${deva.variable} ${devaD.variable} ${serif.variable} ${mono.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+        {/* Real-user monitoring: production only, and off for browser tests so they don't skew the numbers. */}
+        {process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_TELEMETRY !== "off" && <Telemetry />}
         <Providers lang={lang}>
           <Nav />
           <main id="main">{children}</main>

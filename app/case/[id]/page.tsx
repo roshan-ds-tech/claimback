@@ -5,7 +5,16 @@ import { ResultLoading, ResultNotFound } from "@/components/result/States";
 import { getDict } from "@/lib/i18n/server";
 import { loadCase } from "@/lib/load-case";
 
-export const metadata: Metadata = { title: "Your insurance claim result", robots: { index: false } };
+/** Sample results are public demos and may be indexed; real cases never are. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const sample = id.startsWith("sample-");
+  return {
+    title: sample ? "Sample insurance claim result" : "Your insurance claim result",
+    robots: sample ? undefined : { index: false, follow: false },
+    alternates: sample ? { canonical: `/case/${id}` } : undefined,
+  };
+}
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -32,6 +32,9 @@ const FUNNEL: Record<string, string> = { created: "Cases started", analysed: "An
 const LEVEL: Record<string, string> = { company: "Insurance company", bima_bharosa: "IRDAI", ombudsman: "Insurance Ombudsman" };
 
 const pctFmt = (x: number) => `${Math.round(x * 100)}%`;
+/** Google's thresholds: good up to the first number, poor above the second. */
+const VITAL_LIMITS: Record<string, [number, number]> = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25], FCP: [1800, 3000], TTFB: [800, 1800] };
+const fmtVital = (name: string, v: number) => (name === "CLS" ? v.toFixed(2) : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${Math.round(v)} ms`);
 const secs = (ms: number) => (ms ? `${(ms / 1000).toFixed(1)}s` : "—");
 const compactInr = (n: number) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${(n / 1e5).toFixed(1)} L` : inr(n));
 const ago = (iso: string) => {
@@ -47,6 +50,7 @@ const NAV = [
   { id: "activity", label: "Activity", icon: P.cal },
   { id: "outcomes", label: "Outcomes", icon: P.tag },
   { id: "complaints", label: "Complaints", icon: P.send },
+  { id: "monitoring", label: "Monitoring", icon: P.clock },
   { id: "cases", label: "Recent cases", icon: P.file },
   { id: "system", label: "System", icon: P.shield },
 ];
@@ -275,6 +279,44 @@ export function Dashboard({ stats, health, error }: { stats: DashboardStats | nu
                 </Card>
                 <Card title="Rate limits" sub="Requests this hour" i={10}>
                   <BarList items={stats.rateLimits.map((b) => ({ label: b.key, n: b.n }))} empty="No limited actions this hour" />
+                </Card>
+              </div>
+
+              <div id="monitoring" className="adm-grid-2">
+                <Card title="Real-user performance" sub="Core Web Vitals at the 75th percentile, from visitors' browsers" i={10}>
+                  <ul className="adm-vitals">
+                    {stats.monitoring.vitals.map((v) => {
+                      const limit = VITAL_LIMITS[v.name];
+                      const state = !v.samples ? "none" : v.p75 <= limit[0] ? "good" : v.p75 <= limit[1] ? "ni" : "poor";
+                      return (
+                        <li key={v.name} className={`st-${state}`}>
+                          <span className="adm-vname">{v.name}</span>
+                          <b>{v.samples ? fmtVital(v.name, v.p75) : "–"}</b>
+                          <span className="adm-vmeta">
+                            {v.samples ? `${pctFmt(v.good)} good · ${v.samples} visits` : "no data yet"}
+                            {v.p75Mobile != null && ` · mobile ${fmtVital(v.name, v.p75Mobile)}`}
+                          </span>
+                          <span className="adm-vlimit">good ≤ {fmtVital(v.name, limit[0])}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Card>
+                <Card title="Browser errors" sub={`${stats.monitoring.errorCount} in this period · masked, no personal data`} i={11}>
+                  {stats.monitoring.recentErrors.length ? (
+                    <ul className="adm-errs">
+                      {stats.monitoring.recentErrors.map((e, i) => (
+                        <li key={i}>
+                          <code>{e.message}</code>
+                          <span className="muted">
+                            {e.page} · {ago(e.at)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="adm-empty">No browser errors reported.</p>
+                  )}
                 </Card>
               </div>
 

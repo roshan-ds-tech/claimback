@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { err, guard, withinRateLimit } from "@/lib/api";
+import { err, guard, withinIpLimit, withinRateLimit } from "@/lib/api";
 import { features } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (!features().serverDb) return err(503, "backend_off");
   const g = await guard(req);
   if ("res" in g) return g.res;
-  if (!(await withinRateLimit(g.user.id, "create"))) return err(429, "rate_limited");
+  if (!(await withinIpLimit(req, "ip_create")) || !(await withinRateLimit(g.user.id, "create"))) return err(429, "rate_limited");
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return err(400, "invalid", { issues: parsed.error.issues.map((i) => i.message) });
   const { language, claimed_amount, approved_amount, files } = parsed.data;

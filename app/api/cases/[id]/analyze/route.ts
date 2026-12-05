@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { claimForAnalysis, err, guard, withinRateLimit } from "@/lib/api";
+import { claimForAnalysis, err, guard, withinIpLimit, withinRateLimit } from "@/lib/api";
 import { CircuitOpenError } from "@/lib/breaker";
 import { features } from "@/lib/env";
 import { geminiCircuitOpen } from "@/lib/gemini";
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   if (!features().gemini) return err(503, "reader_off", { rid });
   // Gemini's circuit is open: say "busy, try in a minute" now, before using up the user's hourly quota.
   if (geminiCircuitOpen()) return err(503, "busy", { rid, retryAfter: 30 });
-  if (!(await withinRateLimit(g.user.id, "analyze"))) return err(429, "rate_limited", { rid });
+  if (!(await withinIpLimit(req, "ip_analyze")) || !(await withinRateLimit(g.user.id, "analyze"))) return err(429, "rate_limited", { rid });
   if (!(await claimForAnalysis(g.user.id, id))) return err(409, "already_running_or_done", { rid });
 
   const enc = new TextEncoder();
