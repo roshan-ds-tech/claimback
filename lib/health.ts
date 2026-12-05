@@ -2,6 +2,7 @@ import "server-only";
 import { breakerStates } from "./breaker";
 import { cacheStats, namedCache } from "./cache";
 import { ENGINE_VERSION, features } from "./env";
+import { mailTransport } from "./mailer";
 import { instanceId, serviceRegistry } from "./services";
 import { supabaseAdmin } from "./supabase/admin";
 
@@ -42,6 +43,7 @@ export async function healthReport() {
     engine: ENGINE_VERSION,
     checks,
     samples: "ok",
+    email: mailTransport(),
     instance: instanceId(),
     uptimeS: Math.round((Date.now() - started) / 1000),
     services: serviceRegistry(),
