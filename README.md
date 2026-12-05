@@ -27,6 +27,9 @@ Rejection letters quote clauses most families can't read. Few know that complain
 4. **A ready appeal letter** (company, Bima Bharosa or Ombudsman level; any of 3 languages): copy, PDF, email to the grievance officer found in your letter, or WhatsApp.
 5. **File the complaint from ClaimBack itself.** No other website: pick the insurer's grievance officer, IRDAI (`complaints@irdai.gov.in`) or one of the 17 Insurance Ombudsman offices (`bimalokpal.<city>@cioins.co.in`), add your name and email, review the letter, attach your papers, and send. Replies go straight to you, you get a copy, and the deadline tracker starts on its own.
 6. **The next step**, the full complaint ladder, deadlines, an "I have sent it" tracker and a calendar reminder.
+7. **Ask about your policy**, by typing or speaking, in English, ಕನ್ನಡ or हिंदी. The answer comes only from your own documents and shows the exact lines it relies on. Every quote is checked word for word against its source; quotes that don't match are dropped, and the answer is marked "confirm with your insurer". Answers can be read aloud.
+8. **The Ombudsman complaint form, filled in.** A PDF in the Rule 14 (Insurance Ombudsman Rules, 2017) format, built from your case, with the grounds of complaint and the usual declarations. It's attached automatically when you file to the Ombudsman, and you can preview it first.
+9. **Escalation reminders.** If the insurer hasn't replied 14 days after a complaint sent from ClaimBack, the family gets one email with a link that opens the IRDAI complaint, ready to send (`/case/<id>?file=bima_bharosa`).
 
 ## Test kit for judges
 
@@ -186,11 +189,13 @@ Every route is also served under the versioned path `/api/v1/...` (the gateway r
 | `GET / DELETE /api/cases/:id` | The case / delete it |
 | `POST /api/cases/:id/letter` | Letter for `{ level, language }` |
 | `POST /api/cases/:id/complaint` | Files the complaint by email to the insurer, IRDAI or an Ombudsman office (multipart: payload + up to 3 files) |
+| `POST /api/cases/:id/ask` | Grounded question answering over the case's documents (`{ question, lang }`) |
+| `POST /api/cases/:id/ombudsman-form` | The pre-filled Ombudsman complaint form as a PDF |
 | `POST /api/cases/:id/events` | "I sent it" / "they replied"; returns the next deadline |
 | `GET /api/cases/:id/calendar.ics` | Calendar reminder |
 | `GET/POST /api/cases/:id/letter.pdf` | Letter as PDF (Kannada/Hindi letters use the browser's print-to-PDF, which shapes Indic scripts correctly) |
 | `GET /api/samples/:slug` | A pre-computed sample case |
-| `GET /api/cron/cleanup` | Daily cleanup |
+| `GET /api/cron/cleanup` | Daily cleanup and escalation reminders |
 | `GET /api/health` | Full status: dependency checks, circuit states, cache stats, service registry, region |
 | `GET /api/health/live` · `/ready` | Liveness · readiness (503 when the database or storage is down) |
 | `GET /auth/callback` | Finishes a "Save with email" link |

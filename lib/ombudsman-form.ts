@@ -72,7 +72,9 @@ export async function ombudsmanFormPdf(v: CaseView, who: Complainant, officeId: 
   if (office) text(`Office covering: ${office.covers}. Email: bimalokpal.${office.id}@cioins.co.in`, { size: 9.5, color: grey });
   text(`Date: ${today}`, { size: 10, color: grey, gap: 12 });
 
-  const reasons = v.findings.filter((f) => f.strength !== "valid").map((f, i) => `${i + 1}. ${f.title}. ${f.explanation}`).join("\n");
+  // The findings speak to the family ("your policy"); the complaint is in the complainant's own voice.
+  const firstPerson = (s: string) => s.replace(/\bYour\b/g, "My").replace(/\byour\b/g, "my").replace(/\bYou\b/g, "I").replace(/\byou\b/g, "I");
+  const reasons = v.findings.filter((f) => f.strength !== "valid").map((f, i) => `${i + 1}. ${firstPerson(f.title)}. ${firstPerson(f.explanation)}`).join("\n");
   row("1", "Name of the complainant", who.name);
   row("2", "Full postal address", who.address);
   row("3", "Phone and email", [who.phone, who.email].filter(Boolean).join(" · "));
@@ -98,7 +100,7 @@ export async function ombudsmanFormPdf(v: CaseView, who: Complainant, officeId: 
     "The amount involved, including relief sought, is within the Ombudsman's limit of Rs 50 lakh.",
     "The facts stated above are true to the best of my knowledge.",
   ])
-    text(`•  ${d}`, { size: 10, gap: 3 });
+    text(`-  ${d}`, { size: 10, gap: 3 });
 
   y -= 10;
   text("Documents enclosed: rejection/settlement letter, policy schedule and wording, discharge summary, hospital bill, copy of the complaint to the insurer and its reply (if any), ID proof.", { size: 10, gap: 18 });
