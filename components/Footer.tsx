@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LINKS } from "@/lib/links";
 import type { Dict } from "@/lib/i18n/dict";
+import { LogoMark } from "./ui/logomark";
 import { Wordmark } from "./ui/wordmark";
 
 export function Footer({ d }: { d: Dict }) {
@@ -11,6 +12,7 @@ export function Footer({ d }: { d: Dict }) {
         <div className="foot-grid">
           <div className="stack-16">
             <Link className="logo" href="/" aria-label={d.nav.home}>
+              <LogoMark size={46} />
               <Wordmark height={36} />
             </Link>
             <p className="small muted" style={{ maxWidth: "34ch" }}>{d.footer.tagline}</p>

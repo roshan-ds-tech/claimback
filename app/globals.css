@@ -1143,6 +1143,10 @@ html:not([data-theme="dark"]) .plain-cards {
 [data-theme="dark"] .nav2.is-floating .nav2-shell { box-shadow: 0 18px 40px -24px rgba(0,0,0,.8); border-color: var(--line-strong); }
 .nav2 .logo { font-size: 21px; }
 .cb-wordmark { display: block; flex-shrink: 0; height: auto; overflow: visible; }
+.cb-mark { display: block; flex-shrink: 0; overflow: visible; transition: width var(--d-fast) var(--ease), height var(--d-fast) var(--ease); }
+.logo-mark { display: inline-grid; transition: transform 300ms var(--ease); }
+.logo:hover .logo-mark { transform: rotate(-8deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .logo-mark, .cb-mark { transition: none; } .logo:hover .logo-mark { transform: none; } }
 .nav2-links ul { display: flex; align-items: center; gap: 2px; }
 .nav2-links a { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; color: var(--muted); white-space: nowrap; transition: color var(--d-fast) var(--ease); }
 .nav2-links a:hover, .nav2-links a.on { color: var(--text); }
