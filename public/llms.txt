@@ -42,7 +42,7 @@ Source code: https://github.com/roshan-ds-tech/claimback
 - /: overview. /check: upload. /case/sample-strong: instant sample result. /cases: a family's saved cases.
 - /rights: six rules every policyholder should know, with official sources.
 - /about: plain-language and technical explanation.
-- /test-kit: 6 downloadable claim files with expected verdicts.
+- /test-kit: 6 claim files with expected verdicts; /check?kit=tc1 … tc6 loads a case's 4 PDFs into the checker in one click.
 - /api/health: live system status.
 
 ## Safety and privacy

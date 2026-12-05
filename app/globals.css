@@ -1793,3 +1793,6 @@ html:is([lang="kn"], [lang="hi"]) .line-mask { padding: 0.14em 0 0.16em; margin:
   .ab-steps, .ab-feats { grid-template-columns: minmax(0, 1fr); }
   .ab-stack div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+.kit-note { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); border-radius: 14px; }
+.kit-note p { flex: 1; min-width: 220px; }
+.tk-run { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }

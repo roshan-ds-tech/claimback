@@ -19,8 +19,9 @@ export default function TestKitPage() {
         <p className="eyebrow">For judges and testers</p>
         <h1 className="h2">Test kit: 6 insurance claim files</h1>
         <p className="lead">
-          Each case has a rejection letter, the insurance policy, a hospital discharge summary and an itemised hospital bill. Download one case, upload all four files on{" "}
-          <Link href="/check">Check my claim</Link>, and compare the result with the expected verdict.
+          Each case has a rejection letter, the insurance policy, a hospital discharge summary and an itemised hospital bill. Click <b>Run this case now</b>: the files load into the
+          checker, you press one button, and you can compare the result with the expected verdict. You can also download the PDFs and upload them yourself on{" "}
+          <Link href="/check">Check my claim</Link>.
         </p>
         <ul className="tk-notes small">
           <li>All people, hospitals and the insurer (“Suraksha Health Insurance Co.”) are made up.</li>
@@ -39,6 +40,12 @@ export default function TestKitPage() {
                 <p className="small muted">{c.scenario}</p>
               </div>
               <span className={`tk-v v-${c.expect.verdict}`}>{VERDICT[c.expect.verdict]}</span>
+            </div>
+            <div className="tk-run">
+              <Link className="btn btn-primary btn-sm" href={`/check?kit=${c.id}`}>
+                Run this case now <Ic d={P.arrow} />
+              </Link>
+              <span className="small muted">Loads all 4 files into the checker for you. Nothing to download.</span>
             </div>
             <div className="tk-grid">
               <ul className="tk-files" aria-label={`Files for case ${i + 1}`}>

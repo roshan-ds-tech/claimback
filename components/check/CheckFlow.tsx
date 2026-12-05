@@ -57,6 +57,34 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
     if (i === 0) setMissing(false);
   };
 
+  // Judges' test kit: /check?kit=tc2 loads that case's PDFs into the slots, so there is nothing to download or pick.
+  const [kit, setKit] = useState<{ id: string; title: string; verdict: string } | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("kit");
+    if (!id || !/^tc\d{1,2}$/.test(id)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const manifest = (await fetch("/test-kit/manifest.json").then((r) => r.json())) as { id: string; title: string; expect: { verdict: string }; files: { kind: DocKind; file: string }[] }[];
+        const k = manifest.find((x) => x.id === id);
+        if (!k || cancelled) return;
+        setKit({ id: k.id, title: k.title, verdict: k.expect.verdict });
+        await Promise.all(
+          k.files.map(async (f) => {
+            const blob = await fetch(f.file).then((r) => r.blob());
+            const i = KINDS.indexOf(f.kind);
+            if (i >= 0 && !cancelled) setSlot(i, { file: new File([blob], f.file.split("/").pop() ?? `${f.kind}.pdf`, { type: "application/pdf" }), st: "done", pct: 100, msg: undefined });
+          }),
+        );
+      } catch {
+        // the judge can still pick the files by hand
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     if (missing) summaryRef.current?.focus();
   }, [missing]);
@@ -239,6 +267,15 @@ export function CheckFlow({ enabled }: { enabled: boolean }) {
           <h1 className="h2" style={{ fontSize: "clamp(36px, 4vw, 52px)" }}>{c.h1}</h1>
           <p className="lead">{c.lead}</p>
         </div>
+
+        {kit && (
+          <div className="kit-note" role="status">
+            <span className="chip chip-yellow">{c.kit.tag}</span>
+            <p>
+              <b>{kit.title}.</b> {c.kit.body.replace("{verdict}", c.kit.verdicts[kit.verdict as "strong" | "worth" | "valid"] ?? kit.verdict)}
+            </p>
+          </div>
+        )}
 
         {!enabled && (
           <div className="card" role="status" style={{ padding: "18px 20px", display: "flex", gap: 14, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
