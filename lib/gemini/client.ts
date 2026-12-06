@@ -133,13 +133,15 @@ async function call(
   thinking: ReturnType<typeof thinkingFor>,
   timeoutMs: number,
 ) {
+  const deadline = AbortSignal.timeout(timeoutMs);
+  const caller = params.config?.abortSignal;
   return client().models.generateContent({
     ...params,
     model,
     config: {
       ...params.config,
       ...(thinking ? { thinkingConfig: thinking } : {}),
-      abortSignal: AbortSignal.timeout(timeoutMs),
+      abortSignal: caller ? AbortSignal.any([caller, deadline]) : deadline,
     },
   });
 }
@@ -149,6 +151,7 @@ async function generateOnce(params: Omit<GenParams, "model">, timeoutMs: number,
   const list = await models();
   for (const [mi, model] of list.entries()) {
     for (let attempt = 0; attempt < ATTEMPTS_PER_MODEL; attempt++) {
+      params.config?.abortSignal?.throwIfAborted();
       const t0 = Date.now();
       const thinking = noThinking.has(model) ? undefined : thinkingFor(model);
       try {
@@ -163,6 +166,7 @@ async function generateOnce(params: Omit<GenParams, "model">, timeoutMs: number,
         });
         return res;
       } catch (e) {
+        params.config?.abortSignal?.throwIfAborted();
         last = e;
         log.warn("gemini failed", {
           task,
@@ -186,11 +190,20 @@ async function generateOnce(params: Omit<GenParams, "model">, timeoutMs: number,
   throw last instanceof Error ? last : new Error("gemini failed");
 }
 
-/** Stop waiting for a Gemini call after `ms`, so the result page is never blocked (the call itself has its own timeout). */
-export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+/** Enforce the overall deadline and cancel work that accepts a signal. */
+export async function withTimeout<T>(work: Promise<T> | ((signal: AbortSignal) => Promise<T>), ms: number): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("timeout")), ms);
+    timer = setTimeout(() => {
+      reject(new Error("timeout"));
+      controller.abort();
+    }, ms);
   });
-  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+  try {
+    const result = typeof work === "function" ? work(controller.signal) : work;
+    return await Promise.race([result, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

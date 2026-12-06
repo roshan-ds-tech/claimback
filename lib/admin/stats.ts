@@ -1,32 +1,36 @@
 import "server-only";
 import { caseRef, istDay } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { isVerdict } from "@/lib/types";
+import type { Tables } from "@/lib/supabase/database.types";
+import { type Verdict, isVerdict } from "@/lib/types";
 
 /** Aggregates for the admin dashboard. Only counts and non-personal fields; no names, policy numbers or letters. */
 export const RANGES = [7, 30, 90] as const;
 export type Range = (typeof RANGES)[number];
 
-type Row = {
-  id: string;
-  status: string;
-  verdict: "strong" | "worth" | "valid" | null;
-  reason_type: string | null;
-  reason_confidence: number | null;
-  needs_check: boolean;
-  language: string;
-  insurer: string | null;
-  disputed_amount: number | null;
-  error: string | null;
-  created_at: string;
-  analysis_ms: number | null;
-};
+type Row = Pick<
+  Tables<"cases">,
+  | "id"
+  | "status"
+  | "reason_type"
+  | "reason_confidence"
+  | "needs_check"
+  | "language"
+  | "insurer"
+  | "disputed_amount"
+  | "error"
+  | "created_at"
+  | "analysis_ms"
+> & { verdict: Verdict | null };
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const pct = (a: number, b: number) => (b ? a / b : 0);
 /** Relative change; null when there was nothing before to compare with. */
-const delta = (cur: number, prev: number) => (prev ? (cur - prev) / prev : cur ? null : 0);
+function delta(cur: number, prev: number) {
+  if (prev) return (cur - prev) / prev;
+  return cur ? null : 0;
+}
 function quantile(xs: number[], q: number) {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -69,16 +73,10 @@ function summary(rows: Row[]) {
   };
 }
 
-type TelemetryRow = {
-  kind: string;
-  name: string;
-  value: number | null;
-  rating: string | null;
-  page: string;
-  message: string | null;
-  device: string | null;
-  created_at: string;
-};
+type TelemetryRow = Pick<
+  Tables<"telemetry">,
+  "kind" | "name" | "value" | "rating" | "page" | "message" | "device" | "created_at"
+>;
 const VITALS = ["LCP", "INP", "CLS", "FCP", "TTFB"] as const;
 
 /** Core Web Vitals at the 75th percentile (Google's assessment point), with the share of "good" visits. */
@@ -240,11 +238,11 @@ export async function dashboardStats(range: Range, now = Date.now()) {
     complaints: {
       total: complaints.length,
       delivered: complaints.filter((c) => c.status === "sent").length,
-      byLevel: tally(complaints.map((c) => c.level as string)),
+      byLevel: tally(complaints.map((c) => c.level)),
     },
     funnel: funnelCounts(cur, done, lettersQ.data ?? [], eventsQ.data ?? []),
     rateLimits: sumByKey(
-      (ratesQ.data ?? []).map((r) => ({ key: r.bucket as string, n: Math.min(r.count, MAX_COUNT_PER_BUCKET) })),
+      (ratesQ.data ?? []).map((r) => ({ key: r.bucket, n: Math.min(r.count, MAX_COUNT_PER_BUCKET) })),
     ),
     recent: cur.slice(0, 12).map((r) => ({
       ref: caseRef(r.id, r.created_at),

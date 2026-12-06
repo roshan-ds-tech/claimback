@@ -49,6 +49,7 @@ const ExplainZ = z.object({
 });
 export type ExplainOut = z.infer<typeof ExplainZ>;
 
+/** Write the explanation and appeal from the supplied findings. */
 export async function explainAndWrite(input: {
   verdict: Verdict;
   findings: Finding[];
@@ -56,6 +57,7 @@ export async function explainAndWrite(input: {
   lang: Lang;
   level: Level;
   letterOnly?: boolean;
+  signal?: AbortSignal;
 }): Promise<ExplainOut> {
   const prompt = `You write for ClaimBack. A rules engine has ALREADY decided this case. You must not change its verdict or add facts.
 Verdict (decided by our engine): ${input.verdict}
@@ -72,7 +74,12 @@ Style: short sentences of at most 15 words. Simple words, about a 6th-grade read
   const res = await generate(
     {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: { responseMimeType: "application/json", responseJsonSchema: EXPLAIN_SCHEMA, temperature: 0.2 },
+      config: {
+        abortSignal: input.signal,
+        responseMimeType: "application/json",
+        responseJsonSchema: EXPLAIN_SCHEMA,
+        temperature: 0.2,
+      },
     },
     WRITE_TIMEOUT_MS,
     "explain",

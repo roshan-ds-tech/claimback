@@ -7,10 +7,10 @@ import type { Finding } from "@/lib/types";
 
 vi.mock("server-only", () => ({}));
 
-type Req = { model: string; config: { thinkingConfig?: unknown } };
+type Req = { model: string; config: { abortSignal: AbortSignal; thinkingConfig?: unknown } };
 const seen: Req[] = [];
 /** Each call takes the next step: an error status to throw, or a JSON reply. */
-let script: ({ status: number } | { text: string })[] = [];
+let script: ({ status: number } | { text: string } | "wait-for-abort")[] = [];
 
 vi.mock("@google/genai", () => ({
   ThinkingLevel: { MINIMAL: "MINIMAL" },
@@ -20,6 +20,12 @@ vi.mock("@google/genai", () => ({
       generateContent: async (req: Req) => {
         seen.push(req);
         const step = script.shift() ?? { status: 500 };
+        if (step === "wait-for-abort")
+          return new Promise<never>((_, reject) =>
+            req.config.abortSignal.addEventListener("abort", () => reject(req.config.abortSignal.reason), {
+              once: true,
+            }),
+          );
         if ("status" in step) throw Object.assign(new Error(`status ${step.status}`), { status: step.status });
         return { text: step.text, usageMetadata: {} };
       },
@@ -176,4 +182,26 @@ describe("retry policy after a failed Gemini call", async () => {
     expect(afterFailure(status(403), mid)).toBe("stop");
     expect(afterFailure(new Error("network down"), mid)).toBe("retry");
   });
+});
+
+it("aborts an in-flight SDK request at the overall writing deadline", async () => {
+  vi.useFakeTimers();
+  try {
+    script = ["wait-for-abort"];
+    const request = withTimeout(
+      (signal) => explainAndWrite({ signal, verdict: "worth", findings: [], facts: {}, lang: "en", level: "company" }),
+      50_000,
+    );
+    const rejected = expect(request).rejects.toThrow("timeout");
+    await vi.advanceTimersByTimeAsync(50_000);
+    await rejected;
+    expect(seen).toHaveLength(1);
+    expect(seen[0].config.abortSignal.aborted).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("rejects malformed JSON returned by the document reader", async () => {
+  script = [{ text: "{" }];
+  await expect(extractDocuments(letter)).rejects.toBeInstanceOf(SyntaxError);
 });

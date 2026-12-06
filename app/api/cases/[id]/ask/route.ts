@@ -7,7 +7,8 @@ import { authorize, err, limited, readJson, sameOrigin } from "@/lib/infra/api";
 import { errMessage, logger, requestId } from "@/lib/infra/log";
 import { LangZ } from "@/lib/schemas";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import type { CaseView, DocKind, Finding } from "@/lib/types";
+import { DocumentPagesZ, StoredFindingZ, readRows } from "@/lib/view/stored-case";
+import { isVerdict, type CaseView, type Finding } from "@/lib/types";
 import { DOC_LABEL } from "@/lib/content/labels";
 
 export const maxDuration = 60;
@@ -16,8 +17,7 @@ export const maxDuration = 60;
 const NEAREST_CLAUSES = 6;
 const Body = z.object({ question: z.string().trim().min(3).max(500), lang: LangZ });
 
-type ClauseRow = { ref: string | null; page: number | null; text: string };
-type Pages = { kind: DocKind; pages: { page: number; text: string }[] };
+type Pages = z.infer<typeof DocumentPagesZ>;
 type Grounding = { sources: AskSource[]; verdict: CaseView["verdict"]; findings: Finding[] };
 type Log = ReturnType<typeof logger>;
 
@@ -42,23 +42,15 @@ async function caseGrounding(id: string, question: string, log: Log): Promise<Gr
       "status, verdict, docs, extracted, findings(rule, strength, key, title, explanation, quote, source_doc, page)",
     )
     .eq("id", id)
-    // docs, extracted and findings are JSON columns: their shapes are the app's own types.
-    .single<{
-      status: string;
-      verdict: CaseView["verdict"];
-      docs: Pages[] | null;
-      extracted: { letter_reason_text?: string } | null;
-      findings: Finding[] | null;
-    }>();
+    .single();
   if (!c || c.status !== "done") return null;
-  const sources = pageSources(c.docs ?? []);
-  const reason = c.extracted?.letter_reason_text;
+  const sources = pageSources(readRows(DocumentPagesZ, c.docs));
+  const reason = z.object({ letter_reason_text: z.string().nullish() }).safeParse(c.extracted).data?.letter_reason_text;
   if (reason) sources.unshift({ id: "letter-reason", label: "Rejection letter", text: reason });
   try {
     const [qv] = await embed([question]);
     const { data } = await sb.rpc("match_policy_chunks", { case: id, query: toVector(qv), k: NEAREST_CLAUSES });
-    const near: ClauseRow[] | null = data;
-    (near ?? []).forEach((ch, i) =>
+    (data ?? []).forEach((ch, i) =>
       sources.push({
         id: `clause-${i + 1}`,
         label: `Your policy${ch.ref ? `, clause ${ch.ref}` : ""}${ch.page ? `, page ${ch.page}` : ""}`,
@@ -68,7 +60,7 @@ async function caseGrounding(id: string, question: string, log: Log): Promise<Gr
   } catch (e) {
     log.warn("clause search failed", { reason: errMessage(e) });
   }
-  return { sources, verdict: c.verdict, findings: c.findings ?? [] };
+  return { sources, verdict: isVerdict(c.verdict) ? c.verdict : null, findings: readRows(StoredFindingZ, c.findings) };
 }
 
 /**

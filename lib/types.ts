@@ -17,6 +17,12 @@ export type Lang = (typeof LANGS)[number];
 export const DOC_KINDS = ["letter", "policy", "discharge", "bill"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
+export const DECISIONS = ["full_rejection", "partial_cut"] as const;
+
+export const CAUSES = ["accident", "illness", "unknown"] as const;
+
+export const DIAGNOSIS_RELATIONS = ["related", "unrelated", "unclear"] as const;
+
 export type Quote = { doc: DocKind; page: number | null; text: string };
 
 /** What Gemini reads out of the documents: the facts and exact quotes the rules engine needs. */
@@ -33,14 +39,14 @@ export type Extracted = {
   rejection_letter_date: string | null;
   claimed_amount: number | null;
   approved_amount: number | null;
-  decision: "full_rejection" | "partial_cut" | null;
+  decision: (typeof DECISIONS)[number] | null;
   stated_reasons: { reason_type: ReasonType; their_words: string; clause_cited: string | null }[];
   diagnosis_from_hospital: string | null;
-  cause_from_hospital: "accident" | "illness" | "unknown" | null;
+  cause_from_hospital: (typeof CAUSES)[number] | null;
   /** The old illness the insurer names, e.g. "diabetes". */
   illness_cited: string | null;
   /** Gemini's judgement of how the treated condition relates to the illness cited. Code applies it (R4). */
-  diagnosis_relation: "related" | "unrelated" | "unclear" | null;
+  diagnosis_relation: (typeof DIAGNOSIS_RELATIONS)[number] | null;
   fraud_alleged: boolean;
   ped_waiting_months_in_policy: number | null;
   accidents_exempt_from_initial_waiting: boolean | null;

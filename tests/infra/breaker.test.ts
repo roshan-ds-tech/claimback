@@ -49,3 +49,23 @@ describe("circuit breaker", () => {
     expect(b.snapshot().state).toBe("closed");
   });
 });
+
+it("admits another half-open trial after a non-service error", async () => {
+  const c = clock();
+  const breaker = new CircuitBreaker("trial", {
+    failureThreshold: 1,
+    cooldownMs: 100,
+    now: c.now,
+    isFailure: (e) => (e as Error).message === "503",
+  });
+  await expect(breaker.exec(boom)).rejects.toThrow("503");
+  c.tick(100);
+  await expect(
+    breaker.exec(async () => {
+      throw new Error("bad request");
+    }),
+  ).rejects.toThrow("bad request");
+  expect(breaker.snapshot().state).toBe("half_open");
+  await expect(breaker.exec(async () => "ok")).resolves.toBe("ok");
+  expect(breaker.snapshot().state).toBe("closed");
+});

@@ -39,7 +39,7 @@ async function phase(name: string, paths: string[], opts: { concurrency: number;
   console.log(
     `${name.padEnd(34)} ${String(results.length).padStart(5)} req  ${(results.length / secs).toFixed(1).padStart(6)} req/s  p50 ${q(0.5)} ms  p95 ${q(0.95)} ms  p99 ${q(0.99)} ms  codes ${JSON.stringify(codes)}`,
   );
-  return { results, p95: q(0.95), errors: results.filter((r) => r.status === 0 || r.status >= 500).length };
+  return { total: results.length, successful: ok.length, p95: q(0.95), limited: codes[429] ?? 0 };
 }
 
 async function main() {
@@ -51,7 +51,7 @@ async function main() {
     ["/", "/about", "/test-kit", "/case/sample-strong", "/rights"],
     { concurrency: CONCURRENCY, seconds: SECONDS },
   );
-  if (pages.errors / pages.results.length > 0.01) failed = true;
+  if (!pages.successful || (pages.total - pages.successful) / pages.total > 0.01) failed = true;
   if (pages.p95 > 3000) failed = true;
 
   const api = await phase(
@@ -59,7 +59,7 @@ async function main() {
     ["/api/samples/strong", "/api/samples/worth", "/api/health/live"],
     { concurrency: CONCURRENCY, seconds: SECONDS },
   );
-  if (api.errors / api.results.length > 0.01) failed = true;
+  if (!api.successful || (api.total - api.successful - api.limited) / api.total > 0.01) failed = true;
 
   // 3. Stress: one IP hammers an AI route (fake case id, so no Gemini work runs). Two layers apply: the gateway's
   // in-memory limit per instance, and a durable per-IP limit in Postgres (60 an hour) shared by every instance.

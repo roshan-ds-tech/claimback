@@ -1,7 +1,7 @@
 /**
  * End-to-end check of the judges' test kit against a running ClaimBack (default: the live site).
  * For each case: anonymous sign-in → create case → upload the 4 PDFs → run the analysis (SSE) → read the result
- * → compare verdict and reason with lib/fixtures/testkit.ts. Exits non-zero if any case differs.
+ * → compare verdict, reason and expected rules with lib/fixtures/testkit.ts. Exits non-zero if any case differs.
  *   npm run test:kit                 all 6 cases against https://claimback-plum.vercel.app
  *   BASE_URL=http://localhost:3001 npm run test:kit -- tc2 tc4
  *   KIT_EMAIL=you@gmail.com npm run test:kit -- tc2   (the demo complaints' copies are emailed to you)
@@ -102,12 +102,13 @@ async function runCase(c: (typeof TESTKIT)[number]) {
   const id = await createAndUpload(headers, files);
   await analyse(headers, id);
   const view = await fetch(`${BASE}/api/cases/${id}`, { headers }).then((r) => r.json());
-  const keys = (view.findings ?? []).map(
-    (f: { rule: string; key: string; strength: string }) => `${f.rule}:${f.key}(${f.strength})`,
-  );
+  const findings: { rule: string; key: string; strength: string }[] = view.findings ?? [];
+  const keys = findings.map((f) => `${f.rule}:${f.key}(${f.strength})`);
   const filed = await fileComplaints(headers, id, view.letter?.body ?? "", files[0]);
 
-  const ok = view.verdict === c.expect.verdict;
+  const observedRules = new Set(findings.map((f) => f.rule));
+  const missingRules = c.expect.rules.filter((rule) => !observedRules.has(rule));
+  const ok = view.verdict === c.expect.verdict && view.reason_type === c.expect.reason && missingRules.length === 0;
   return {
     filed,
     id: c.id,
@@ -117,12 +118,15 @@ async function runCase(c: (typeof TESTKIT)[number]) {
     reason: view.reason_type,
     expectedReason: c.expect.reason,
     findings: keys,
+    missingRules,
     seconds: Math.round((Date.now() - t0) / 1000),
     caseId: id,
   };
 }
 
 async function main() {
+  const unknown = only.filter((id) => !TESTKIT.some((c) => c.id === id));
+  if (unknown.length) throw new Error(`Unknown test-kit case(s): ${unknown.join(", ")}`);
   const cases = TESTKIT.filter((c) => !only.length || only.includes(c.id));
   console.log(`Running ${cases.length} test-kit case(s) against ${BASE}\n`);
   let failed = 0;
@@ -134,6 +138,7 @@ async function main() {
         `${r.ok ? "PASS" : "FAIL"} ${r.id}  verdict=${r.verdict} (expected ${r.expected})  reason=${r.reason} (expected ${r.expectedReason})  ${r.seconds}s`,
       );
       console.log(`       findings: ${r.findings.join(", ")}`);
+      if (r.missingRules.length) console.log(`       missing rules: ${r.missingRules.join(", ")}`);
       console.log(`       complaints: ${r.filed.join(", ")} (demo: nothing emailed to the insurer or IRDAI)`);
     } catch (e) {
       failed++;

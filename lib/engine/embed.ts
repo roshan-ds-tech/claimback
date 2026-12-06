@@ -4,15 +4,30 @@
  * Fallback: @huggingface/transformers running Xenova/gte-small in this Node process.
  * The same model is used for the stored examples and for every query.
  */
+import { log } from "@/lib/infra/log";
 import { breaker } from "@/lib/infra/breaker";
 import { hashKey, namedCache } from "@/lib/infra/cache";
 import { resolveService } from "@/lib/infra/services";
 import { env as settings } from "@/lib/infra/env";
 
 const EMBED_DIMS = 384;
+const MAX_TEXT_CHARS = 2000;
+const EDGE_TIMEOUT_MS = 20_000;
 
 type Extractor = (texts: string[], opts: { pooling: "mean"; normalize: boolean }) => Promise<{ tolist(): number[][] }>;
 let local: Promise<Extractor> | null = null;
+
+/** Every input must have one complete vector before any of the batch enters the cache. */
+function checkedBatch(value: unknown, count: number): number[][] {
+  if (
+    !Array.isArray(value) ||
+    value.length !== count ||
+    !value.every((row: unknown) => Array.isArray(row) && row.length === EMBED_DIMS && row.every(Number.isFinite))
+  ) {
+    throw new Error("bad embedding");
+  }
+  return value;
+}
 
 async function viaEdge(texts: string[]): Promise<number[][]> {
   const url = resolveService("embed").url;
@@ -22,12 +37,11 @@ async function viaEdge(texts: string[]): Promise<number[][]> {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}`, apikey: key },
     body: JSON.stringify({ texts }),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(EDGE_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`embed function ${res.status}`);
-  const json = (await res.json()) as { embeddings: number[][] };
-  if (!json.embeddings?.length || json.embeddings[0].length !== EMBED_DIMS) throw new Error("bad embedding");
-  return json.embeddings;
+  const json = await res.json();
+  return checkedBatch(json?.embeddings, texts.length);
 }
 
 async function viaLocal(texts: string[]): Promise<number[][]> {
@@ -41,7 +55,7 @@ async function viaLocal(texts: string[]): Promise<number[][]> {
   }
   const ex = await local;
   const out = await ex(texts, { pooling: "mean", normalize: true });
-  return out.tolist();
+  return checkedBatch(out.tolist(), texts.length);
 }
 
 /** Edge function behind a circuit breaker: after 3 failures in a minute we go straight to the local model for 60 s. */
@@ -54,29 +68,34 @@ async function compute(texts: string[]): Promise<number[][]> {
     try {
       return await edge.exec(() => viaEdge(texts));
     } catch {
-      // open circuit or a failed call: the local copy of the same model gives the same vectors
+      log.warn("embedding service unavailable, using local model");
     }
   }
   return viaLocal(texts);
 }
 
+/** Embed normalized text, reusing cached vectors and preserving input order. */
 export async function embed(texts: string[]): Promise<number[][]> {
-  const clean = texts.map((t) => t.replace(/\s+/g, " ").trim().slice(0, 2000));
-  const keys = clean.map(hashKey);
-  const out: (number[] | undefined)[] = keys.map((k) => vectors.get(k));
-  const missing = clean.filter((_, i) => !out[i]);
+  const clean = texts.map((t) => t.replace(/\s+/g, " ").trim().slice(0, MAX_TEXT_CHARS));
+  const batch = new Map<string, number[]>();
+  const missing: string[] = [];
+  for (const text of new Set(clean)) {
+    const cached = vectors.get(hashKey(text));
+    if (cached) batch.set(text, cached);
+    else missing.push(text);
+  }
   if (missing.length) {
     const fresh = await compute(missing);
-    let j = 0;
-    out.forEach((v, i) => {
-      if (!v) {
-        const vector = fresh[j++];
-        out[i] = vector;
-        vectors.set(keys[i], vector);
-      }
+    missing.forEach((text, index) => {
+      batch.set(text, fresh[index]);
+      vectors.set(hashKey(text), fresh[index]);
     });
   }
-  return out.map((v) => v ?? []); // every slot was filled above
+  return clean.map((text) => {
+    const vector = batch.get(text);
+    if (!vector) throw new Error("missing embedding");
+    return vector;
+  });
 }
 
 /** pgvector literal. */

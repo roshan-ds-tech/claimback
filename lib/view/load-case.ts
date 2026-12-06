@@ -1,5 +1,5 @@
 import "server-only";
-import { CASE_SELECT, rowToView, type CaseRow } from "./case-view";
+import { CASE_SELECT, rowToView } from "./case-view";
 import { getSample, sampleView } from "@/lib/fixtures/samples";
 import { hasSupabase, supabaseServer } from "@/lib/supabase/server";
 import type { CaseView, Lang } from "@/lib/types";
@@ -12,6 +12,6 @@ export async function loadCase(id: string, lang: Lang): Promise<CaseView | null>
   if (sample) return sampleView(sample, lang);
   if (!UUID.test(id) || !hasSupabase()) return null;
   const sb = await supabaseServer();
-  const { data } = await sb.from("cases").select(CASE_SELECT).eq("id", id).maybeSingle<CaseRow>();
+  const { data } = await sb.from("cases").select(CASE_SELECT).eq("id", id).maybeSingle();
   return data ? rowToView(data) : null;
 }

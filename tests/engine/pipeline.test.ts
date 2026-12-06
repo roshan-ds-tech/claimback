@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { TESTKIT } from "@/lib/fixtures/testkit";
+import { embed } from "@/lib/engine/embed";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSample } from "@/lib/fixtures/samples";
 
@@ -62,7 +65,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 
 vi.mock("@/lib/engine/embed", () => ({
-  embed: async (t: string[]) => t.map(() => Array(384).fill(0.01)),
+  embed: vi.fn(async (t: string[]) => t.map(() => Array(384).fill(0.01))),
   toVector: () => "[0]",
 }));
 
@@ -71,7 +74,7 @@ vi.mock("@/lib/gemini", async () => {
   const s = getSample("strong")!;
   return {
     geminiReady: () => true,
-    withTimeout: <T>(p: Promise<T>) => p,
+    withTimeout: <T>(run: (signal: AbortSignal) => Promise<T>) => run(new AbortController().signal),
     extractDocuments: async () => ({
       extracted: { ...s.x, patient_name: "Meera Rao, Aadhaar 1234 5678 4821, phone 9845012345" },
       pages: [{ doc: "policy", page: 1, text: "Policy start date: 12 March 2020. Renewed without break." }],
@@ -91,6 +94,7 @@ beforeEach(() => {
   db.policy_chunks = [];
   storage = { "c1/letter__letter.pdf": PDF, "c1/policy__policy.pdf": PDF };
   explain.mockReset();
+  vi.mocked(embed).mockReset();
 });
 
 describe("analysis pipeline", () => {
@@ -132,4 +136,21 @@ describe("analysis pipeline", () => {
     await expect(analyzeCase("c1", () => {})).rejects.toBeInstanceOf(UnreadableError);
     expect(Object.keys(storage)).toHaveLength(0);
   });
+});
+
+it.each(TESTKIT)("finishes $id from its four official PDFs when model services are unavailable", async (fixture) => {
+  storage = Object.fromEntries(
+    fixture.docs.map(({ kind, file }) => [`c1/${kind}__${file}`, readFileSync(`public/test-kit/${file}`)]),
+  );
+  vi.mocked(embed).mockRejectedValue(new Error("embedding unavailable"));
+  explain.mockRejectedValue(new Error("writer unavailable"));
+  await analyzeCase("c1", () => {});
+  expect(db.cases[0]).toMatchObject({
+    status: "done",
+    verdict: fixture.expect.verdict,
+    reason_type: fixture.expect.reason,
+  });
+  expect(db.findings.map((f) => f.rule)).toEqual(expect.arrayContaining(fixture.expect.rules));
+  expect(db.letters[0].body).toContain("To the Grievance Officer");
+  expect(Object.keys(storage)).toEqual([]);
 });

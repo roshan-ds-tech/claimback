@@ -6,7 +6,7 @@ For each judging parameter, the files that show it and the command that checks i
 
 | Look at                              | Why                                                                                                            |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `lib/engine/rules.ts`                | The verdict engine: pure functions, no I/O, each rule (R1–R8) and deadline (D1–D2) named and commented         |
+| `lib/engine/rules/index.ts`          | The verdict engine: pure functions, no I/O, each rule (R1–R8) and deadline (D1–D2) named and commented         |
 | `lib/engine/pipeline.ts`             | The whole analysis as one readable sequence: read → classify → find clauses → decide → explain                 |
 | `lib/gemini/client.ts`               | Every Gemini call goes through one wrapper (`generate`) with timeouts, retries, fallback and a circuit breaker |
 | `lib/infra/env.ts`                   | Environment validated once with zod; a missing optional key turns a feature off instead of crashing            |
@@ -64,6 +64,6 @@ For each judging parameter, the files that show it and the command that checks i
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [/test-kit](https://claimback-plum.vercel.app/test-kit)                               | 6 messy claim files (letter, policy, discharge summary, hospital bill) with the expected verdict |
 | `lib/gemini/extract.ts` (`EXTRACT_PROMPT`)                                            | Unstructured documents → structured facts with exact quotes                                      |
-| `lib/engine/rules.ts`, `lib/engine/classify.ts`                                       | Verification: rules and a classifier decide, not the language model                              |
+| `lib/engine/rules/index.ts`, `lib/engine/classify.ts`                                 | Verification: rules and a classifier decide, not the language model                              |
 | `lib/appeal/complaints.ts`, `lib/appeal/ombudsman-form.ts`, `lib/appeal/reminders.ts` | Actions: complaints to the insurer, IRDAI and Ombudsman, the filled form, reminders              |
 | [README: Problem statement alignment](../README.md#problem-statement-alignment)       | The challenge wording mapped to features                                                         |

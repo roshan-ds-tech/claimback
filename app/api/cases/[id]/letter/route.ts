@@ -7,7 +7,7 @@ import { log } from "@/lib/infra/log";
 import { LangZ, LevelZ } from "@/lib/schemas";
 import { verdictOrDefault } from "@/lib/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { CASE_SELECT, rowToView, type CaseRow } from "@/lib/view/case-view";
+import { CASE_SELECT, rowToView } from "@/lib/view/case-view";
 
 export const maxDuration = 60;
 
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   const { level, language } = body.data;
 
   const sb = supabaseAdmin();
-  const { data } = await sb.from("cases").select(CASE_SELECT).eq("id", id).single<CaseRow>();
+  const { data } = await sb.from("cases").select(CASE_SELECT).eq("id", id).single();
   if (!data) return err(404, "not_found");
   const v = rowToView(data);
   const verdict = verdictOrDefault(v.verdict);
@@ -34,11 +34,12 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   try {
     if (!geminiReady()) throw new Error("Gemini is not configured");
     const written = await withTimeout(
-      explainAndWrite({ verdict, findings: v.findings, facts, lang: language, level }),
+      (signal) => explainAndWrite({ signal, verdict, findings: v.findings, facts, lang: language, level }),
       WRITE_TIMEOUT_MS,
     );
     letter = written.letter;
   } catch {
+    log.warn("letter from template", { case: id });
     letter = templateLetter({ level, lang: language, verdict, facts, findings: v.findings });
   }
   const saved = await sb.from("letters").insert({ case_id: id, level, language, body: letter });

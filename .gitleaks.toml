@@ -6,3 +6,15 @@ useDefault = true
 description = "Fake test values and local-only/build paths"
 paths = ['''\.env\.local''', '''^\.next/''', '''node_modules/''']
 regexes = ['''test-key-123456''', '''guess-1234567''', '''9999999999999\.forged''']
+
+# The historical scanner match spans two lines: the empty key and the next field name.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Empty example Resend key followed by the complaint sender field"
+condition = "AND"
+commits = ["f7475f60045c58e894840a359e8d14491e688603"]
+paths = ['''^\.env\.example$''']
+regexTarget = "match"
+regexes = ['''API_KEY=\r?\nCOMPLAINT_FROM''']

@@ -1,0 +1,196 @@
+{
+  "type": "object",
+  "properties": {
+    "insurer": { "type": ["string", "null"] },
+    "grievance_contact": {
+      "type": "object",
+      "properties": { "email": { "type": ["string", "null"] }, "phone": { "type": ["string", "null"] } },
+      "required": ["email", "phone"]
+    },
+    "policy_number": { "type": ["string", "null"] },
+    "claim_number": { "type": ["string", "null"] },
+    "patient_name": { "type": ["string", "null"] },
+    "policy_first_start_date": {
+      "type": ["string", "null"],
+      "description": "YYYY-MM-DD, the first start of continuous cover (not the latest renewal)"
+    },
+    "continuous_cover_months": { "type": ["integer", "null"] },
+    "admission_date": { "type": ["string", "null"], "description": "YYYY-MM-DD" },
+    "discharge_date": { "type": ["string", "null"], "description": "YYYY-MM-DD" },
+    "rejection_letter_date": { "type": ["string", "null"], "description": "YYYY-MM-DD" },
+    "claimed_amount": { "type": ["integer", "null"], "description": "Integer rupees" },
+    "approved_amount": { "type": ["integer", "null"], "description": "Integer rupees, 0 if nothing was paid" },
+    "decision": { "type": ["string", "null"], "enum": ["full_rejection", "partial_cut", null] },
+    "stated_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reason_type": {
+            "type": "string",
+            "enum": [
+              "non_disclosure",
+              "ped_waiting",
+              "initial_waiting",
+              "exclusion",
+              "room_rent_proportionate",
+              "non_payable_items",
+              "missing_documents",
+              "not_medically_necessary",
+              "other"
+            ]
+          },
+          "their_words": { "type": "string" },
+          "clause_cited": { "type": ["string", "null"] }
+        },
+        "required": ["reason_type", "their_words", "clause_cited"]
+      }
+    },
+    "diagnosis_from_hospital": { "type": ["string", "null"] },
+    "cause_from_hospital": { "type": ["string", "null"], "enum": ["accident", "illness", "unknown", null] },
+    "illness_cited": {
+      "type": ["string", "null"],
+      "description": "The earlier illness the insurer names, if any, e.g. 'diabetes'"
+    },
+    "diagnosis_relation": {
+      "type": ["string", "null"],
+      "enum": ["related", "unrelated", "unclear", null],
+      "description": "Is the treated condition medically caused by the illness the insurer cites? null if no illness is cited"
+    },
+    "fraud_alleged": {
+      "type": "boolean",
+      "description": "True only if the letter explicitly alleges fraud or deliberate concealment with proof"
+    },
+    "ped_waiting_months_in_policy": { "type": ["integer", "null"] },
+    "accidents_exempt_from_initial_waiting": { "type": ["boolean", "null"] },
+    "cut_applied_to_whole_bill": { "type": ["boolean", "null"] },
+    "room_rent_limit_per_day": {
+      "type": ["integer", "null"],
+      "description": "Room-rent limit per day in rupees allowed by the policy schedule (compute 1% of sum insured if stated that way)"
+    },
+    "room_rent_limit_applied": {
+      "type": ["integer", "null"],
+      "description": "Room-rent limit per day in rupees that the insurer applied, from the letter"
+    },
+    "room_rent_limit_quote": {
+      "type": ["object", "null"],
+      "properties": {
+        "doc": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] },
+        "page": { "type": ["integer", "null"] },
+        "text": { "type": "string" }
+      },
+      "required": ["doc", "page", "text"]
+    },
+    "exclusion_matches_diagnosis": { "type": ["boolean", "null"] },
+    "letter_reason_text": {
+      "type": ["string", "null"],
+      "description": "The exact sentence(s) in the rejection letter that give the reason, quoted"
+    },
+    "policy_text_chunks": {
+      "type": "array",
+      "description": "Up to 25 clauses from the policy document most relevant to this claim (exclusions, waiting periods, room rent, disclosure, moratorium), quoted exactly, with page numbers",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": { "type": ["string", "null"] },
+          "page": { "type": ["integer", "null"] },
+          "text": { "type": "string" }
+        },
+        "required": ["ref", "page", "text"]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "letter_reason": {
+          "type": ["object", "null"],
+          "properties": {
+            "doc": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] },
+            "page": { "type": ["integer", "null"] },
+            "text": { "type": "string" }
+          },
+          "required": ["doc", "page", "text"]
+        },
+        "policy_start": {
+          "type": ["object", "null"],
+          "properties": {
+            "doc": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] },
+            "page": { "type": ["integer", "null"] },
+            "text": { "type": "string" }
+          },
+          "required": ["doc", "page", "text"]
+        },
+        "diagnosis": {
+          "type": ["object", "null"],
+          "properties": {
+            "doc": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] },
+            "page": { "type": ["integer", "null"] },
+            "text": { "type": "string" }
+          },
+          "required": ["doc", "page", "text"]
+        }
+      },
+      "required": ["letter_reason", "policy_start", "diagnosis"]
+    },
+    "page_texts": {
+      "type": "array",
+      "description": "Only the pages that contain an evidence quote or a policy_text_chunk, transcribed exactly (at most 6 pages; personal numbers may be omitted)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "doc": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] },
+          "page": { "type": "integer" },
+          "text": { "type": "string" }
+        },
+        "required": ["doc", "page", "text"]
+      }
+    },
+    "treatment": {
+      "type": ["string", "null"],
+      "description": "Short plain name of the treatment, e.g. 'appendicitis surgery'"
+    },
+    "missing_documents": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["letter", "policy", "discharge", "bill"] }
+    },
+    "readable": {
+      "type": "boolean",
+      "description": "False if the rejection letter is unreadable or is not an insurance letter"
+    }
+  },
+  "required": [
+    "insurer",
+    "grievance_contact",
+    "policy_number",
+    "claim_number",
+    "patient_name",
+    "policy_first_start_date",
+    "continuous_cover_months",
+    "admission_date",
+    "discharge_date",
+    "rejection_letter_date",
+    "claimed_amount",
+    "approved_amount",
+    "decision",
+    "stated_reasons",
+    "diagnosis_from_hospital",
+    "cause_from_hospital",
+    "illness_cited",
+    "diagnosis_relation",
+    "fraud_alleged",
+    "ped_waiting_months_in_policy",
+    "accidents_exempt_from_initial_waiting",
+    "cut_applied_to_whole_bill",
+    "room_rent_limit_per_day",
+    "room_rent_limit_applied",
+    "room_rent_limit_quote",
+    "exclusion_matches_diagnosis",
+    "letter_reason_text",
+    "policy_text_chunks",
+    "evidence",
+    "page_texts",
+    "treatment",
+    "missing_documents",
+    "readable"
+  ]
+}
