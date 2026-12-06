@@ -1,9 +1,14 @@
+import { getDict } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { CheckFlow } from "@/components/check/CheckFlow";
 import { hasSupabase } from "@/lib/supabase/server";
 import { env } from "@/lib/infra/env";
 
-export const metadata: Metadata = { title: "Check my insurance claim" };
+/** Localized browser title for the active language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: d.pageCopy.metaCheck };
+}
 
 export default function CheckPage() {
   return (

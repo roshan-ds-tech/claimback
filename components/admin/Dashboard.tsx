@@ -1,7 +1,10 @@
 "use client";
+import { fmt } from "@/lib/i18n/dict";
+
+import { useI18n } from "@/lib/i18n/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { ago } from "@/lib/admin/display";
+import { relativeTime } from "@/lib/i18n/admin";
 import type { DashboardStats, Range } from "@/lib/admin/stats";
 import { Ic, P } from "../ui/Icons";
 import { AdminSidebar, AdminTopBar } from "./AdminChrome";
@@ -24,6 +27,9 @@ export function Dashboard({
   health: Health;
   error: string | null;
 }) {
+  const { d } = useI18n();
+  const t = d.pageCopy;
+
   const router = useRouter();
   const [pending, start] = useTransition();
   const [menu, setMenu] = useState(false);
@@ -54,15 +60,18 @@ export function Dashboard({
           {error && (
             <div className="adm-alert" role="alert">
               <Ic d={P.alert} />
-              <span>Couldn’t load statistics: {error}</span>
+              <span>{fmt(t.adminStatsFailed, { error })}</span>
             </div>
           )}
 
           {stats && (
             <>
               <p className="adm-meta">
-                Last {range} days compared with the {range} days before · {stats.totals.allTime.toLocaleString("en-IN")}{" "}
-                cases all time · updated {ago(stats.generatedAt)}
+                {fmt(t.adminSummary, {
+                  days: range,
+                  total: stats.totals.allTime.toLocaleString("en-IN"),
+                  when: relativeTime(stats.generatedAt, d),
+                })}
               </p>
               <KpiCards stats={stats} />
               <BreakdownCards stats={stats} />
@@ -74,7 +83,7 @@ export function Dashboard({
           <SystemCard health={health} samples={stats?.totals.samples} />
         </div>
       </div>
-      {menu && <button type="button" className="adm-scrim" aria-label="Close menu" onClick={() => setMenu(false)} />}
+      {menu && <button type="button" className="adm-scrim" aria-label={t.closeMenu} onClick={() => setMenu(false)} />}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Decide } from "@/components/home/Decide";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
@@ -11,6 +12,12 @@ import { WhatYouGet } from "@/components/home/WhatYouGet";
 import { getDict } from "@/lib/i18n/server";
 import { findingText } from "@/lib/content/copy";
 import { SAMPLES, sampleView } from "@/lib/fixtures/samples";
+
+/** Page metadata follows the selected interface language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: `ClaimBack — ${d.common.cta}` };
+}
 
 export default async function Home() {
   const { d, lang } = await getDict();

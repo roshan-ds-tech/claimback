@@ -1,10 +1,11 @@
 "use client";
+import { useI18n } from "@/lib/i18n/client";
 import Link from "next/link";
 import { useState } from "react";
 import { Ic, P } from "@/components/ui/Icons";
 import { inr } from "@/lib/format";
-import { VERDICT_SHORT } from "@/lib/content/labels";
-import { dict } from "@/lib/i18n/dict";
+
+import { fmt } from "@/lib/i18n/dict";
 
 export type KitCard = {
   id: string;
@@ -19,25 +20,24 @@ export type KitCard = {
   docs: { kind: "letter" | "policy" | "discharge" | "bill"; file: string }[];
 };
 
-/** The test kit is in English: verdict names come from the English dictionary. */
-const VERDICT = dict("en").common.verdictShort;
-const KIND = { letter: "Letter", policy: "Policy", discharge: "Discharge", bill: "Bill" } as const;
-const FILTERS = [
-  { id: "all", label: "All cases" },
-  { id: "strong", label: VERDICT_SHORT.strong },
-  { id: "worth", label: VERDICT_SHORT.worth },
-  { id: "valid", label: VERDICT_SHORT.valid },
-] as const;
-
 /** The six claim files as "case folders", filterable by expected verdict, each runnable in one click. */
 export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
+  const { d } = useI18n();
+  const t = d.pageCopy;
+  const VERDICT = d.common.verdictShort;
+  const KIND = { letter: t.kitLetter, policy: t.kitPolicy, discharge: t.kitDischarge, bill: t.kitBill };
+  const FILTERS = [
+    { id: "all", label: t.kitAll },
+    ...(["strong", "worth", "valid"] as const).map((id) => ({ id, label: VERDICT[id] })),
+  ] as const;
+
+  const [filter, setFilter] = useState<"all" | "strong" | "worth" | "valid">("all");
   const shown = cases.filter((c) => filter === "all" || c.verdict === filter);
   const count = (v: string) => (v === "all" ? cases.length : cases.filter((c) => c.verdict === v).length);
 
   return (
     <div className="kb">
-      <div className="kb-tabs" role="tablist" aria-label="Filter by expected verdict">
+      <div className="kb-tabs" role="tablist" aria-label={t.filterByExpectedVerdict}>
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -57,7 +57,9 @@ export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
         {shown.map((c) => (
           <li key={c.id} className={`kb-folder v-${c.verdict}`}>
             <div className="kb-tabtop" aria-hidden="true">
-              <span className="mono">CASE {String(c.n).padStart(2, "0")}</span>
+              <span className="mono">
+                {t.case} {String(c.n).padStart(2, "0")}
+              </span>
             </div>
             <div className="kb-body">
               <span className={`kb-stamp v-${c.verdict}`}>{VERDICT[c.verdict]}</span>
@@ -66,7 +68,8 @@ export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
 
               <div className="kb-meta">
                 <span>
-                  Claimed <b>{inr(c.claimed)}</b>
+                  {" "}
+                  {t.claimed} <b>{inr(c.claimed)}</b>
                 </span>
                 <span className="kb-rules">
                   {c.rules.map((r) => (
@@ -77,10 +80,10 @@ export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
                 </span>
               </div>
 
-              <ul className="kb-docs" aria-label={`Files for case ${c.n}`}>
+              <ul className="kb-docs" aria-label={fmt(t.kitFiles, { n: c.n })}>
                 {c.docs.map((d, i) => (
                   <li key={d.file} style={{ ["--i" as string]: i }}>
-                    <a href={`${dir}/${d.file}`} download title={`Download ${d.file}`}>
+                    <a href={`${dir}/${d.file}`} download title={fmt(t.kitDownload, { name: d.file })}>
                       <span className="kb-paper" aria-hidden="true">
                         <i />
                         <i />
@@ -94,15 +97,16 @@ export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
               </ul>
 
               <details className="kb-why">
-                <summary>Why this verdict</summary>
+                <summary>{t.whyThisVerdict}</summary>
                 <p>{c.why}</p>
               </details>
 
               <div className="kb-actions">
                 <Link className="btn btn-primary btn-sm" href={`/check?kit=${c.id}`}>
-                  Run this case <Ic d={P.arrow} />
+                  {" "}
+                  {t.runThisCase} <Ic d={P.arrow} />
                 </Link>
-                <span className="small muted">4 files load automatically</span>
+                <span className="small muted">{t.kitAutoLoad}</span>
               </div>
             </div>
           </li>

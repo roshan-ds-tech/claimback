@@ -8,7 +8,11 @@ import { linkHref } from "@/lib/content/links";
 /** Cards per row on wide screens; each row fades in left to right. */
 const COLUMNS = 3;
 
-export const metadata: Metadata = { title: "Your health insurance rights" };
+/** Localized browser title for the active language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: d.pageCopy.metaRights };
+}
 
 export default async function RightsPage() {
   const { d } = await getDict();

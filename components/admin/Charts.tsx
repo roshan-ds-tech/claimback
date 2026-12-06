@@ -1,8 +1,9 @@
 "use client";
+
+import { useI18n } from "@/lib/i18n/client";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { EASE_OUT } from "@/components/ui/motion";
-import { VERDICT_LABEL } from "@/lib/admin/display";
 
 /** Tiny trend line for KPI cards. */
 export function Sparkline({ data, className = "" }: { data: number[]; className?: string }) {
@@ -21,16 +22,8 @@ export function Sparkline({ data, className = "" }: { data: number[]; className?
 }
 
 export type DayPoint = { day: string; strong: number; worth: number; valid: number; other: number; errors: number };
-const SEGMENTS = [
-  { key: "strong", label: VERDICT_LABEL.strong },
-  { key: "worth", label: VERDICT_LABEL.worth },
-  { key: "valid", label: VERDICT_LABEL.valid },
-  { key: "other", label: "In progress" },
-  { key: "errors", label: "Failed" },
-] as const;
-
-const fmtDay = (d: string, long = false) =>
-  new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", {
+const fmtDay = (d: string, lang: string, long = false) =>
+  new Date(d + "T00:00:00Z").toLocaleDateString(`${lang}-IN`, {
     day: "numeric",
     month: "short",
     ...(long ? { weekday: "short" } : {}),
@@ -39,6 +32,15 @@ const fmtDay = (d: string, long = false) =>
 
 /** Cases per day, stacked by outcome. Hover or focus a day for its numbers. */
 export function StackedBars({ data }: { data: DayPoint[] }) {
+  const { d, lang } = useI18n();
+  const t = d.pageCopy;
+  const SEGMENTS = [
+    { key: "strong", label: d.common.verdictShort.strong },
+    { key: "worth", label: d.common.verdictShort.worth },
+    { key: "valid", label: d.common.verdictShort.valid },
+    { key: "other", label: t.adminRunning },
+    { key: "errors", label: t.adminFailed },
+  ] as const;
   const reduce = useReducedMotion();
   const [hover, setHover] = useState<number | null>(null);
   const totals = data.map((d) => d.strong + d.worth + d.valid + d.other + d.errors);
@@ -47,15 +49,15 @@ export function StackedBars({ data }: { data: DayPoint[] }) {
   const labelEvery = Math.ceil(data.length / 8);
   const h = hover ?? data.length - 1;
   const cur = data[h];
-  if (!cur) return <p className="adm-empty">No cases yet</p>;
+  if (!cur) return <p className="adm-empty">{t.noCasesYet}</p>;
 
   return (
     <div className="adm-bars-wrap">
       <div className="adm-bars-head">
         <div>
-          <p className="adm-k">{fmtDay(cur.day, true)}</p>
+          <p className="adm-k">{fmtDay(cur.day, lang, true)}</p>
           <p className="adm-v">
-            {totals[h]} <span>cases</span>
+            {totals[h]} <span>{t.cases}</span>
           </p>
         </div>
         <ul className="adm-legend">
@@ -76,7 +78,7 @@ export function StackedBars({ data }: { data: DayPoint[] }) {
             </span>
           ))}
         </div>
-        <div className="adm-cols" role="list" aria-label="Cases per day">
+        <div className="adm-cols" role="list" aria-label={t.casesPerDay}>
           {data.map((d, i) => (
             <button
               type="button"
@@ -86,7 +88,7 @@ export function StackedBars({ data }: { data: DayPoint[] }) {
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
-              aria-label={`${fmtDay(d.day, true)}: ${totals[i]} cases`}
+              aria-label={`${fmtDay(d.day, lang, true)}: ${totals[i]} cases`}
             >
               <motion.span
                 className="stack"
@@ -99,7 +101,7 @@ export function StackedBars({ data }: { data: DayPoint[] }) {
                   d[s.key] ? <i key={s.key} className={`seg-${s.key}`} style={{ flexGrow: d[s.key] }} /> : null,
                 )}
               </motion.span>
-              {i % labelEvery === 0 && <small>{fmtDay(d.day)}</small>}
+              {i % labelEvery === 0 && <small>{fmtDay(d.day, lang)}</small>}
             </button>
           ))}
         </div>
@@ -169,7 +171,7 @@ export function Donut({
 /** Ranked horizontal bars. */
 export function BarList({
   items,
-  empty = "No data yet",
+  empty,
   format = (n: number) => String(n),
 }: {
   items: { label: string; n: number; sub?: string }[];
@@ -178,7 +180,8 @@ export function BarList({
 }) {
   const reduce = useReducedMotion();
   const max = Math.max(1, ...items.map((i) => i.n));
-  if (!items.length) return <p className="adm-empty">{empty}</p>;
+  const { d } = useI18n();
+  if (!items.length) return <p className="adm-empty">{empty ?? d.pageCopy.noDataYet}</p>;
   return (
     <ul className="adm-barlist">
       {items.map((it, i) => (

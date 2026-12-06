@@ -1,3 +1,4 @@
+import { getDict } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { AboutHero } from "@/components/about/AboutHero";
 import { HowSection } from "@/components/about/HowSection";
@@ -6,11 +7,11 @@ import { FeaturesSection } from "@/components/about/FeaturesSection";
 import { PromptsSection } from "@/components/about/PromptsSection";
 import { ArchitectureSection } from "@/components/about/ArchitectureSection";
 
-export const metadata: Metadata = {
-  title: "About ClaimBack: how it works",
-  description:
-    "ClaimBack helps Indian families challenge rejected health insurance claims: it reads the rejection letter, decides with fixed rules if it is fair, explains it in simple words, and files the complaint. How it works, in simple words and in technical detail.",
-};
+/** Localized browser title for the active language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: d.pageCopy.metaAbout };
+}
 
 /** About: what ClaimBack is, in simple words for people and in detail for technical and AI reviewers. */
 export default function AboutPage() {

@@ -1,4 +1,6 @@
 "use client";
+
+import { useI18n } from "@/lib/i18n/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -6,6 +8,9 @@ import { Ic, P } from "../ui/Icons";
 import { LogoMark } from "../ui/LogoMark";
 
 export function LoginForm({ enabled }: { enabled: boolean }) {
+  const { d } = useI18n();
+  const t = d.pageCopy;
+
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -24,13 +29,7 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
     }).catch(() => null);
     if (res?.ok) return router.replace("/admin");
     setBusy(false);
-    setError(
-      res?.status === 429
-        ? "Too many attempts. Wait a minute and try again."
-        : res?.status === 401
-          ? "That password isn’t right."
-          : "Couldn’t sign in. Try again.",
-    );
+    setError(res?.status === 429 ? t.loginTooMany : res?.status === 401 ? t.loginWrong : t.loginFailed);
   };
 
   return (
@@ -39,14 +38,14 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
         <div className="adm-brand">
           <LogoMark size={28} />
           <span>
-            ClaimBack <em>/ Admin</em>
+            {t.claimback} <em>{t.admin2}</em>
           </span>
         </div>
-        <h1>Sign in</h1>
-        <p className="muted">For the ClaimBack team. Shows usage and system health, never personal data.</p>
+        <h1>{t.signIn}</h1>
+        <p className="muted">{t.forTheClaimBackTeamShowsUsageAnd}</p>
         {enabled ? (
           <form onSubmit={submit} className="adm-form" noValidate>
-            <label htmlFor="adm-pw">Admin password</label>
+            <label htmlFor="adm-pw">{t.adminPassword}</label>
             <div className="adm-input">
               <Ic d={P.lock} />
               <input
@@ -63,7 +62,7 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
                 type="button"
                 className="adm-reveal"
                 onClick={() => setShow(!show)}
-                aria-label={show ? "Hide password" : "Show password"}
+                aria-label={show ? t.passwordHide : t.passwordShow}
               >
                 <Ic d={P.eyeOff} />
               </button>
@@ -74,17 +73,17 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
               </p>
             )}
             <button type="submit" className="adm-submit" disabled={busy || !password}>
-              {busy ? "Signing in…" : "Sign in"}
+              {busy ? t.loginBusy : t.signIn}
             </button>
           </form>
         ) : (
           <p className="adm-alert" role="status">
             <Ic d={P.alert} />
-            <span>Admin is turned off. Set ADMIN_PASSWORD (12+ characters) in the server environment.</span>
+            <span>{t.adminIsTurnedOffSetADMINPASSWORD}</span>
           </p>
         )}
         <Link href="/" className="adm-back">
-          ← Back to ClaimBack
+          {t.backToClaimBack}{" "}
         </Link>
       </div>
     </div>

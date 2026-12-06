@@ -93,3 +93,22 @@ html:is([lang="kn"], [lang="hi"]) .line-mask {
   padding: 0.14em 0 0.16em;
   margin: -0.14em 0 -0.16em;
 }
+
+/* Localized labels share the site's body family. Code keeps its monospace face. */
+html:is([lang="kn"], [lang="hi"]) :is(.kb-tabtop, .kb-rule, .ab-pn, .tk2-cap) {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+html:is([lang="kn"], [lang="hi"]) .tk2-h {
+  font-size: clamp(32px, 4.2vw, 60px);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+html:is([lang="kn"], [lang="hi"]) :is(.adm, .adm-login) {
+  font-family: var(--font-body);
+  line-height: 1.7;
+}
+html:is([lang="kn"], [lang="hi"]) :is(.adm, .adm-login) :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}

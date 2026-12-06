@@ -10,7 +10,11 @@ import { plan } from "@/lib/engine/deadlines";
 import { getDict } from "@/lib/i18n/server";
 import { hasSupabase, supabaseServer } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "My insurance cases", robots: { index: false } };
+/** Localized browser title for the active language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: d.pageCopy.metaCases, robots: { index: false } };
+}
 
 const MAX_CASES = 50;
 const FIELDS =

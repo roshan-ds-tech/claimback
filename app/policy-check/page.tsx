@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Ic, P } from "@/components/ui/Icons";
 import { getDict } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Check a health insurance policy" };
+/** Localized browser title for the active language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { d } = await getDict();
+  return { title: d.pageCopy.metaPolicy };
+}
 
 export default async function PolicyCheckPage() {
   const { d } = await getDict();

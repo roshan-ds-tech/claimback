@@ -1,4 +1,6 @@
 "use client";
+
+import { useI18n } from "@/lib/i18n/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -9,38 +11,40 @@ import { LogoMark } from "../ui/LogoMark";
 import { EASE_OUT } from "../ui/motion";
 
 type Status = "ok" | "degraded" | "unknown";
-const STATUS_LABEL: Record<Status, string> = {
-  ok: "All systems normal",
-  degraded: "Degraded",
-  unknown: "Status unknown",
-};
-
-const NAV = [
-  { id: "overview", label: "Overview", icon: P.rules },
-  { id: "activity", label: "Activity", icon: P.cal },
-  { id: "outcomes", label: "Outcomes", icon: P.tag },
-  { id: "complaints", label: "Complaints", icon: P.send },
-  { id: "monitoring", label: "Monitoring", icon: P.clock },
-  { id: "cases", label: "Recent cases", icon: P.file },
-  { id: "system", label: "System", icon: P.shield },
-];
-
 /** Left rail: brand, section links, system status, public site and sign out. */
 export function AdminSidebar({ status, onNavigate }: { status: Status; onNavigate: () => void }) {
+  const { d } = useI18n();
+  const t = d.pageCopy;
+  const STATUS_LABEL: Record<Status, string> = {
+    ok: t.adminAllSystemsNormal,
+    degraded: t.adminDegraded,
+    unknown: t.adminStatusUnknown,
+  };
+
+  const NAV = [
+    { id: "overview", label: t.adminOverview, icon: P.rules },
+    { id: "activity", label: t.adminActivity, icon: P.cal },
+    { id: "outcomes", label: t.adminOutcomes, icon: P.tag },
+    { id: "complaints", label: t.adminComplaints, icon: P.send },
+    { id: "monitoring", label: t.adminMonitoring, icon: P.clock },
+    { id: "cases", label: t.adminRecentCases, icon: P.file },
+    { id: "system", label: t.adminSystem, icon: P.shield },
+  ];
+
   const router = useRouter();
   const signOut = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
     router.replace("/admin/login");
   };
   return (
-    <aside className="adm-side" aria-label="Admin">
+    <aside className="adm-side" aria-label={t.admin}>
       <Link href="/admin" className="adm-brand">
         <LogoMark size={34} />
         <span>
-          ClaimBack <em>Admin</em>
+          {t.claimback} <em>{t.admin}</em>
         </span>
       </Link>
-      <nav className="adm-nav" aria-label="Sections">
+      <nav className="adm-nav" aria-label={t.sections}>
         {NAV.map((n) => (
           <a key={n.id} href={`#${n.id}`} onClick={onNavigate}>
             <Ic d={n.icon} />
@@ -54,10 +58,10 @@ export function AdminSidebar({ status, onNavigate }: { status: Status; onNavigat
           <span>{STATUS_LABEL[status]}</span>
         </div>
         <Link href="/" className="adm-link">
-          <Ic d={P.ext} /> View public site
+          <Ic d={P.ext} /> {t.viewPublicSite}{" "}
         </Link>
         <button type="button" className="adm-link" onClick={signOut}>
-          <Ic d={P.lock} /> Sign out
+          <Ic d={P.lock} /> {t.signOut}{" "}
         </button>
       </div>
     </aside>
@@ -80,40 +84,51 @@ export function AdminTopBar({
   pending: boolean;
   onRefresh: () => void;
 }) {
+  const { d } = useI18n();
+  const t = d.pageCopy;
+
   const theme = useThemeToggle();
   return (
     <header className="adm-top">
       <button
         type="button"
         className="adm-icon adm-burger"
-        aria-label={menu ? "Close menu" : "Open menu"}
+        aria-label={menu ? t.adminCloseMenu : t.adminOpenMenu}
         aria-expanded={menu}
         onClick={onMenu}
       >
         <Ic d={menu ? P.x : P.menu} />
       </button>
       <div className="adm-title">
-        <p>Dashboard</p>
-        <h1>Overview</h1>
+        <p>{t.dashboard}</p>
+        <h1>{t.overview}</h1>
       </div>
       <div className="adm-actions">
-        <div className="adm-seg" role="group" aria-label="Date range">
+        <div className="adm-seg" role="group" aria-label={t.dateRange}>
           {([7, 30, 90] as Range[]).map((r) => (
             <button key={r} type="button" aria-pressed={range === r} onClick={() => onRange(r)}>
               {range === r && (
                 <motion.span layoutId="adm-range" className="pill" transition={{ duration: 0.3, ease: EASE_OUT }} />
               )}
-              <span>{r}d</span>
+              <span>
+                {r}
+                {t.d}
+              </span>
             </button>
           ))}
         </div>
-        <button type="button" className={`adm-icon ${pending ? "spin" : ""}`} aria-label="Refresh" onClick={onRefresh}>
+        <button
+          type="button"
+          className={`adm-icon ${pending ? "spin" : ""}`}
+          aria-label={t.refresh}
+          onClick={onRefresh}
+        >
           <Ic d={P.retry} />
         </button>
         <button
           type="button"
           className="adm-icon"
-          aria-label={theme.dark ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={theme.dark ? t.adminSwitchToLightMode : t.adminSwitchToDarkMode}
           onClick={theme.toggle}
         >
           <Ic d={theme.dark ? P.sun : P.moon} />

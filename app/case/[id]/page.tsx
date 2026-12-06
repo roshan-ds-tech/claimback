@@ -9,8 +9,9 @@ import { loadCase } from "@/lib/view/load-case";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const sample = id.startsWith("sample-");
+  const { d } = await getDict();
   return {
-    title: sample ? "Sample insurance claim result" : "Your insurance claim result",
+    title: sample ? d.pageCopy.metaSample : d.pageCopy.metaResult,
     robots: sample ? undefined : { index: false, follow: false },
     alternates: sample ? { canonical: `/case/${id}` } : undefined,
   };
