@@ -7,7 +7,9 @@ export function inr(n: number | null | undefined): string {
 /** Parse "2,10,000", "₹ 45000", "45,000.00" → 45000. Returns null for empty or junk. */
 export function parseRupees(s: string | null | undefined): number | null {
   if (s === null || s === undefined) return null;
-  const clean = String(s).replace(/[₹,\s]/g, "").replace(/^rs\.?/i, "");
+  const clean = String(s)
+    .replace(/[₹,\s]/g, "")
+    .replace(/^rs\.?/i, "");
   if (clean === "") return null;
   const n = Number(clean);
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
@@ -62,5 +64,15 @@ export function caseRef(id: string, createdAt: string): string {
   const d = new Date(createdAt);
   const yy = String(d.getUTCFullYear()).slice(2);
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  return `CB-${yy}${mm}-${id.replace(/[^0-9a-z]/gi, "").slice(0, 4).toUpperCase()}`;
+  return `CB-${yy}${mm}-${id
+    .replace(/[^0-9a-z]/gi, "")
+    .slice(0, 4)
+    .toUpperCase()}`;
 }
+
+/** India Standard Time is UTC+5:30, all year. */
+const IST_OFFSET_MS = 5.5 * 3_600_000;
+/** The calendar day (YYYY-MM-DD) in India for a timestamp. */
+export const istDay = (t: number) => new Date(t + IST_OFFSET_MS).toISOString().slice(0, 10);
+/** Today's date in India (YYYY-MM-DD). */
+export const todayIST = () => istDay(Date.now());

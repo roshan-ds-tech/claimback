@@ -1,13 +1,16 @@
 import type { NextRequest } from "next/server";
-import { claimForAnalysis, err, guard, withinIpLimit, withinRateLimit } from "@/lib/api";
-import { CircuitOpenError } from "@/lib/breaker";
-import { features } from "@/lib/env";
-import { geminiCircuitOpen } from "@/lib/gemini";
-import { errMessage, logger, requestId } from "@/lib/log";
-import { analyzeCase, UnreadableError } from "@/lib/pipeline";
+import { analyzeCase, UnreadableError } from "@/lib/engine/pipeline";
+import { BUSY_RETRY_SECONDS, geminiCircuitOpen, isGeminiBusy } from "@/lib/gemini";
+import { authorize, claimForAnalysis, err, limited } from "@/lib/infra/api";
+import { features } from "@/lib/infra/env";
+import { errMessage, logger, requestId } from "@/lib/infra/log";
+import { eventStream } from "@/lib/infra/sse";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
+
+/** What the checker shows when an analysis stops: a bad photo, a busy AI, or our failure. */
+const failureCode = (e: unknown) => (e instanceof UnreadableError ? "unreadable" : isGeminiBusy(e) ? "busy" : "failed");
 
 /**
  * Runs Extract → Classify → Clause search → Rules → Verdict → Explain, streaming stage events (SSE).
@@ -19,48 +22,25 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/cases/[id]/
   const log = logger(rid, "analyze");
   const { id } = await ctx.params;
   if (!features().serverDb) return err(503, "backend_off", { rid });
-  const g = await guard(req, id);
-  if ("res" in g) return g.res;
+  const auth = await authorize(req, { caseId: id });
+  if ("res" in auth) return auth.res;
   if (!features().gemini) return err(503, "reader_off", { rid });
   // Gemini's circuit is open: say "busy, try in a minute" now, before using up the user's hourly quota.
-  if (geminiCircuitOpen()) return err(503, "busy", { rid, retryAfter: 30 });
-  if (!(await withinIpLimit(req, "ip_analyze")) || !(await withinRateLimit(g.user.id, "analyze"))) return err(429, "rate_limited", { rid });
-  if (!(await claimForAnalysis(g.user.id, id))) return err(409, "already_running_or_done", { rid });
+  if (geminiCircuitOpen()) return err(503, "busy", { rid, retryAfter: BUSY_RETRY_SECONDS });
+  const over = await limited(req, { ip: "ip_analyze", user: "analyze", userId: auth.user.id, rid });
+  if (over) return over.res;
+  if (!(await claimForAnalysis(auth.user.id, id))) return err(409, "already_running_or_done", { rid });
 
-  const enc = new TextEncoder();
-  let closed = false;
-  const stream = new ReadableStream({
-    async start(controller) {
-      const send = (event: string, data: Record<string, unknown> = {}) => {
-        if (closed) return;
-        try {
-          controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify({ ...data, rid })}\n\n`));
-        } catch {
-          closed = true; // client went away; keep working, the status column carries the result
-        }
-      };
-      const ping = setInterval(() => send("ping"), 15_000); // keeps proxies from closing an idle stream
-      try {
-        const { verdict } = await analyzeCase(id, (stage, extra) => send(stage, extra ?? {}));
-        log.info("done", { verdict });
-      } catch (e) {
-        // Out of AI quota (429) or circuit open: "busy, try again in a minute" rather than a generic failure.
-        const quota = (e as { status?: number; code?: number })?.status === 429 || /\b429\b|quota/i.test(errMessage(e));
-        const code = e instanceof UnreadableError ? "unreadable" : e instanceof CircuitOpenError || quota ? "busy" : "failed";
-        log.error("failed", { code, reason: errMessage(e) });
-        await supabaseAdmin().from("cases").update({ status: "error", error: code }).eq("id", id);
-        send("error", { code });
-      } finally {
-        clearInterval(ping);
-        if (!closed) {
-          closed = true;
-          try { controller.close(); } catch {}
-        }
-      }
-    },
-    cancel() {
-      closed = true;
-    },
+  return eventStream(rid, async (send) => {
+    try {
+      const { verdict } = await analyzeCase(id, (stage, extra) => send(stage, extra));
+      log.info("done", { verdict });
+    } catch (e) {
+      const code = failureCode(e);
+      log.error("failed", { code, reason: errMessage(e) });
+      const saved = await supabaseAdmin().from("cases").update({ status: "error", error: code }).eq("id", id);
+      if (saved.error) log.error("status not saved", { reason: saved.error.message }); // cleanup marks it failed later
+      send("error", { code });
+    }
   });
-  return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", connection: "keep-alive", "x-request-id": rid } });
 }

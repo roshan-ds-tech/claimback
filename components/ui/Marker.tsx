@@ -7,12 +7,24 @@ import { useRef } from "react";
  * Drawn as a pseudo-element behind the text, so the words keep full contrast in both themes.
  * Reduced motion: already drawn.
  */
-export function Marker({ children, delay = 0.2, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+export function Marker({
+  children,
+  delay = 0.2,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduce = useReducedMotion();
   return (
-    <span ref={ref} className={`marker ${inView || reduce ? "on" : ""} ${className}`} style={{ ["--mk-delay" as string]: `${reduce ? 0 : delay}s` }}>
+    <span
+      ref={ref}
+      className={`marker ${inView || reduce ? "on" : ""} ${className}`}
+      style={{ ["--mk-delay" as string]: `${reduce ? 0 : delay}s` }}
+    >
       {children}
     </span>
   );

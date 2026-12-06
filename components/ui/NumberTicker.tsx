@@ -3,7 +3,21 @@ import { useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 /** Magic UI "Number Ticker", rebuilt: en-IN grouping, tabular figures, 600 ms count-up once in view. */
-export function NumberTicker({ value, prefix = "", suffix = "", duration = 600, className, style }: { value: number; prefix?: string; suffix?: string; duration?: number; className?: string; style?: React.CSSProperties }) {
+export function NumberTicker({
+  value,
+  prefix = "",
+  suffix = "",
+  duration = 600,
+  className,
+  style,
+}: {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  duration?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();

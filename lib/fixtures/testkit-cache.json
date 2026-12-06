@@ -1,0 +1,566 @@
+{
+  "tc1": {
+    "hashes": {
+      "letter": "5dbc2fb280c6a22509a464f7512fbfb53fad4e44eac621938ffcb95c7a5a2661",
+      "policy": "0741c8c3cccdce02a30b1a14f042b19937b6637706e4f921659e01e1f4fac23b",
+      "discharge": "097776e876c52fc425b3ba7eff088592e89dcfd794c83ccf6620751e52a6899d",
+      "bill": "e15309ce34e53dccae7a0649ef1d6606d57a2fce7e1218807145fa719a35eb8d"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "full_rejection",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Dengue fever with thrombocytopenia (NS1 antigen positive)."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "First inception date: 04 June 2018. Continuous cover without break since inception."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "The claim is repudiated under Clause 5.2 for non-disclosure of pre-existing disease (hypertension)."
+        }
+      },
+      "treatment": "Dengue fever supportive care",
+      "claim_number": "SHI/CL/2026/05530",
+      "patient_name": "Ramesh Gowda",
+      "fraud_alleged": false,
+      "illness_cited": "hypertension",
+      "policy_number": "SHI-HL-2018-204417",
+      "admission_date": "2026-11-06",
+      "claimed_amount": 92400,
+      "discharge_date": "2026-11-10",
+      "stated_reasons": [
+        {
+          "reason_type": "non_disclosure",
+          "their_words": "non-disclosure of pre-existing disease (hypertension)",
+          "clause_cited": "Clause 5.2"
+        }
+      ],
+      "approved_amount": 0,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": "1800 000 0000"
+      },
+      "missing_documents": [],
+      "diagnosis_relation": "unrelated",
+      "letter_reason_text": "The claim is repudiated under Clause 5.2 for non-disclosure of pre-existing disease (hypertension).",
+      "policy_text_chunks": [
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "3.1 Initial waiting period: 30 days from first inception, except for accidents."
+        },
+        {
+          "ref": "3.2",
+          "page": 4,
+          "text": "3.2 Pre-existing diseases are covered after 36 months of continuous coverage."
+        },
+        {
+          "ref": "5.2",
+          "page": 4,
+          "text": "5.2 Disclosure: The policy may be cancelled or a claim rejected for non-disclosure or misrepresentation of material facts, subject to Clause 5.5."
+        },
+        {
+          "ref": "5.5",
+          "page": 4,
+          "text": "5.5 Moratorium period: After completion of sixty continuous months of coverage, no policy and no claim shall be contestable on grounds of non-disclosure or misrepresentation, except for established fraud."
+        }
+      ],
+      "cause_from_hospital": "illness",
+      "rejection_letter_date": "2026-11-18",
+      "room_rent_limit_quote": null,
+      "continuous_cover_months": 101,
+      "diagnosis_from_hospital": "Dengue fever with thrombocytopenia (NS1 antigen positive)",
+      "policy_first_start_date": "2018-06-04",
+      "room_rent_limit_applied": null,
+      "room_rent_limit_per_day": null,
+      "cut_applied_to_whole_bill": null,
+      "exclusion_matches_diagnosis": null,
+      "ped_waiting_months_in_policy": 36,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "letter",
+        "page": 1,
+        "text": "Suraksha Health Insurance Co. (demo)\nClaims Department · 4th Floor, Demo Towers, MG Road, Bengaluru 560001 (demo address)\nGrievance Officer: grievance@suraksha-demo.in · Toll-free 1800 000 0000 (demo)\n\nRef: SHI/CL/2026/05530\nDate: 18 November 2026\n\nTo: Mr Ramesh Gowda (demo)\nPolicy number: SHI-HL-2018-204417\nHospital: Sagar Multispeciality Hospital (demo), Mysuru\n\nSubject: Repudiation of claim SHI/CL/2026/05530\n\nDear Mr Ramesh Gowda,\n\nOn scrutiny of the claim documents we find that the insured was a known case of hypertension, which was not disclosed in the proposal form.\nThe claim is repudiated under Clause 5.2 for non-disclosure of pre-existing disease (hypertension).\nAmount claimed: Rs 92,400. Amount approved: Rs 0.\n\nIf you are not satisfied, you may write to our Grievance Officer at grievance@suraksha-demo.in.\n\nAuthorised signatory\nClaims Department"
+      },
+      {
+        "doc": "policy",
+        "page": 1,
+        "text": "Suraksha Health Insurance Co. (demo)\nPOLICY SCHEDULE\n\nPolicy number SHI-HL-2018-204417 · Plan: Individual Health Plus · Sum insured Rs 5,00,000\nFirst inception date: 04 June 2018. Continuous cover without break since inception.\nCurrent period: 04 June 2026 to 03 June 2027\nInsured person: Ramesh Gowda (demo), age 58"
+      },
+      {
+        "doc": "discharge",
+        "page": 1,
+        "text": "Sagar Multispeciality Hospital (demo), Mysuru\nNABH accredited · GSTIN 29AAAAA0000A1Z5 (demo)\nDISCHARGE SUMMARY\n\nPatient: Ramesh Gowda (demo) · Age 58 · Male · IP No. SMH-26-88213\nDate of admission: 06 November 2026 · Date of discharge: 10 November 2026\nPresenting complaints: high fever for 4 days, body ache, low platelet count.\nFinal diagnosis: Dengue fever with thrombocytopenia (NS1 antigen positive).\nPast history: hypertension, on amlodipine 5 mg since 2023.\nTreatment: IV fluids, platelet monitoring, supportive care. Condition at discharge: stable.\nConsultant: Dr S. Hegde (demo), MD General Medicine"
+      }
+    ],
+    "readAt": "2026-12-05T12:17:17.306838+00:00"
+  },
+  "tc2": {
+    "hashes": {
+      "letter": "d02d26716e1d6f07234ebdb50075cd3eeef035f44949f275015fb1ed03ad727f",
+      "policy": "9c2febc97a8b83a4873455338bbfb9fd233884bc2f099c555a61e4653ffc9aca",
+      "discharge": "8a78a07009f92ac623d6c72dc19be2cebf0d110d8cb128be02bc4752727fa67e",
+      "bill": "57e20e4165cbfebaacb18d637d48bf5cd69b03e960126c7722166c113e6bb8c2"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "full_rejection",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Fracture distal radius, right wrist, following road traffic accident."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "Policy start date: 20 October 2026 (first policy with us)."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "The claim is not admissible under Clause 3.1 as the hospitalisation is within the initial waiting period of 30 days."
+        }
+      },
+      "treatment": "Open reduction and internal fixation with volar locking plate",
+      "claim_number": "SHI/CL/2026/05871",
+      "patient_name": "Priya Nair",
+      "fraud_alleged": false,
+      "illness_cited": null,
+      "policy_number": "SHI-HL-2026-310592",
+      "admission_date": "2026-11-04",
+      "claimed_amount": 148000,
+      "discharge_date": "2026-11-07",
+      "stated_reasons": [
+        {
+          "reason_type": "initial_waiting",
+          "their_words": "The claim is not admissible under Clause 3.1 as the hospitalisation is within the initial waiting period of 30 days.",
+          "clause_cited": "3.1"
+        }
+      ],
+      "approved_amount": 0,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": "1800 000 0000"
+      },
+      "missing_documents": [],
+      "diagnosis_relation": null,
+      "letter_reason_text": "The claim is not admissible under Clause 3.1 as the hospitalisation is within the initial waiting period of 30 days.",
+      "policy_text_chunks": [
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "3.1 Initial waiting period: Expenses for any illness contracted within 30 days from the first policy commencement date are excluded. This exclusion shall not apply to claims arising out of an accident."
+        },
+        {
+          "ref": "3.2",
+          "page": 4,
+          "text": "3.2 Pre-existing diseases are covered after 36 months of continuous coverage."
+        },
+        {
+          "ref": "4.1",
+          "page": 4,
+          "text": "4.1 Specific waiting period of 24 months applies to listed procedures such as cataract and hernia."
+        }
+      ],
+      "cause_from_hospital": "accident",
+      "rejection_letter_date": "2026-11-24",
+      "room_rent_limit_quote": null,
+      "continuous_cover_months": 0,
+      "diagnosis_from_hospital": "Fracture distal radius, right wrist, following road traffic accident.",
+      "policy_first_start_date": "2026-10-20",
+      "room_rent_limit_applied": null,
+      "room_rent_limit_per_day": null,
+      "cut_applied_to_whole_bill": null,
+      "exclusion_matches_diagnosis": null,
+      "ped_waiting_months_in_policy": 36,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "discharge",
+        "page": 1,
+        "text": "Lakeview Ortho Centre (demo), Kochi\nNABH accredited · GSTIN 29AAAAA0000A1Z5 (demo)\nDISCHARGE SUMMARY\n\nPatient: Priya Nair (demo) · Age 34 · Female · IP No. LOC-26-4410\nDate of admission: 04 November 2026 · Date of discharge: 07 November 2026\nHistory: two-wheeler road traffic accident on 04 November 2026, fall on outstretched right hand.\nMedico-legal case registered (MLC No. 1187/26, demo).\nFinal diagnosis: Fracture distal radius, right wrist, following road traffic accident.\nProcedure: Open reduction and internal fixation with volar locking plate on 05 November 2026.\nCondition at discharge: stable, cast applied. Review after 2 weeks.\nSurgeon: Dr R. Menon (demo), MS Ortho"
+      }
+    ],
+    "readAt": "2026-12-05T14:31:13.210273+00:00"
+  },
+  "tc3": {
+    "hashes": {
+      "letter": "9f6545a65647b22ef1503173c0bc28e947f9cbbaf5160915d0aab58ad9fc9d23",
+      "policy": "02ec0467dd6c2349c2f00440795fbf051cc4b841e61252fcdaba4610c04092e7",
+      "discharge": "7a627977f25379423fc9f6d6c6c13a4e40f1397c4353bd26acb6bdcdc51e61f7",
+      "bill": "8e456cc4cbc18218b4388b2624e7c463b7beaf5a30a99024a1d030b54332b4b6"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "full_rejection",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Diabetic foot ulcer, left foot, with cellulitis. Known type 2 diabetes mellitus for 9 years."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "First inception date: 10 January 2022. Renewed every year without break."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "The claim is rejected under Clause 3.2 as the pre-existing disease waiting period of 48 months is not completed."
+        }
+      },
+      "treatment": "surgical debridement and skin grafting",
+      "claim_number": "SHI/CL/2026/06012",
+      "patient_name": "Sunita Sharma",
+      "fraud_alleged": false,
+      "illness_cited": "type 2 diabetes mellitus",
+      "policy_number": "SHI-FF-2022-118870",
+      "admission_date": "2026-11-02",
+      "claimed_amount": 236500,
+      "discharge_date": "2026-11-12",
+      "stated_reasons": [
+        {
+          "reason_type": "ped_waiting",
+          "their_words": "The claim is rejected under Clause 3.2 as the pre-existing disease waiting period of 48 months is not completed.",
+          "clause_cited": "3.2"
+        }
+      ],
+      "approved_amount": 0,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": "1800 000 0000"
+      },
+      "missing_documents": [],
+      "diagnosis_relation": "related",
+      "letter_reason_text": "The claim is rejected under Clause 3.2 as the pre-existing disease waiting period of 48 months is not completed.",
+      "policy_text_chunks": [
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "3.1 Initial waiting period: 30 days from first inception, except for accidents."
+        },
+        {
+          "ref": "3.2",
+          "page": 4,
+          "text": "3.2 Pre-existing diseases (PED) waiting period: Expenses related to pre-existing diseases declared in the proposal are covered after the expiry of 36 months of continuous coverage from the first policy inception."
+        },
+        {
+          "ref": "3.3",
+          "page": 4,
+          "text": "3.3 Specific illnesses such as cataract and hernia are covered after 24 months."
+        }
+      ],
+      "cause_from_hospital": "illness",
+      "rejection_letter_date": "2026-11-26",
+      "room_rent_limit_quote": null,
+      "continuous_cover_months": 57,
+      "diagnosis_from_hospital": "Diabetic foot ulcer, left foot, with cellulitis. Known type 2 diabetes mellitus for 9 years.",
+      "policy_first_start_date": "2022-01-10",
+      "room_rent_limit_applied": null,
+      "room_rent_limit_per_day": null,
+      "cut_applied_to_whole_bill": null,
+      "exclusion_matches_diagnosis": null,
+      "ped_waiting_months_in_policy": 36,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "policy",
+        "page": 1,
+        "text": "Suraksha Health Insurance Co. (demo)\nPOLICY SCHEDULE\n\nPolicy number SHI-FF-2022-118870 · Plan: Family Floater Secure · Sum insured Rs 10,00,000\nFirst inception date: 10 January 2022. Renewed every year without break.\nCurrent period: 10 January 2026 to 09 January 2027\nInsured person: Sunita Sharma (demo), age 61. Declared at proposal: type 2 diabetes mellitus."
+      }
+    ],
+    "readAt": "2026-12-05T12:18:51.308339+00:00"
+  },
+  "tc4": {
+    "hashes": {
+      "letter": "b8923d09fd37a240ab7105a2a0be6b37c23d10077498b1d071603405eea76ff1",
+      "policy": "209b2268dd6ecee9b247e4d2e2a71c44d6a7b1b137cc01270f772db668215392",
+      "discharge": "946937f6605472d6261bf5df6f77abb86ba2d48c99c60f4a1c7c691a5ae3c6cb",
+      "bill": "f945d96ff6332c46b0ace50258d65fdac8c6690b0628dea5932cfe0c4ed1698b"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "partial_cut",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Acute anterior wall myocardial infarction. Single vessel coronary artery disease."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "First inception date: 15 August 2021. Continuous cover."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "Deduction reason: Proportionate deduction applied on all charges as the room occupied (Rs 8,000 per day) exceeded the eligible room rent of Rs 4,000 per day (Clause 3.4)."
+        }
+      },
+      "treatment": "coronary angioplasty with drug-eluting stent",
+      "claim_number": "SHI/CL/2026/05744",
+      "patient_name": "Arvind Kulkarni",
+      "fraud_alleged": false,
+      "illness_cited": null,
+      "policy_number": "SHI-HL-2021-077123",
+      "admission_date": "2026-11-01",
+      "claimed_amount": 310000,
+      "discharge_date": "2026-11-06",
+      "stated_reasons": [
+        {
+          "reason_type": "room_rent_proportionate",
+          "their_words": "Proportionate deduction applied on all charges as the room occupied (Rs 8,000 per day) exceeded the eligible room rent of Rs 4,000 per day (Clause 3.4).",
+          "clause_cited": "3.4"
+        }
+      ],
+      "approved_amount": 196000,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": "1800 000 0000"
+      },
+      "missing_documents": [],
+      "diagnosis_relation": null,
+      "letter_reason_text": "Deduction reason: Proportionate deduction applied on all charges as the room occupied (Rs 8,000 per day) exceeded the eligible room rent of Rs 4,000 per day (Clause 3.4).",
+      "policy_text_chunks": [
+        {
+          "ref": "Policy Schedule",
+          "page": 1,
+          "text": "Room rent limit: up to 1% of the sum insured per day (Rs 5,000 per day)."
+        },
+        {
+          "ref": "1.2",
+          "page": 2,
+          "text": "Pre-existing disease means any condition diagnosed or treated within 36 months before the first policy."
+        },
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "Initial waiting period: 30 days from first inception, except for accidents."
+        },
+        {
+          "ref": "3.4",
+          "page": 4,
+          "text": "Room rent limits: Room rent is payable up to 1% of the sum insured per day. Where the insured occupies a room above the eligible limit, associated medical expenses may be reduced in the same proportion."
+        },
+        {
+          "ref": "3.5",
+          "page": 4,
+          "text": "Proportionate deduction shall not apply to pharmacy, implants, consumables and diagnostics."
+        }
+      ],
+      "cause_from_hospital": "illness",
+      "rejection_letter_date": "2026-11-20",
+      "room_rent_limit_quote": {
+        "doc": "letter",
+        "page": 1,
+        "text": "Deduction reason: Proportionate deduction applied on all charges as the room occupied (Rs 8,000 per day) exceeded the eligible room rent of Rs 4,000 per day (Clause 3.4)."
+      },
+      "continuous_cover_months": 62,
+      "diagnosis_from_hospital": "Acute anterior wall myocardial infarction. Single vessel coronary artery disease.",
+      "policy_first_start_date": "2021-08-15",
+      "room_rent_limit_applied": 4000,
+      "room_rent_limit_per_day": 5000,
+      "cut_applied_to_whole_bill": true,
+      "exclusion_matches_diagnosis": null,
+      "ped_waiting_months_in_policy": null,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "letter",
+        "page": 1,
+        "text": "Suraksha Health Insurance Co. (demo)\nClaims Department · 4th Floor, Demo Towers, MG Road, Bengaluru 560001 (demo address)\nGrievance Officer: grievance@suraksha-demo.in · Toll-free 1800 000 0000 (demo)\n\nRef: SHI/CL/2026/05744\nDate: 20 November 2026\n\nTo: Mr Arvind Kulkarni (demo)\nPolicy number: SHI-HL-2021-077123\nHospital: Sahyadri Heart Institute (demo), Pune\n\nSubject: Claim settlement advice\n\nDear Mr Arvind Kulkarni,\n\nYour claim has been settled for Rs 1,96,000 against the claimed amount of Rs 3,10,000.\nDeduction reason: Proportionate deduction applied on all charges as the room occupied (Rs 8,000\nper day) exceeded the eligible room rent of Rs 4,000 per day (Clause 3.4).\nAmount claimed: Rs 3,10,000. Amount approved: Rs 1,96,000.\n\nFor any grievance please write to grievance@suraksha-demo.in.\n\nAuthorised signatory\nClaims Department\n\nDEMO DOCUMENT - made-up insurer and people - page 1 of 1"
+      },
+      {
+        "doc": "policy",
+        "page": 4,
+        "text": "Sections 3 to 5. Waiting periods, exclusions and conditions\n3.1 Initial waiting period: 30 days from first inception, except for accidents.\n3.4 Room rent limits: Room rent is payable up to 1% of the sum insured per day. Where the insured\noccupies a room above the eligible limit, associated medical expenses may be reduced in the same\nproportion.\n3.5 Proportionate deduction shall not apply to pharmacy, implants, consumables and diagnostics.\n\nDEMO DOCUMENT - made-up insurer and people - page 4 of 4"
+      }
+    ],
+    "readAt": "2026-12-05T12:19:31.04482+00:00"
+  },
+  "tc5": {
+    "hashes": {
+      "letter": "91894bc211b68b5eb6d5d82f097daff8c659510d3638d10dbeb3efff9b6ae4a4",
+      "policy": "12374d4e213e30b102f6720c43d777262b26068a5b27383ef691441407e6f9ec",
+      "discharge": "f1e6e8a63a205020777078de06c7be4a5d333b2ab591dc660e6fe7e740bcd991",
+      "bill": "12925f732587e572ccf69ac0a07208ebbf80a29847770afa371b4e1ea0975726"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "full_rejection",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Enteric fever (typhoid), Widal and blood culture positive."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "First inception date: 01 March 2023. Continuous cover."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "The claim is closed and treated as rejected due to non-submission of original pharmacy bills and investigation reports despite our reminders dated 10 and 17 November 2026 (Clause 6.3)."
+        }
+      },
+      "treatment": "IV ceftriaxone, fluids, antipyretics",
+      "claim_number": "SHI/CL/2026/05902",
+      "patient_name": "Fatima Sheikh",
+      "fraud_alleged": false,
+      "illness_cited": null,
+      "policy_number": "SHI-HL-2023-551208",
+      "admission_date": "2026-10-28",
+      "claimed_amount": 68750,
+      "discharge_date": "2026-11-02",
+      "stated_reasons": [
+        {
+          "reason_type": "missing_documents",
+          "their_words": "The claim is closed and treated as rejected due to non-submission of original pharmacy bills and investigation reports despite our reminders dated 10 and 17 November 2026 (Clause 6.3).",
+          "clause_cited": "Clause 6.3"
+        }
+      ],
+      "approved_amount": 0,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": null
+      },
+      "missing_documents": [],
+      "diagnosis_relation": null,
+      "letter_reason_text": "The claim is closed and treated as rejected due to non-submission of original pharmacy bills and investigation reports despite our reminders dated 10 and 17 November 2026 (Clause 6.3).",
+      "policy_text_chunks": [
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "3.1 Initial waiting period: 30 days from first inception, except for accidents."
+        },
+        {
+          "ref": "6.3",
+          "page": 4,
+          "text": "6.3 Claim documents: The insured shall submit the claim documents within 30 days of discharge. Claims shall not be rejected only for delay or for documents that can be submitted later, where the delay is for reasons beyond the insured's control."
+        }
+      ],
+      "cause_from_hospital": "illness",
+      "rejection_letter_date": "2026-11-25",
+      "room_rent_limit_quote": null,
+      "continuous_cover_months": 43,
+      "diagnosis_from_hospital": "Enteric fever (typhoid), Widal and blood culture positive.",
+      "policy_first_start_date": "2023-03-01",
+      "room_rent_limit_applied": null,
+      "room_rent_limit_per_day": null,
+      "cut_applied_to_whole_bill": null,
+      "exclusion_matches_diagnosis": null,
+      "ped_waiting_months_in_policy": null,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "letter",
+        "page": 1,
+        "text": "Suraksha Health Insurance Co. (demo)\nClaims Department · 4th Floor, Demo Towers, MG Road, Bengaluru 560001 (demo address)\nGrievance Officer: grievance@suraksha-demo.in · Toll-free 1800 000 0000 (demo)\n\nRef: SHI/CL/2026/05902\nDate: 25 November 2026\n\nTo: Ms Fatima Sheikh (demo)\nPolicy number: SHI-HL-2023-551208\nHospital: Crescent Hospital (demo), Hyderabad\n\nSubject: Closure of claim SHI/CL/2026/05902\n\nDear Ms Fatima Sheikh,\n\nThe claim is closed and treated as rejected due to non-submission of original pharmacy bills and investigation reports despite our reminders dated 10 and 17 November 2026 (Clause 6.3).\nAmount claimed: Rs 68,750. Amount approved: Rs 0.\n\nYou may write to our Grievance Officer at grievance@suraksha-demo.in.\n\nAuthorised signatory\nClaims Department"
+      }
+    ],
+    "readAt": "2026-12-05T12:23:20.158903+00:00"
+  },
+  "tc6": {
+    "hashes": {
+      "letter": "8d46db0723044ddfd5134a5f415f655471204ab520895c1d5efa71668971384c",
+      "policy": "aab5dfef7bc7ad25124c60a35a15dda24d4947b1f11ab435a9bfdd0189ead52a",
+      "discharge": "acfc62e0c1095796f6017aa53ddd3ef098f8689d717d705992aaaf28ecf48088",
+      "bill": "7da2b5ec595e04f511fc7ba866ddcf3539af86fae7667bb55c3637b8c6c348a6"
+    },
+    "extracted": {
+      "insurer": "Suraksha Health Insurance Co. (demo)",
+      "decision": "full_rejection",
+      "evidence": {
+        "diagnosis": {
+          "doc": "discharge",
+          "page": 1,
+          "text": "Final diagnosis: Dorsal nasal hump. Elective cosmetic rhinoplasty done at the patient's request for aesthetic reasons."
+        },
+        "policy_start": {
+          "doc": "policy",
+          "page": 1,
+          "text": "First inception date: 12 July 2020. Continuous cover."
+        },
+        "letter_reason": {
+          "doc": "letter",
+          "page": 1,
+          "text": "The claim is rejected under Clause 4.7 (Excl08): expenses for cosmetic or plastic surgery for change of appearance are excluded."
+        }
+      },
+      "treatment": "cosmetic rhinoplasty",
+      "claim_number": "SHI/CL/2026/06120",
+      "patient_name": "Karthik Reddy",
+      "fraud_alleged": false,
+      "illness_cited": null,
+      "policy_number": "SHI-HL-2020-990311",
+      "admission_date": "2026-11-09",
+      "claimed_amount": 175000,
+      "discharge_date": "2026-11-10",
+      "stated_reasons": [
+        {
+          "reason_type": "exclusion",
+          "their_words": "expenses for cosmetic or plastic surgery for change of appearance are excluded.",
+          "clause_cited": "Clause 4.7 (Excl08)"
+        }
+      ],
+      "approved_amount": 0,
+      "grievance_contact": {
+        "email": "grievance@suraksha-demo.in",
+        "phone": "1800 000 0000"
+      },
+      "missing_documents": [],
+      "diagnosis_relation": null,
+      "letter_reason_text": "The claim is rejected under Clause 4.7 (Excl08): expenses for cosmetic or plastic surgery for change of appearance are excluded.",
+      "policy_text_chunks": [
+        {
+          "ref": "3.1",
+          "page": 4,
+          "text": "Initial waiting period: 30 days from first inception, except for accidents."
+        },
+        {
+          "ref": "4.7",
+          "page": 4,
+          "text": "Permanent exclusion (Excl08), cosmetic or plastic surgery: Expenses for cosmetic or plastic surgery or any treatment to change appearance are excluded, unless for reconstruction following an accident, burns or cancer, or as part of medically necessary treatment certified by the attending doctor."
+        }
+      ],
+      "cause_from_hospital": "illness",
+      "rejection_letter_date": "2026-11-27",
+      "room_rent_limit_quote": null,
+      "continuous_cover_months": 75,
+      "diagnosis_from_hospital": "Dorsal nasal hump. Elective cosmetic rhinoplasty done at the patient's request for aesthetic reasons.",
+      "policy_first_start_date": "2020-07-12",
+      "room_rent_limit_applied": null,
+      "room_rent_limit_per_day": null,
+      "cut_applied_to_whole_bill": null,
+      "exclusion_matches_diagnosis": true,
+      "ped_waiting_months_in_policy": null,
+      "accidents_exempt_from_initial_waiting": true
+    },
+    "pages": [
+      {
+        "doc": "policy",
+        "page": 4,
+        "text": "Sections 3 to 5. Waiting periods, exclusions and conditions\n3.1 Initial waiting period: 30 days from first inception, except for accidents.\n4.7 Permanent exclusion (Excl08), cosmetic or plastic surgery: Expenses for cosmetic or plastic surgery or any treatment to change appearance are excluded, unless for reconstruction following an accident, burns or cancer, or as part of medically necessary treatment certified by the attending doctor."
+      }
+    ],
+    "readAt": "2026-12-05T12:20:41.958852+00:00"
+  }
+}

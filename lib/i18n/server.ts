@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import type { Lang } from "../types";
+import type { Lang } from "@/lib/types";
 import { LANG_COOKIE, dict, isLang } from "./dict";
 
 export async function getLang(): Promise<Lang> {

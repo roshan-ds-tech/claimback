@@ -60,18 +60,10 @@
   },
   "home": {
     "kick": "Your claim",
-    "words": [
-      "rejected",
-      "reviewed",
-      "recovered"
-    ],
+    "words": ["rejected", "reviewed", "recovered"],
     "h1": "Insurance claim rejected? Let’s check if it’s fair.",
     "sub": "Upload the letter. We explain it in simple words, check it against your policy, and write your appeal.",
-    "trust": [
-      "Free",
-      "No sign-up",
-      "Files deleted after reading"
-    ],
+    "trust": ["Free", "No sign-up", "Files deleted after reading"],
     "trustLabel": "What to expect",
     "heroLabel": "Example: a rejection letter being read and checked",
     "reading": "Reading your letter…",
@@ -324,11 +316,7 @@
       "example": "See a real example",
       "proofTag": "Health insurance",
       "proof": "For rejected or cut claims in India",
-      "trust": [
-        "Free",
-        "No sign-up",
-        "Files deleted"
-      ],
+      "trust": ["Free", "No sign-up", "Files deleted"],
       "found": "Found in your policy",
       "foundLine": "5 years of cover. They can’t reject for this unless it’s fraud."
     },
@@ -342,6 +330,7 @@
       "s3": "to complain, at every level"
     },
     "bento": {
+      "channels": ["PDF", "Email", "WhatsApp"],
       "eyebrow": "What you get",
       "h2a": "Everything you need to",
       "h2b": "fight back.",
@@ -420,12 +409,7 @@
     "noBackend": "Uploads are switched off on this copy of ClaimBack. Try a sample case instead.",
     "an": {
       "eyebrow": "Checking your case",
-      "heads": [
-        "Reading your letter…",
-        "Checking your policy…",
-        "Writing your appeal…",
-        "Your result is ready."
-      ],
+      "heads": ["Reading your letter…", "Checking your policy…", "Writing your appeal…", "Your result is ready."],
       "time": "This takes about 20 seconds. Please keep this page open.",
       "progress": "Overall progress",
       "stages": [
@@ -639,11 +623,7 @@
       "ctaSub": "We email your complaint to the right office for you. Replies come straight to your email. No other website needed.",
       "close": "Close",
       "h": "File your complaint",
-      "steps": [
-        "Where to send",
-        "Your details",
-        "Review and send"
-      ],
+      "steps": ["Where to send", "Your details", "Review and send"],
       "to": "Send to",
       "levels": {
         "company": {
@@ -803,37 +783,43 @@
         "tag": "Claims",
         "title": "After 5 years of cover, “you didn’t tell us” is not enough",
         "means": "If your policy ran 5 years without a break, they can’t reject for non-disclosure. Only proven fraud counts.",
-        "src": "IRDAI policyholder help"
+        "src": "IRDAI policyholder help",
+        "link": "policyholder"
       },
       {
         "tag": "Waiting periods",
         "title": "Old illnesses wait 3 years at most",
         "means": "An illness you had before buying the policy must be covered after 3 years, at the latest.",
-        "src": "IRDAI policyholder help"
+        "src": "IRDAI policyholder help",
+        "link": "policyholder"
       },
       {
         "tag": "Complaints",
         "title": "Complaining to the insurer is always free",
         "means": "You never pay to raise a grievance. They must reply and give reasons.",
-        "src": "IRDAI Bima Bharosa"
+        "src": "IRDAI Bima Bharosa",
+        "link": "bimaBharosa"
       },
       {
         "tag": "Ombudsman",
         "title": "The Ombudsman is free and binding",
         "means": "No lawyer needed. Its decision binds the insurer. It handles claims up to ₹50 lakh.",
-        "src": "Council for Insurance Ombudsmen"
+        "src": "Council for Insurance Ombudsmen",
+        "link": "ombudsman"
       },
       {
         "tag": "Safety",
         "title": "Use only official complaint websites",
         "means": "Fake sites ask for fees or bank details. Official sites never charge to file a complaint.",
-        "src": "IRDAI official site"
+        "src": "IRDAI official site",
+        "link": "irdai"
       },
       {
         "tag": "Help",
         "title": "Free legal aid is one call away",
         "means": "Call 15100 to speak to a lawyer through NALSA, for free.",
-        "src": "NALSA"
+        "src": "NALSA",
+        "link": "nalsa"
       }
     ],
     "ctaH": "Think one of these rules was broken?",

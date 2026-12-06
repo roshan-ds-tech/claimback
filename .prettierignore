@@ -1,0 +1,14 @@
+# Generated, vendored or binary-adjacent files
+node_modules
+.next
+.next-e2e
+coverage
+playwright-report
+test-results
+package-lock.json
+public
+supabase/.temp
+next-env.d.ts
+# Generated files
+AGENTS.md
+lib/supabase/database.types.ts

@@ -1,24 +1,30 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { env, requireEnv } from "@/lib/infra/env";
+import type { Database } from "./database.types";
 
 export function hasSupabase() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  return Boolean(env().NEXT_PUBLIC_SUPABASE_URL && env().NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }
 
 /** Acts as the signed-in (anonymous) user, so row-level security applies. */
 export async function supabaseServer() {
   const store = await cookies();
-  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    cookies: {
-      getAll: () => store.getAll(),
-      setAll: (list) => {
-        try {
-          list.forEach(({ name, value, options }) => store.set(name, value, options));
-        } catch {
-          // Called from a Server Component: the proxy refreshes the session instead.
-        }
+  return createServerClient<Database>(
+    requireEnv("NEXT_PUBLIC_SUPABASE_URL"),
+    requireEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
+    {
+      cookies: {
+        getAll: () => store.getAll(),
+        setAll: (list) => {
+          try {
+            list.forEach(({ name, value, options }) => store.set(name, value, options));
+          } catch {
+            // Called from a Server Component: the proxy refreshes the session instead.
+          }
+        },
       },
     },
-  });
+  );
 }

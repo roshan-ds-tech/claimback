@@ -11,14 +11,15 @@ export const REASON_TYPES = [
 ] as const;
 export type ReasonType = (typeof REASON_TYPES)[number];
 
-export type Lang = "en" | "kn" | "hi";
-export const LANGS: Lang[] = ["en", "kn", "hi"];
+export const LANGS = ["en", "kn", "hi"] as const;
+export type Lang = (typeof LANGS)[number];
 
-export type DocKind = "letter" | "policy" | "discharge" | "bill";
+export const DOC_KINDS = ["letter", "policy", "discharge", "bill"] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
 
 export type Quote = { doc: DocKind; page: number | null; text: string };
 
-/** What Gemini reads out of the documents (DESIGN.md §8 Step 1, plus the extra facts the rules need). */
+/** What Gemini reads out of the documents: the facts and exact quotes the rules engine needs. */
 export type Extracted = {
   insurer: string | null;
   grievance_contact: { email: string | null; phone: string | null };
@@ -64,6 +65,8 @@ export type Extracted = {
 
 export type Strength = "strong" | "check" | "valid";
 export type Verdict = "strong" | "worth" | "valid";
+/** A case without a verdict yet is treated as worth appealing (never as valid). */
+export const verdictOrDefault = (v: Verdict | null | undefined): Verdict => v ?? "worth";
 
 export type RuleId = "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R0";
 
@@ -77,15 +80,18 @@ export type Finding = {
   quote: string | null;
   source_doc: DocKind | null;
   page: number | null;
-  /** Values used to fill translated copy (lib/copy.ts). */
+  /** Values used to fill translated copy (lib/content/copy.ts). */
   params?: Record<string, string | number>;
 };
 
 export type ClauseMatch = { ref: string | null; page: number | null; text: string; similarity: number };
 
-export type Level = "company" | "bima_bharosa" | "ombudsman";
+/** Where a complaint goes: the insurer, then IRDAI (Bima Bharosa), then the Insurance Ombudsman. */
+export const LEVELS = ["company", "bima_bharosa", "ombudsman"] as const;
+export type Level = (typeof LEVELS)[number];
 
-export type EventType = "sent_to_company" | "reply_received" | "sent_to_irdai" | "sent_to_ombudsman";
+export const EVENT_TYPES = ["sent_to_company", "reply_received", "sent_to_irdai", "sent_to_ombudsman"] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
 
 export type CaseEvent = { type: EventType; happened_on: string };
 
@@ -130,3 +136,16 @@ export type CaseView = {
   /** Complaints filed from ClaimBack for this case, newest first. */
   complaints?: { level: Level; recipient: string; status: "sent" | "demo" | "failed"; created_at: string }[];
 };
+
+// ---------- Narrowing values read from the database (text columns with check constraints) ----------
+const oneOf =
+  <T extends string>(values: readonly T[]) =>
+  (v: unknown): v is T =>
+    typeof v === "string" && (values as readonly string[]).includes(v);
+export const isVerdict = oneOf<Verdict>(["strong", "worth", "valid"]);
+export const isEventType = oneOf(EVENT_TYPES);
+export const isDocKind = oneOf(DOC_KINDS);
+
+/** Tracker events from the database; any unknown type is left out. */
+export const toCaseEvents = (rows: { type: string; happened_on: string }[] | null): CaseEvent[] =>
+  (rows ?? []).flatMap((r) => (isEventType(r.type) ? [{ type: r.type, happened_on: r.happened_on }] : []));

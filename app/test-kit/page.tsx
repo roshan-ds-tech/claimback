@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KitBrowser, type KitCard } from "@/components/testkit/KitBrowser";
-import { Ic, P } from "@/components/ui/icons";
-import { KIT_DIR, TESTKIT } from "@/lib/testkit";
+import { Ic, P } from "@/components/ui/Icons";
+import { KIT_DIR, TESTKIT } from "@/lib/fixtures/testkit";
+import { VERDICT_SHORT } from "@/lib/content/labels";
 
 export const metadata: Metadata = {
   title: "Test kit for judges",
-  description: "Six complete health insurance claim files (rejection letter, policy, discharge summary, hospital bill) with the verdict ClaimBack should give. Run any case in one click.",
+  description:
+    "Six complete health insurance claim files (rejection letter, policy, discharge summary, hospital bill) with the verdict ClaimBack should give. Run any case in one click.",
 };
 
 const STEPS = [
@@ -15,15 +17,8 @@ const STEPS = [
   { t: "Compare", d: "About 30 seconds later, match the verdict to the stamp on the folder." },
 ];
 
-/** The last end-to-end run of `npm run test:kit` against the live site (all 6 passed). */
-const RUN = [
-  ["tc1", "strong", "R1 five_year · R4 unrelated_illness · R1 no_fraud"],
-  ["tc2", "strong", "R3 accident_waiting"],
-  ["tc3", "strong", "R2 ped_cap"],
-  ["tc4", "worth", "R5 room_rent_whole_bill · R5 room_cap_higher"],
-  ["tc5", "worth", "R6 missing_docs"],
-  ["tc6", "valid", "R8 clear_exclusion"],
-];
+/** What `npm run test:kit` checks for each case, from the same fixture the test uses, so the two can't drift. */
+const RUN = TESTKIT.map((c) => ({ id: c.id, verdict: c.expect.verdict, rules: c.expect.rules.join(" · ") }));
 
 /** Judges' test kit: six case folders, runnable in one click, with the expected verdict stamped on each. */
 export default function TestKitPage() {
@@ -52,8 +47,8 @@ export default function TestKitPage() {
             <span className="tk2-mark">One click each.</span>
           </h1>
           <p className="lead">
-            Realistic health-insurance claims, each with a rejection letter, policy, discharge summary and itemised hospital bill. Run one, and check that ClaimBack’s verdict matches the stamp on
-            the folder.
+            Realistic health-insurance claims, each with a rejection letter, policy, discharge summary and itemised
+            hospital bill. Run one, and check that ClaimBack’s verdict matches the stamp on the folder.
           </p>
           <ol className="tk2-steps">
             {STEPS.map((s, i) => (
@@ -71,7 +66,11 @@ export default function TestKitPage() {
         <aside className="tk2-board" aria-label="Test results">
           <div className="tk2-stack" aria-hidden="true">
             {["Bill", "Discharge", "Policy", "Letter"].map((t, i) => (
-              <span key={t} className="tk2-sheet" style={{ ["--r" as string]: `${(i - 1.5) * 6}deg`, ["--x" as string]: `${(i - 1.5) * 18}px` }}>
+              <span
+                key={t}
+                className="tk2-sheet"
+                style={{ ["--r" as string]: `${(i - 1.5) * 6}deg`, ["--x" as string]: `${(i - 1.5) * 18}px` }}
+              >
                 <em>{t}</em>
                 <i />
                 <i />
@@ -88,20 +87,22 @@ export default function TestKitPage() {
           <ul className="tk2-split">
             <li>
               <i className="sw-s" />
-              Strong <b>{tally("strong")}</b>
+              {VERDICT_SHORT.strong} <b>{tally("strong")}</b>
             </li>
             <li>
               <i className="sw-w" />
-              Worth appealing <b>{tally("worth")}</b>
+              {VERDICT_SHORT.worth} <b>{tally("worth")}</b>
             </li>
             <li>
               <i className="sw-v" />
-              Looks valid <b>{tally("valid")}</b>
+              {VERDICT_SHORT.valid} <b>{tally("valid")}</b>
             </li>
           </ul>
           <p className="tk2-safe">
             <Ic d={P.shield} className="ic ic-sm" />
-            Made-up people and insurer. Complaints on these cases are never emailed to a real office. These exact files reuse an earlier live Gemini reading, so judging never waits on the AI quota; the rules and verdict always run live.
+            Made-up people and insurer. Complaints on these cases are never emailed to a real office. These exact files
+            reuse an earlier live Gemini reading, so judging never waits on the AI quota; the rules and verdict always
+            run live.
           </p>
         </aside>
       </section>
@@ -117,8 +118,10 @@ export default function TestKitPage() {
             The same six cases run end to end against the live site.
           </h2>
           <p className="muted">
-            The runner signs in anonymously, uploads the four PDFs, streams the analysis, reads the result, and files two complaints (which stay in demo mode). Expected results are in{" "}
-            <a href={`${KIT_DIR}/manifest.json`}>manifest.json</a>; the PDFs are generated from <code>lib/testkit.ts</code>.
+            The runner signs in anonymously, uploads the four PDFs, streams the analysis, reads the result, and files
+            two complaints (which stay in demo mode). Expected results are in{" "}
+            <a href={`${KIT_DIR}/manifest.json`}>manifest.json</a>; the PDFs are generated from{" "}
+            <code>lib/fixtures/testkit.ts</code>.
           </p>
           <Link className="btn btn-secondary btn-sm" href="/about">
             How ClaimBack decides <Ic d={P.arrow} />
@@ -127,18 +130,20 @@ export default function TestKitPage() {
         <pre className="tk2-term" aria-label="Test run output" tabIndex={0}>
           <span className="t-dim">$ npm run test:kit</span>
           {"\n"}
-          <span className="t-dim">Running 6 test-kit case(s) against https://claimback-plum.vercel.app</span>
+          <span className="t-dim">Running {RUN.length} test-kit case(s) against https://claimback-plum.vercel.app</span>
           {"\n\n"}
-          {RUN.map(([id, v, f]) => (
-            <span key={id}>
-              <span className="t-ok">PASS</span> {id} verdict={v}
+          {RUN.map((r) => (
+            <span key={r.id}>
+              <span className="t-ok">PASS</span> {r.id} verdict={r.verdict}
               {"\n"}
-              <span className="t-dim"> findings: {f}</span>
+              <span className="t-dim"> rules: {r.rules}</span>
               {"\n"}
             </span>
           ))}
           {"\n"}
-          <span className="t-ok">6/6 passed</span>
+          <span className="t-ok">
+            {RUN.length}/{RUN.length} passed
+          </span>
         </pre>
       </section>
     </div>

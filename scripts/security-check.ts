@@ -8,67 +8,93 @@
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
-import { createClient, type Session } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { anonymousSession, ANON, authCookie, BASE, SB_URL } from "./lib/session";
 
-const BASE = (process.env.BASE_URL ?? "https://claimback-plum.vercel.app").replace(/\/$/, "");
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const KEY = `sb-${new URL(SB_URL).hostname.split(".")[0]}-auth-token`;
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+const OVERSIZED_BODY_BYTES = 2_000_000;
 
-const cookie = (s: Session) => `${KEY}=base64-${Buffer.from(JSON.stringify(s)).toString("base64url")}`;
+let passed = 0;
 let failed = 0;
 const check = (name: string, ok: boolean, detail = "") => {
-  if (!ok) failed++;
+  if (ok) passed++;
+  else failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 };
 
-async function anonUser() {
-  const sb = createClient(SB_URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await sb.auth.signInAnonymously();
-  if (error || !data.session) throw new Error(`anon sign-in: ${error?.message}`);
-  // A client that acts as this user against Supabase directly (RLS applies).
-  const asUser = createClient(SB_URL, ANON, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${data.session.access_token}` } } });
-  return { session: data.session, sb: asUser, headers: { cookie: cookie(data.session), origin: BASE } };
+type User = { sb: SupabaseClient; headers: { cookie: string; origin: string } };
+
+/** An anonymous visitor, with a Supabase client acting as them (so row-level security applies). */
+async function anonUser(): Promise<User> {
+  const session = await anonymousSession();
+  const sb = createClient(SB_URL, ANON, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: `Bearer ${session.access_token}` } },
+  });
+  return { sb, headers: { cookie: authCookie(session), origin: BASE } };
 }
 
-async function main() {
-  console.log(`Security checks against ${BASE}\n`);
-  const A = await anonUser();
-  const B = await anonUser();
-
-  // A creates a case and uploads one file.
+/** User A creates a case and uploads one file. Returns the case id and the file's storage path. */
+async function createCaseAs(A: User): Promise<{ id: string; path: string }> {
   const res = await fetch(`${BASE}/api/cases`, {
     method: "POST",
     headers: { ...A.headers, "content-type": "application/json" },
-    body: JSON.stringify({ language: "en", files: [{ kind: "letter", name: "letter.pdf", type: "application/pdf", size: PDF.length }] }),
+    body: JSON.stringify({
+      language: "en",
+      files: [{ kind: "letter", name: "letter.pdf", type: "application/pdf", size: PDF.length }],
+    }),
   });
   check("user A can create a case", res.ok, String(res.status));
-  const { id, uploads } = (await res.json()) as { id: string; uploads: { signedUrl: string; path?: string }[] };
+  const { id, uploads } = (await res.json()) as { id: string; uploads: { signedUrl: string }[] };
   const form = new FormData();
   form.append("", new Blob([new Uint8Array(PDF)], { type: "application/pdf" }), "letter.pdf");
   const put = await fetch(uploads[0].signedUrl, { method: "PUT", body: form });
   check("user A can upload to its own signed URL", put.ok, String(put.status));
-  const path = `${id}/letter__letter.pdf`;
+  return { id, path: `${id}/letter__letter.pdf` };
+}
 
-  // ---- data isolation: B must not see or touch A's case ----
-  const get = async (h: Record<string, string>, p = "") => (await fetch(`${BASE}/api/cases/${id}${p}`, { headers: h })).status;
+/** Through the API, user B must not see or change A's case. */
+async function apiIsolation(A: User, B: User, id: string) {
+  const get = async (h: Record<string, string>) => (await fetch(`${BASE}/api/cases/${id}`, { headers: h })).status;
   check("A can read its own case", (await get(A.headers)) === 200);
   check("B cannot read A's case (API)", (await get(B.headers)) === 404);
   check("a visitor with no session cannot read A's case", (await get({})) === 404);
   const bPost = async (p: string, body: unknown) =>
-    (await fetch(`${BASE}/api/cases/${id}${p}`, { method: "POST", headers: { ...B.headers, "content-type": "application/json" }, body: JSON.stringify(body) })).status;
-  check("B cannot add events to A's case", (await bPost("/events", { type: "sent_to_company", happened_on: "2026-12-01" })) === 404);
-  check("B cannot ask questions about A's case", [403, 404, 409].includes(await bPost("/ask", { question: "what is covered?", lang: "en" })));
+    (
+      await fetch(`${BASE}/api/cases/${id}${p}`, {
+        method: "POST",
+        headers: { ...B.headers, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      })
+    ).status;
+  check(
+    "B cannot add events to A's case",
+    (await bPost("/events", { type: "sent_to_company", happened_on: "2026-12-01" })) === 404,
+  );
+  check(
+    "B cannot ask questions about A's case",
+    [403, 404, 409].includes(await bPost("/ask", { question: "what is covered?", lang: "en" })),
+  );
   check("B cannot start A's analysis", [403, 404].includes(await bPost("/analyze", {})));
-  const cform = new FormData();
-  cform.set("payload", JSON.stringify({ level: "bima_bharosa", name: "Mallory", email: "m@example.com", body: "x".repeat(100), consent: true }));
-  const comp = await fetch(`${BASE}/api/cases/${id}/complaint`, { method: "POST", headers: B.headers, body: cform });
+  const form = new FormData();
+  form.set(
+    "payload",
+    JSON.stringify({
+      level: "bima_bharosa",
+      name: "Mallory",
+      email: "m@example.com",
+      body: "x".repeat(100),
+      consent: true,
+    }),
+  );
+  const comp = await fetch(`${BASE}/api/cases/${id}/complaint`, { method: "POST", headers: B.headers, body: form });
   check("B cannot file a complaint on A's case", comp.status === 404, String(comp.status));
   const del = await fetch(`${BASE}/api/cases/${id}`, { method: "DELETE", headers: B.headers });
   check("B cannot delete A's case", del.status === 404, String(del.status));
+}
 
-  // ---- row-level security, straight to Supabase as B ----
+/** Straight to Postgres as B: row-level security must hide A's rows, complaints and counters. */
+async function rowLevelSecurity(A: User, B: User, id: string) {
   const { data: rows } = await B.sb.from("cases").select("id").eq("id", id);
   check("RLS: B sees 0 rows of A's case in Postgres", (rows ?? []).length === 0);
   const { data: allRows } = await B.sb.from("cases").select("id").eq("is_sample", false);
@@ -80,49 +106,90 @@ async function main() {
   check("RLS: B cannot read complaints", (comps ?? []).length === 0);
   const { data: rl } = await B.sb.from("rate_limits").select("*");
   check("RLS: rate-limit counters are not readable", (rl ?? []).length === 0);
+}
 
-  // ---- private storage ----
+/** Uploads are private: B can't download or list them, and there is no public URL. */
+async function privateStorage(B: User, id: string, path: string) {
   const { data: dl } = await B.sb.storage.from("uploads").download(path);
   check("storage: B cannot download A's file", !dl);
   const { data: listing } = await B.sb.storage.from("uploads").list(id);
   check("storage: B cannot list A's folder", (listing ?? []).length === 0);
   const pub = await fetch(`${SB_URL}/storage/v1/object/public/uploads/${path}`);
   check("storage: no public URL for uploads", pub.status >= 400, String(pub.status));
+}
 
-  // ---- CSRF, gateway, admin ----
-  const csrf = await fetch(`${BASE}/api/cases/${id}`, { method: "DELETE", headers: { cookie: A.headers.cookie, origin: "https://evil.example" } });
+/** Cross-site requests, the API gateway's rules, the admin area and the cron job. */
+async function gatewayAndAdmin(A: User, id: string) {
+  const csrf = await fetch(`${BASE}/api/cases/${id}`, {
+    method: "DELETE",
+    headers: { cookie: A.headers.cookie, origin: "https://evil.example" },
+  });
   check("CSRF: a cross-origin delete is refused", csrf.status === 403, String(csrf.status));
   check("gateway: wrong method → 405", (await fetch(`${BASE}/api/health`, { method: "PUT" })).status === 405);
   check("gateway: unknown API route → 404", (await fetch(`${BASE}/api/../../etc/passwd`)).status >= 400);
-  const big = await fetch(`${BASE}/api/cases`, { method: "POST", headers: { ...A.headers, "content-type": "application/json", "content-length": String(2_000_000) }, body: "x".repeat(2_000_000) });
+  const big = await fetch(`${BASE}/api/cases`, {
+    method: "POST",
+    headers: { ...A.headers, "content-type": "application/json", "content-length": String(OVERSIZED_BODY_BYTES) },
+    body: "x".repeat(OVERSIZED_BODY_BYTES),
+  });
   check("gateway: oversized body → 413", big.status === 413, String(big.status));
-  check("gateway: malformed id → 404", (await fetch(`${BASE}/api/cases/1' OR '1'='1`, { headers: A.headers })).status === 404);
+  check(
+    "gateway: malformed id → 404",
+    (await fetch(`${BASE}/api/cases/1' OR '1'='1`, { headers: A.headers })).status === 404,
+  );
   const adminPage = await fetch(`${BASE}/admin`, { redirect: "manual" });
   check("admin: dashboard redirects without a session", [307, 308].includes(adminPage.status));
-  const wrong = await fetch(`${BASE}/api/admin/login`, { method: "POST", headers: { origin: BASE, "content-type": "application/json" }, body: JSON.stringify({ password: "guess-1234567" }) });
+  const wrong = await fetch(`${BASE}/api/admin/login`, {
+    method: "POST",
+    headers: { origin: BASE, "content-type": "application/json" },
+    body: JSON.stringify({ password: "guess-1234567" }),
+  });
   check("admin: wrong password → 401", wrong.status === 401);
-  const forged = await fetch(`${BASE}/admin`, { headers: { cookie: "cb_admin=9999999999999.forged" }, redirect: "manual" });
+  const forged = await fetch(`${BASE}/admin`, {
+    headers: { cookie: "cb_admin=9999999999999.forged" },
+    redirect: "manual",
+  });
   check("admin: a forged session cookie is rejected", [307, 308].includes(forged.status));
   const cron = await fetch(`${BASE}/api/cron/cleanup`);
   check("cron: cleanup needs the secret", cron.status === 401);
+}
 
-  // ---- headers ----
+/** Browser-facing security headers, and no caching of private API answers. */
+async function securityHeaders(A: User, id: string) {
   const h = (await fetch(`${BASE}/`)).headers;
-  check("headers: Content-Security-Policy", /default-src 'self'/.test(h.get("content-security-policy") ?? ""));
-  check("headers: frame-ancestors 'none' and X-Frame-Options DENY", /frame-ancestors 'none'/.test(h.get("content-security-policy") ?? "") && h.get("x-frame-options") === "DENY");
+  const csp = h.get("content-security-policy") ?? "";
+  check("headers: Content-Security-Policy", /default-src 'self'/.test(csp));
+  check(
+    "headers: frame-ancestors 'none' and X-Frame-Options DENY",
+    /frame-ancestors 'none'/.test(csp) && h.get("x-frame-options") === "DENY",
+  );
   check("headers: HSTS", /max-age=\d+/.test(h.get("strict-transport-security") ?? "") || !BASE.startsWith("https"));
   check("headers: nosniff", h.get("x-content-type-options") === "nosniff");
   check("headers: no X-Powered-By", !h.get("x-powered-by"));
   const api = (await fetch(`${BASE}/api/cases/${id}`, { headers: A.headers })).headers;
   check("headers: private API responses are no-store", /no-store/.test(api.get("cache-control") ?? ""));
+}
 
-  // ---- clean up ----
+/** A deletes the case; its files must be gone too. */
+async function cleanUp(A: User, id: string) {
   const own = await fetch(`${BASE}/api/cases/${id}`, { method: "DELETE", headers: A.headers });
   check("A can delete its own case (and its files)", own.ok, String(own.status));
   const { data: gone } = await A.sb.storage.from("uploads").list(id);
   check("deleting a case removes its files", (gone ?? []).length === 0);
+}
 
-  console.log(`\n${failed ? `${failed} check(s) FAILED` : "All checks passed"}`);
+async function main() {
+  console.log(`Security checks against ${BASE}\n`);
+  const A = await anonUser();
+  const B = await anonUser();
+  const { id, path } = await createCaseAs(A);
+  await apiIsolation(A, B, id);
+  await rowLevelSecurity(A, B, id);
+  await privateStorage(B, id, path);
+  await gatewayAndAdmin(A, id);
+  await securityHeaders(A, id);
+  await cleanUp(A, id);
+  console.log(`\n${passed}/${passed + failed} checks passed${failed ? ` — ${failed} FAILED` : ""}`);
   process.exit(failed ? 1 : 0);
 }
 

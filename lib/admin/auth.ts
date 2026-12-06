@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { env } from "@/lib/infra/env";
 
 /**
  * Admin sign-in: one password from the server environment (ADMIN_PASSWORD), never stored in the database
@@ -10,11 +11,11 @@ import { cookies } from "next/headers";
 export const ADMIN_COOKIE = "cb_admin";
 const TTL_MS = 12 * 60 * 60 * 1000;
 
-export const adminEnabled = () => (process.env.ADMIN_PASSWORD ?? "").length >= 12;
+export const adminEnabled = () => (env().ADMIN_PASSWORD ?? "").length >= 12;
 
 function key(): Buffer {
   return createHmac("sha256", "claimback-admin-v1")
-    .update(`${process.env.ADMIN_PASSWORD ?? ""}:${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`)
+    .update(`${env().ADMIN_PASSWORD ?? ""}:${env().SUPABASE_SERVICE_ROLE_KEY ?? ""}`)
     .digest();
 }
 const sign = (exp: number) => createHmac("sha256", key()).update(`admin:${exp}`).digest("base64url");
@@ -26,7 +27,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export function checkPassword(input: string): boolean {
-  return adminEnabled() && safeEqual(input, process.env.ADMIN_PASSWORD!);
+  return adminEnabled() && safeEqual(input, env().ADMIN_PASSWORD ?? "");
 }
 
 export function newSession(now = Date.now()) {

@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Ic, P } from "@/components/ui/icons";
+import { Ic, P } from "@/components/ui/Icons";
+import { inr } from "@/lib/format";
+import { VERDICT_SHORT } from "@/lib/content/labels";
+import { dict } from "@/lib/i18n/dict";
 
 export type KitCard = {
   id: string;
@@ -16,16 +19,15 @@ export type KitCard = {
   docs: { kind: "letter" | "policy" | "discharge" | "bill"; file: string }[];
 };
 
-const VERDICT = { strong: "Strong case", worth: "Worth appealing", valid: "Looks valid" } as const;
+/** The test kit is in English: verdict names come from the English dictionary. */
+const VERDICT = dict("en").common.verdictShort;
 const KIND = { letter: "Letter", policy: "Policy", discharge: "Discharge", bill: "Bill" } as const;
 const FILTERS = [
   { id: "all", label: "All cases" },
-  { id: "strong", label: "Strong" },
-  { id: "worth", label: "Worth appealing" },
-  { id: "valid", label: "Looks valid" },
+  { id: "strong", label: VERDICT_SHORT.strong },
+  { id: "worth", label: VERDICT_SHORT.worth },
+  { id: "valid", label: VERDICT_SHORT.valid },
 ] as const;
-
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** The six claim files as "case folders", filterable by expected verdict, each runnable in one click. */
 export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
@@ -37,7 +39,14 @@ export function KitBrowser({ cases, dir }: { cases: KitCard[]; dir: string }) {
     <div className="kb">
       <div className="kb-tabs" role="tablist" aria-label="Filter by expected verdict">
         {FILTERS.map((f) => (
-          <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={`kb-tab ${filter === f.id ? "on" : ""}`} onClick={() => setFilter(f.id)}>
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={filter === f.id}
+            className={`kb-tab ${filter === f.id ? "on" : ""}`}
+            onClick={() => setFilter(f.id)}
+          >
             {f.label}
             <span className="kb-count">{count(f.id)}</span>
           </button>

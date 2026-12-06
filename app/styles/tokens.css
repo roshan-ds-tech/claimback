@@ -1,0 +1,158 @@
+/* Design tokens (colours, type, spacing, radii, shadows, motion). Tailwind reads them through @theme inline,
+   so `bg-surface`, `text-muted`, `rounded-lg` etc. resolve to the same CSS variables. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-band: var(--band);
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-small: 16px;
+  --text-small--line-height: 24px;
+  --text-body: 18px;
+  --text-body--line-height: 29px;
+  --text-lead: 20px;
+  --text-lead--line-height: 31px;
+  --text-h4: 21px;
+  --text-h4--line-height: 26px;
+  --text-h3: 26px;
+  --text-h3--line-height: 31px;
+  --text-h2: 48px;
+  --text-h2--line-height: 52px;
+  --text-display: 74px;
+  --text-display--line-height: 76px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ClaimBack design tokens + shared component styles
+   Maps 1:1 to the Tailwind theme. */
+
+:root {
+  /* light (default): white page, cream cards */
+  --bg: #ffffff;
+  --surface: #faf7f0;
+  --surface-2: #f2ede2;
+  --line: #ece6da;
+  --line-strong: #d6cebf;
+  --field: #ffffff;
+  --text: #0b0b0b;
+  --muted: #5e5e62;
+  --accent: #f5b700;
+  --accent-hover: #e5aa00;
+  --accent-ink: #1a1400;
+  --accent-soft: rgba(245, 183, 0, 0.14);
+  --hl: rgba(245, 183, 0, 0.42);
+  --band: #0b0b0b;
+  --band-text: #f6f2e7;
+  --band-muted: #a8a8ac;
+  --paper: #ffffff;
+  --paper-bar: #efebe3;
+  --shadow-1: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-2: 0 1px 2px rgba(18, 18, 18, 0.04), 0 18px 40px -22px rgba(18, 18, 18, 0.2);
+  --shadow-3: 0 2px 4px rgba(18, 18, 18, 0.05), 0 32px 64px -28px rgba(18, 18, 18, 0.3);
+  --overlay: rgba(18, 18, 18, 0.48);
+
+  --font-display: var(--f-bricolage), "Bricolage Grotesque", var(--f-deva), var(--f-kannada), system-ui, sans-serif;
+  --font-body: var(--f-atkinson-next), var(--f-atkinson), var(--f-deva), var(--f-kannada), system-ui, sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --d-fast: 200ms;
+  --d-base: 320ms;
+  --d-slow: 480ms;
+  --d-xslow: 600ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1d1d1d;
+  --line: #272727;
+  --field: #111111;
+  --line-strong: #3a3a3a;
+  --text: #f6f2e7;
+  --muted: #a6a6a6;
+  --accent: #ffc83d;
+  --accent-hover: #ffd466;
+  --accent-ink: #1a1400;
+  --accent-soft: rgba(255, 200, 61, 0.12);
+  --hl: rgba(255, 200, 61, 0.3);
+  --band: #141414;
+  --band-text: #f6f2e7;
+  --band-muted: #a6a6a6;
+  --paper: #181818;
+  --paper-bar: #2a2a2a;
+  --shadow-1: 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-2: 0 20px 48px -24px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 32px 72px -28px rgba(0, 0, 0, 0.8);
+  --overlay: rgba(0, 0, 0, 0.66);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+  margin: 0;
+  color: var(--text);
+  font-variation-settings: "opsz" 72;
+}
+p,
+ul,
+ol,
+blockquote,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--accent);
+}
+[lang="hi"] {
+  --font-display: var(--f-deva-d), var(--f-deva), system-ui, sans-serif;
+  --font-body: var(--f-deva), system-ui, sans-serif;
+}
+[lang="kn"] {
+  --font-display: var(--f-kannada-d), var(--f-kannada), system-ui, sans-serif;
+  --font-body: var(--f-kannada), system-ui, sans-serif;
+}

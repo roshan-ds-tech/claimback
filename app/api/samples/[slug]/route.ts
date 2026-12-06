@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { err } from "@/lib/api";
-import { namedCache } from "@/lib/cache";
-import { ENGINE_VERSION } from "@/lib/env";
+import { err } from "@/lib/infra/api";
+import { namedCache } from "@/lib/infra/cache";
+import { ENGINE_VERSION } from "@/lib/infra/env";
 import { isLang } from "@/lib/i18n/dict";
-import { getSample, sampleView } from "@/lib/samples";
+import { getSample, sampleView } from "@/lib/fixtures/samples";
 
 /** Sample views only change when the engine changes, so they are computed once per instance and language. */
 const views = namedCache<{ body: string; etag: string }>("sample-views", 32, 24 * 60 * 60_000);

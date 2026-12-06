@@ -1,0 +1,418 @@
+/* =====================  Result page: compact, calm sizing  ===================== */
+.rv-head {
+  padding: 20px 0 32px;
+}
+.rv-crumbs {
+  margin-bottom: 24px;
+}
+.rv-hero {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 40px;
+  align-items: center;
+}
+.rv-hero .stack-24 {
+  gap: 16px;
+}
+.rv-title {
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  max-width: 26ch;
+}
+[lang="kn"] .rv-title,
+[lang="hi"] .rv-title {
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+.rv-receipt {
+  padding: 16px 18px;
+  gap: 8px;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.rv-row {
+  font-size: 14px;
+}
+.rv-row .num {
+  font-size: 18px;
+}
+.rv-total {
+  padding-top: 8px;
+}
+.rv-total .num {
+  font-size: 24px;
+}
+.rv-receipt .rbar {
+  height: 8px;
+}
+.rv-pct {
+  font-size: 11px;
+}
+
+.rv-body {
+  max-width: 1120px;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 48px;
+  padding-bottom: 88px;
+}
+.rsec {
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding: 28px 0;
+}
+.rsec-n {
+  font-size: 12px;
+  padding-top: 5px;
+}
+.rsec .stack-16,
+.rsec .stack-24 {
+  gap: 12px;
+}
+.rsec-h {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+[lang="kn"] .rsec-h,
+[lang="hi"] .rsec-h {
+  font-size: 18px;
+}
+.rv-meaning {
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 58ch;
+}
+.rv-reasons {
+  gap: 20px;
+}
+.rv-reason {
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+}
+.rv-reason .stack-12 {
+  gap: 4px;
+}
+.rv-rn {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+.rv-rt {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.rv-reason .muted {
+  font-size: 15px !important;
+  line-height: 1.55;
+}
+.rv-proof-btn {
+  min-height: 34px;
+  font-size: 14px;
+}
+.rv-quote {
+  padding: 12px 14px;
+  gap: 8px;
+}
+.rv-quote p {
+  font-size: 15px;
+}
+.rv-see {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.term-chip {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.rv-term {
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+.rsec-flat {
+  padding: 20px 0 4px;
+}
+.rv-next {
+  border-radius: 22px;
+  padding: clamp(18px, 2.6vw, 28px);
+  gap: 18px;
+}
+.rv-kicker {
+  font-size: 11px;
+}
+.rv-next-h {
+  font-size: clamp(20px, 1.9vw, 24px);
+}
+.rv-next-sub {
+  font-size: 15px;
+}
+.rv-paper {
+  border-radius: 16px;
+  padding: 16px;
+  gap: 12px;
+}
+.rv-paper .field label {
+  font-size: 14px;
+}
+.rv-paper .letter-box {
+  min-height: 220px;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 16px;
+}
+.rv-paper .help,
+.rv-paper .small {
+  font-size: 14px;
+}
+.rv-opts {
+  padding-bottom: 10px;
+}
+.rv-sent p:first-child {
+  font-size: 16px;
+}
+.rv-track {
+  gap: 14px;
+  padding-top: 16px;
+}
+.rv-steps li {
+  padding-bottom: 12px;
+}
+.rv-steps li p {
+  font-size: 15px;
+}
+.rv-valid li .small {
+  font-size: 14px;
+}
+
+.rv-fold > summary {
+  min-height: 48px;
+}
+.rv-lt {
+  font-size: 16px;
+}
+.rv-ladder li .small,
+.rv-docs .small {
+  font-size: 14px;
+}
+.check-row {
+  min-height: 40px;
+  padding: 8px 0;
+}
+.rv-disc {
+  padding-top: 20px;
+  font-size: 14px;
+}
+
+.rv-aside {
+  padding-top: 28px;
+  gap: 14px;
+  top: 92px;
+}
+.rv-file {
+  padding: 16px 18px;
+  gap: 14px;
+  border-radius: 18px;
+}
+.rv-file dl {
+  gap: 10px;
+}
+.rv-file dt {
+  font-size: 12px;
+}
+.rv-file dd {
+  font-size: 15px;
+}
+.rv-files li {
+  font-size: 13px;
+}
+.rv-help {
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 14px;
+}
+
+@media (max-width: 1024px) {
+  .rv-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .rv-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  .rsec {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0;
+    gap: 4px;
+  }
+  .rv-title {
+    font-size: 26px;
+  }
+  .rv-next {
+    margin: 0;
+  }
+}
+.rv-head .wrap {
+  max-width: 1120px;
+}
+.rv-proof-btn {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rv-proof-btn .u {
+  white-space: nowrap;
+}
+
+/* Result page: sticky "at a glance" bar with section jump links */
+.rv-jump {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.rv-jump-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.rv-jump-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  min-width: 0;
+}
+.rv-jump-next > span:not(.chip):not(.rv-jump-dot) {
+  color: var(--muted);
+}
+.rv-jump-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.rv-jump-dot.v-strong {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.rv-jump-dot.v-worth {
+  background: var(--text);
+}
+.rv-jump-links {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rv-jump-links::-webkit-scrollbar {
+  display: none;
+}
+.rv-jump-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease);
+}
+.rv-jump-links a .mono {
+  font-size: 11.5px;
+}
+.rv-jump-links a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.rv-jump-links a.on {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.rsec,
+#sec-next {
+  scroll-margin-top: 140px;
+}
+@media (max-width: 760px) {
+  .rv-jump-next {
+    font-size: 14px;
+  }
+  .rv-jump-links {
+    width: 100%;
+  }
+}
+
+/* Result page pieces */
+.rv-back-ic {
+  display: grid;
+  transform: rotate(180deg);
+}
+.rv-body-text {
+  font-size: 17px;
+}
+.rv-quote-line {
+  font-size: 18px;
+  line-height: 1.7;
+  font-weight: 600;
+}
+.rv-terms {
+  padding-top: 4px;
+}
+.rv-field-level {
+  min-width: 200px;
+}
+.rv-field-lang {
+  min-width: 140px;
+}
+.rv-track-h {
+  font-weight: 700;
+  font-size: 19px;
+}
+.rv-fold-sum {
+  padding: 4px 0;
+}
+.rv-ladder-foot {
+  padding-bottom: 8px;
+}
+.rv-aside-kicker {
+  color: var(--muted);
+}
+.rv-deleted {
+  gap: 6px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.pv-head {
+  padding: 18px 20px 18px 28px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.pv-body {
+  padding: 28px;
+  background: var(--surface-2);
+}
+.pv-paper {
+  box-shadow: var(--shadow-2);
+  gap: 16px;
+}
+.pv-foot {
+  padding: 16px 28px;
+}

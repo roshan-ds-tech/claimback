@@ -1,35 +1,35 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
-import type { Lang } from "../types";
+import { useStoredString } from "@/components/hooks/useBrowser";
+import type { Lang } from "@/lib/types";
 import { LANG_COOKIE, dict, isLang, type Dict } from "./dict";
 
 type Ctx = { lang: Lang; d: Dict; setLang: (l: Lang) => void };
 const I18n = createContext<Ctx>({ lang: "en", d: dict("en"), setLang: () => {} });
 
+/**
+ * The page language: the one just picked, else the one saved in this browser (it wins over the cookie, e.g. after
+ * cookies were cleared), else the server's (from the cookie).
+ */
 export function I18nProvider({ initial, children }: { initial: Lang; children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(initial);
   const router = useRouter();
+  const [saved, save] = useStoredString(LANG_COOKIE);
+  const [picked, setPicked] = useState<Lang | null>(null);
+  const lang = picked ?? (isLang(saved) ? saved : initial);
+
+  // When it differs from what the server rendered: update <html lang>, the cookie, and re-render server components.
+  useEffect(() => {
+    if (lang === initial) return;
+    document.documentElement.lang = lang;
+    document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }, [lang, initial, router]);
 
   const setLang = (l: Lang) => {
-    setLangState(l);
-    document.documentElement.lang = l;
-    document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-    try {
-      localStorage.setItem(LANG_COOKIE, l);
-    } catch {}
-    router.refresh(); // re-render server components in the new language
+    setPicked(l);
+    save(l);
   };
-
-  // A choice saved in this browser wins over the cookie (e.g. after cookies were cleared).
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LANG_COOKIE);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from browser storage once on mount
-      if (isLang(saved) && saved !== initial) setLang(saved);
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount; later changes come from setLang
-  }, []);
 
   return <I18n.Provider value={{ lang, d: dict(lang), setLang }}>{children}</I18n.Provider>;
 }

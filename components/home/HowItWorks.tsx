@@ -1,11 +1,11 @@
 "use client";
 import { motion, useInView, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Accent } from "@/components/ui/Accent";
-import { Ic, P, VerdictBadge } from "@/components/ui/icons";
+import { Ic, P, VerdictBadge } from "@/components/ui/Icons";
 import { useI18n } from "@/lib/i18n/client";
-
-const ease = [0.22, 1, 0.36, 1] as const;
+import { EASE_OUT } from "@/components/ui/motion";
+import { SectionHead } from "./SectionHead";
+import { TypingLines } from "@/components/ui/TypingLines";
 
 /** Replays a demo every `ms` while it is on screen; under reduced motion it shows the final frame once. */
 function useLoop(ms: number) {
@@ -13,10 +13,14 @@ function useLoop(ms: number) {
   const inView = useInView(ref, { amount: 0.5 });
   const reduce = useReducedMotion();
   const [run, setRun] = useState(0);
+  // Restart the demo each time it comes into view (state adjusted during render, as React recommends).
+  const [wasInView, setWasInView] = useState(false);
+  if (inView !== wasInView) {
+    setWasInView(inView);
+    if (inView && !reduce) setRun((r) => r + 1);
+  }
   useEffect(() => {
     if (!inView || reduce) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- restart the demo each time it comes into view
-    setRun((r) => r + 1);
     const t = setInterval(() => setRun((r) => r + 1), ms);
     return () => clearInterval(t);
   }, [inView, reduce, ms]);
@@ -30,22 +34,45 @@ function UploadDemo() {
   return (
     <div ref={ref} className="hdemo">
       <div key={run} className="drop">
-        <motion.div className="drop-doc" initial={reduce ? false : { y: -60, opacity: 0, rotate: -8 }} animate={{ y: 0, opacity: 1, rotate: -3 }} transition={{ duration: 0.6, ease, delay: 0.2 }}>
-          <div className="bars"><span style={{ width: "70%", height: 6 }} /><span style={{ width: "90%", height: 6 }} /><span style={{ width: "55%", height: 6 }} /></div>
+        <motion.div
+          className="drop-doc"
+          initial={reduce ? false : { y: -60, opacity: 0, rotate: -8 }}
+          animate={{ y: 0, opacity: 1, rotate: -3 }}
+          transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.2 }}
+        >
+          <div className="bars">
+            <span className="u-w-70pct u-h-6" />
+            <span className="u-w-90pct u-h-6" />
+            <span className="u-w-55pct u-h-6" />
+          </div>
           <span className="drop-hl" />
-          <div className="bars"><span style={{ width: "80%", height: 6 }} /></div>
+          <div className="bars">
+            <span className="u-w-80pct u-h-6" />
+          </div>
         </motion.div>
         <div className="drop-file">
-          <div className="row-between small" style={{ gap: 8 }}>
-            <span className="mono" style={{ fontSize: 13 }}>rejection-letter.jpg</span>
-            <motion.span className="mono" style={{ fontSize: 13 }} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.1 }}>
+          <div className="row-between small u-gap-8">
+            <span className="mono u-fs-13">rejection-letter.jpg</span>
+            <motion.span
+              className="mono u-fs-13"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2.1 }}
+            >
               <Ic d={P.check} className="ic ic-sm" />
             </motion.span>
           </div>
           <div className="progress" aria-hidden="true">
-            <motion.span initial={reduce ? false : { width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.2, ease: "easeInOut", delay: 0.8 }} style={{ display: "block" }} />
+            <motion.span
+              initial={reduce ? false : { width: "0%" }}
+              animate={{ width: "100%" }}
+              transition={{ duration: 1.2, ease: "easeInOut", delay: 0.8 }}
+              className="u-d-block"
+            />
           </div>
-          <p className="label muted" style={{ fontWeight: 500 }}>{d.check.slots[0].tag} · {d.check.privacy.split(".")[0]}.</p>
+          <p className="label muted u-fw-500">
+            {d.check.slots[0].tag} · {d.check.privacy.split(".")[0]}.
+          </p>
         </div>
       </div>
     </div>
@@ -66,18 +93,48 @@ function CheckDemo() {
     <div ref={ref} className="hdemo">
       <div key={run} className="stack-12">
         <div className="mini-letter">
-          {!reduce && <motion.span className="mini-scan" initial={{ top: "-20%" }} animate={{ top: "110%" }} transition={{ duration: 1.4, ease: "easeInOut" }} />}
-          <div className="bars"><span style={{ width: "86%", height: 6 }} /></div>
-          <p className="small" style={{ lineHeight: 1.5 }} lang="en">
-            …repudiated under <motion.span className="mini-hl" initial={reduce ? false : { backgroundSize: "0% 100%" }} animate={{ backgroundSize: "100% 100%" }} transition={{ duration: 0.6, delay: 1.1 }}>Clause 4.1</motion.span> for non-disclosure…
+          {!reduce && (
+            <motion.span
+              className="mini-scan"
+              initial={{ top: "-20%" }}
+              animate={{ top: "110%" }}
+              transition={{ duration: 1.4, ease: "easeInOut" }}
+            />
+          )}
+          <div className="bars">
+            <span className="u-w-86pct u-h-6" />
+          </div>
+          <p className="small u-lh-1-5" lang="en">
+            …repudiated under{" "}
+            <motion.span
+              className="mini-hl"
+              initial={reduce ? false : { backgroundSize: "0% 100%" }}
+              animate={{ backgroundSize: "100% 100%" }}
+              transition={{ duration: 0.6, delay: 1.1 }}
+            >
+              Clause 4.1
+            </motion.span>{" "}
+            for non-disclosure…
           </p>
-          <div className="bars"><span style={{ width: "64%", height: 6 }} /></div>
+          <div className="bars">
+            <span className="u-w-64pct u-h-6" />
+          </div>
         </div>
         <ul className="stack-8">
           {rows.map(([k, v], i) => (
-            <motion.li key={k} className="tick-row" initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease, delay: 1.6 + i * 0.45 }}>
-              <span className="tick"><Ic d={P.check} className="ic ic-sm" /></span>
-              <span className="small"><b>{k}</b> {v}</span>
+            <motion.li
+              key={k}
+              className="tick-row"
+              initial={reduce ? false : { opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, ease: EASE_OUT, delay: 1.6 + i * 0.45 }}
+            >
+              <span className="tick">
+                <Ic d={P.check} className="ic ic-sm" />
+              </span>
+              <span className="small">
+                <b>{k}</b> {v}
+              </span>
             </motion.li>
           ))}
         </ul>
@@ -94,17 +151,23 @@ function AppealDemo() {
   return (
     <div ref={ref} className="hdemo">
       <div key={run} className="stack-12">
-        <motion.div style={{ alignSelf: "flex-start" }} initial={reduce ? false : { scale: 1.3, rotate: -10, opacity: 0 }} animate={{ scale: 1, rotate: -3, opacity: 1 }} transition={{ duration: 0.45, ease, delay: 0.3 }}>
+        <motion.div
+          className="u-self-flex-start"
+          initial={reduce ? false : { scale: 1.3, rotate: -10, opacity: 0 }}
+          animate={{ scale: 1, rotate: -3, opacity: 1 }}
+          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.3 }}
+        >
           <VerdictBadge v="strong" label={d.common.verdict.strong} />
         </motion.div>
         <div className="mini-letter">
           <p className="label">{t.appeal}</p>
-          <div className="typing">
-            {["62%", "94%", "88%", "70%"].map((w, i) => (
-              <motion.span key={i} style={{ width: w }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45, ease, delay: 0.9 + i * 0.28 }} />
-            ))}
-          </div>
-          <motion.div className="row" style={{ gap: 6, marginTop: 4 }} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 2.2 }}>
+          <TypingLines widths={["62%", "94%", "88%", "70%"]} delay={0.9} step={0.28} duration={0.45} />
+          <motion.div
+            className="row u-gap-6 u-mt-4"
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 2.2 }}
+          >
             <span className="chip chip-yellow">{t.pdf}</span>
             <span className="chip">{t.email}</span>
           </motion.div>
@@ -130,12 +193,9 @@ export function HowItWorks() {
   return (
     <section id="how" className="section" aria-labelledby="how-h">
       <div className="wrap">
-        <div className="row-between" style={{ alignItems: "end", marginBottom: 56 }}>
-          <div className="sec-head" style={{ marginBottom: 0 }}>
-            <p className="eyebrow">{t.eyebrow}</p>
-            <h2 id="how-h" className="h2"><Accent text={t.h2} /></h2>
-          </div>
-          <p className="small muted" style={{ maxWidth: "34ch" }}>{t.lead}</p>
+        <div className="row-between u-items-end u-mb-56">
+          <SectionHead id="how-h" eyebrow={t.eyebrow} title={t.h2} />
+          <p className="small muted u-maxw-34ch">{t.lead}</p>
         </div>
 
         <div className="hrail" aria-hidden="true">
@@ -149,7 +209,7 @@ export function HowItWorks() {
               initial={reduce ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, ease, delay: i * 0.1 }}
+              transition={{ duration: 0.55, ease: EASE_OUT, delay: i * 0.1 }}
             >
               <div className="hstep-top">
                 <span className="hnum">{String(i + 1).padStart(2, "0")}</span>
@@ -158,7 +218,7 @@ export function HowItWorks() {
               {demos[i]}
               <div className="stack-8">
                 <h3 className="hstep-t">{s.title}</h3>
-                <p className="muted" style={{ fontSize: 17, lineHeight: 1.55 }}>{s.body}</p>
+                <p className="muted u-fs-17 u-lh-1-55">{s.body}</p>
               </div>
             </motion.li>
           ))}

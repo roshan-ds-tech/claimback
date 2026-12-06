@@ -1,0 +1,68 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+let reply = "{}";
+vi.mock("@google/genai", () => ({
+  ThinkingLevel: { MINIMAL: "MINIMAL" },
+  GoogleGenAI: class {
+    models = {
+      list: async () => ({ [Symbol.asyncIterator]: async function* () {} }),
+      generateContent: async () => ({ text: reply, usageMetadata: {} }),
+    };
+    files = {};
+  },
+}));
+vi.stubEnv("GEMINI_API_KEY", "test-key-123456");
+
+const { askDocuments } = await import("@/lib/gemini");
+
+const sources = [
+  {
+    id: "policy-p7",
+    label: "Your policy, page 7",
+    text: "4.3 Moratorium period: After completion of sixty continuous months of coverage, no claim shall be contestable on grounds of non-disclosure.",
+  },
+  {
+    id: "letter-p1",
+    label: "Rejection letter, page 1",
+    text: "The claim is repudiated under Clause 4.1 for non-disclosure of pre-existing disease.",
+  },
+];
+
+describe("ask about your policy", () => {
+  it("keeps only quotes that really appear in the cited source", async () => {
+    reply = JSON.stringify({
+      found: true,
+      answer: "After 5 years they can't reject for non-disclosure.",
+      citations: [
+        {
+          source_id: "policy-p7",
+          quote: "After completion of sixty continuous months of coverage, no claim shall be contestable",
+        },
+        { source_id: "policy-p7", quote: "The insurer will always pay every claim" }, // invented: dropped
+        { source_id: "nope", quote: "anything" }, // unknown source: dropped
+      ],
+    });
+    const out = await askDocuments({
+      question: "Can they reject me?",
+      lang: "en",
+      sources,
+      verdict: "strong",
+      findings: [],
+    });
+    expect(out.citations).toHaveLength(1);
+    expect(out.citations[0].label).toBe("Your policy, page 7");
+    expect(out.verified).toBe(true);
+  });
+
+  it("marks an answer unverified when none of its quotes match", async () => {
+    reply = JSON.stringify({
+      found: true,
+      answer: "Yes, it's covered.",
+      citations: [{ source_id: "letter-p1", quote: "fully covered without limits" }],
+    });
+    const out = await askDocuments({ question: "Am I covered?", lang: "en", sources, verdict: "strong", findings: [] });
+    expect(out.citations).toHaveLength(0);
+    expect(out.verified).toBe(false);
+  });
+});

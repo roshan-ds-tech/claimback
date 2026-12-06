@@ -48,7 +48,10 @@ async function main() {
   writeFileSync("public/icon-512.png", await png(rounded, 512));
   // iOS rounds the corners itself, so the touch icon is a full square.
   writeFileSync("public/apple-touch-icon.png", await png(tile(false), 180));
-  writeFileSync("public/favicon.ico", ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(rounded, size) })))));
+  writeFileSync(
+    "public/favicon.ico",
+    ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(rounded, size) })))),
+  );
   console.log("icons written");
 }
 main();

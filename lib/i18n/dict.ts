@@ -1,7 +1,7 @@
 import en from "./en.json";
 import hi from "./hi.json";
 import kn from "./kn.json";
-import type { Lang } from "../types";
+import type { Lang } from "@/lib/types";
 
 export type Dict = typeof en;
 export const LANG_COOKIE = "cb_lang";
@@ -9,7 +9,8 @@ export const LANG_LABEL: Record<Lang, string> = { en: "EN", kn: "ಕನ್ನಡ
 export const SPEECH_LANG: Record<Lang, string> = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
 
 function merge<T>(base: T, over: unknown): T {
-  if (Array.isArray(base)) return (Array.isArray(over) && over.length === base.length ? base.map((b, i) => merge(b, over[i])) : base) as T;
+  if (Array.isArray(base))
+    return (Array.isArray(over) && over.length === base.length ? base.map((b, i) => merge(b, over[i])) : base) as T;
   if (base && typeof base === "object") {
     const o = (over ?? {}) as Record<string, unknown>;
     const out: Record<string, unknown> = {};

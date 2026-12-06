@@ -12,7 +12,7 @@ export default defineConfig({
       provider: "v8",
       include: ["lib/**"],
       reporter: ["text-summary", "text", "html"],
-      thresholds: { statements: 70, branches: 58, functions: 63, lines: 73 },
+      thresholds: { statements: 80, branches: 68, functions: 76, lines: 82 },
     },
   },
 });

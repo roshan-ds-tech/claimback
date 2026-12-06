@@ -1,0 +1,203 @@
+/* ================= App shell: page colours, Indic typography and layout fixes shared by every page ================= */
+html {
+  background: var(--bg);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: clip;
+}
+@media (max-width: 760px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+/* Indic scripts: 10% more line height, no negative letter-spacing. */
+[lang="kn"],
+[lang="hi"] {
+  line-height: 1.76;
+}
+[lang="kn"] h1,
+[lang="kn"] h2,
+[lang="kn"] h3,
+[lang="kn"] h4,
+[lang="kn"] .display,
+[lang="kn"] .num,
+[lang="hi"] h1,
+[lang="hi"] h2,
+[lang="hi"] h3,
+[lang="hi"] h4,
+[lang="hi"] .display,
+[lang="hi"] .num {
+  letter-spacing: 0;
+}
+[lang="kn"] h1,
+[lang="kn"] h2,
+[lang="kn"] h3,
+[lang="kn"] h4,
+[lang="hi"] h1,
+[lang="hi"] h2,
+[lang="hi"] h3,
+[lang="hi"] h4,
+[lang="kn"] .display,
+[lang="hi"] .display {
+  line-height: 1.2;
+}
+.footnote {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.footnote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hl-mark {
+  background: var(--hl);
+  border-radius: 3px;
+  padding: 0 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.doc-text {
+  white-space: pre-wrap;
+  font-size: 17px;
+  line-height: 1.7;
+}
+input[type="file"].sr {
+  position: absolute;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+.sr-live {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 60;
+}
+
+/* GSAP drives the stage directly: no CSS transitions fighting the scrub. */
+@media (prefers-reduced-motion: reduce) {
+  /* Three static frames with 200 ms fades, no movement. */
+}
+/* Keep the checks card clear of the plain-words line (it floats over the letter's lower edge). */
+.stage .checks {
+  top: auto;
+  bottom: -28px;
+}
+/* Kannada and Hindi labels are longer: tighten the navbar so nothing clips. */
+html[lang="kn"] .nav,
+html[lang="hi"] .nav {
+  gap: 14px;
+}
+@media (max-width: 1400px) {
+  html[lang="kn"] .nav .btn-primary.hide-sm {
+    display: none !important;
+  }
+}
+@media (max-width: 1180px) {
+  html[lang="hi"] .nav .btn-primary.hide-sm {
+    display: none !important;
+  }
+}
+@media (max-width: 1080px) {
+  html[lang="kn"] .nav nav.hide-sm,
+  html[lang="hi"] .nav nav.hide-sm,
+  html[lang="kn"] .nav .seg.hide-sm,
+  html[lang="hi"] .nav .seg.hide-sm {
+    display: none !important;
+  }
+  html[lang="kn"] .nav .icon-btn.show-sm,
+  html[lang="hi"] .nav .icon-btn.show-sm {
+    display: inline-grid !important;
+  }
+}
+html {
+  overflow-x: clip;
+}
+/* The 7-node pipeline needs ~1200 px; stack it vertically below that (design breakpoint was 1024). */
+@media (max-width: 1240px) {
+  .pipe {
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .pipe::before {
+    left: 50%;
+    right: auto;
+    bottom: 60px;
+    width: 2px;
+    height: auto;
+    transform: translateX(-1px);
+  }
+  .pipe .beam2 {
+    left: 50%;
+    width: 4px;
+    height: 120px;
+    margin-left: -2px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0), var(--accent), rgba(0, 0, 0, 0));
+    animation-name: sweepv;
+  }
+  .zone {
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .node .lbl {
+    background: var(--bg);
+    padding: 0 6px;
+  }
+}
+@media (max-width: 1240px) and (prefers-reduced-motion: reduce) {
+  .pipe .beam2 {
+    display: none;
+  }
+}
+@keyframes sweepv {
+  from {
+    top: 38px;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  to {
+    top: calc(100% - 180px);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  html[lang="kn"] .display,
+  html[lang="hi"] .display {
+    font-size: 34px;
+  }
+  html[lang="kn"] .h2,
+  html[lang="hi"] .h2 {
+    font-size: 28px;
+  }
+  h1,
+  h2,
+  h3,
+  .display {
+    overflow-wrap: break-word;
+  }
+}

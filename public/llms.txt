@@ -42,7 +42,7 @@ Source code: https://github.com/roshan-ds-tech/claimback
 - Backend: Next.js route handlers on Vercel (Mumbai region); API gateway with route table, per-IP rate limits and request ids; Server-Sent Events for analysis progress.
 - Data: Supabase Postgres with pgvector, private Storage with signed upload URLs, anonymous Auth, row-level security on every table, Edge Function for embeddings.
 - AI: Gemini via @google/genai with JSON schema output, model discovery and fallback, circuit breaker.
-- Email: Resend with a verified domain; family is reply-to and in copy; recipients are fixed official addresses only.
+- Email: Resend with a verified domain (Gmail SMTP also supported); family is reply-to and in copy; recipients are fixed official addresses only.
 - Quality: 90 automated tests (rules, classifier, pipeline integration, gateway, cache, breaker, complaints, grounded answers); live end-to-end test kit with 6 claim files, 6/6 verdicts as expected; GitHub Actions CI.
 
 ## Pages

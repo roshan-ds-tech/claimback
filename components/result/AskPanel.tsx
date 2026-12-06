@@ -1,29 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Ic, P } from "@/components/ui/icons";
-import { useSpeech } from "@/components/ui/useSpeech";
+import { Ic, P } from "@/components/ui/Icons";
+import { useSpeech } from "@/components/hooks/useSpeech";
+import { useSpeechRecognition } from "@/components/hooks/useSpeechRecognition";
 import { useI18n } from "@/lib/i18n/client";
-import { SPEECH_LANG } from "@/lib/i18n/dict";
-
-type Answer = { found: boolean; answer: string; citations: { id: string; label: string; quote: string }[]; verified: boolean };
-type Turn = { q: string; a?: Answer; error?: string };
-
-/** Minimal typing for the browser's speech recognition (Chrome/Edge/Safari prefix it). */
-type Recognition = {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-const recognitionCtor = (): (new () => Recognition) | null => {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-};
+import { MIN_QUESTION_CHARS, useAsk, type Turn } from "./useAsk";
 
 /**
  * "Ask about your policy": type or say a question in English, Kannada or Hindi. The answer comes only from the
@@ -34,59 +15,31 @@ export function AskPanel({ caseId }: { caseId: string }) {
   const t = d.result.ask;
   const speech = useSpeech(lang);
   const [q, setQ] = useState("");
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [canListen, setCanListen] = useState(false);
-  const rec = useRef<Recognition | null>(null);
+  const { turns, busy, ask: send } = useAsk(caseId, lang, { busy: t.busy, error: t.error });
+  const [speakingId, setSpeakingId] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- speech recognition support is only known in the browser
-    setCanListen(Boolean(recognitionCtor()));
-  }, []);
   // Braces matter: scrollIntoView can return a Promise, and an effect may only return a cleanup function.
   useEffect(() => {
     if (turns.length) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [turns]);
 
-  const ask = async (question: string) => {
-    const text = question.trim();
-    if (text.length < 3 || busy) return;
-    setBusy(true);
-    setQ("");
-    setTurns((ts) => [...ts, { q: text }]);
-    try {
-      const res = await fetch(`/api/cases/${caseId}/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: text, lang }) });
-      const json = await res.json().catch(() => ({}));
-      const error = res.ok ? undefined : res.status === 429 || json.error === "busy" ? t.busy : t.error;
-      setTurns((ts) => ts.map((x, i) => (i === ts.length - 1 ? { ...x, a: res.ok ? (json as Answer) : undefined, error } : x)));
-    } catch {
-      setTurns((ts) => ts.map((x, i) => (i === ts.length - 1 ? { ...x, error: t.error } : x)));
-    } finally {
-      setBusy(false);
-    }
+  const ask = (question: string) => {
+    if (question.trim().length >= MIN_QUESTION_CHARS && !busy) setQ(""); // clear the box as soon as it's asked
+    return send(question);
+  };
+  /** Read one answer aloud; its button (and only its button) turns into Stop while it plays. */
+  const readAloud = (turn: Turn) => {
+    if (speech.speaking && speakingId === turn.id) return speech.stop();
+    setSpeakingId(turn.id);
+    speech.speak(turn.a?.answer ?? "");
   };
 
-  const listen = () => {
-    const Ctor = recognitionCtor();
-    if (!Ctor) return;
-    if (listening) return rec.current?.stop();
-    const r = new Ctor();
-    r.lang = SPEECH_LANG[lang];
-    r.interimResults = false;
-    r.maxAlternatives = 1;
-    r.onresult = (e) => {
-      const said = e.results[0]?.[0]?.transcript ?? "";
-      setQ(said);
-      if (said.trim().length >= 3) void ask(said);
-    };
-    r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
-    rec.current = r;
-    setListening(true);
-    r.start();
-  };
+  const mic = useSpeechRecognition(lang, (said) => {
+    setQ(said);
+    if (said.trim().length >= MIN_QUESTION_CHARS) void ask(said);
+  });
+  const listening = mic.listening;
 
   return (
     <div className="ask">
@@ -102,8 +55,8 @@ export function AskPanel({ caseId }: { caseId: string }) {
 
       {turns.length > 0 && (
         <ol className="ask-log" aria-live="polite">
-          {turns.map((x, i) => (
-            <li key={i} className="stack-8">
+          {turns.map((x) => (
+            <li key={x.id} className="stack-8">
               <p className="ask-q">{x.q}</p>
               {!x.a && !x.error && <p className="ask-wait muted">{t.thinking}</p>}
               {x.error && <p className="ask-err">{x.error}</p>}
@@ -125,9 +78,9 @@ export function AskPanel({ caseId }: { caseId: string }) {
                   )}
                   {x.a.found && !x.a.verified && <p className="small muted">{t.unverified}</p>}
                   {speech.available && (
-                    <button type="button" className="rv-see ask-speak" onClick={() => (speech.speaking ? speech.stop() : speech.speak(x.a!.answer))}>
+                    <button type="button" className="rv-see ask-speak" onClick={() => readAloud(x)}>
                       <Ic d={P.speaker} className="ic ic-sm" />
-                      {speech.speaking ? t.stop : t.listen}
+                      {speech.speaking && speakingId === x.id ? t.stop : t.listen}
                     </button>
                   )}
                 </div>
@@ -148,15 +101,33 @@ export function AskPanel({ caseId }: { caseId: string }) {
         <label htmlFor="ask-input" className="sr-only">
           {t.label}
         </label>
-        <input id="ask-input" className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={listening ? t.listening : t.placeholder} maxLength={500} lang={lang} disabled={busy} />
-        {canListen && (
-          <button type="button" className={`icon-btn ask-mic ${listening ? "on" : ""}`} onClick={listen} aria-pressed={listening} aria-label={listening ? t.stopMic : t.mic} disabled={busy}>
-            <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" />
-            </svg>
+        <input
+          id="ask-input"
+          className="input"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={listening ? t.listening : t.placeholder}
+          maxLength={500}
+          lang={lang}
+          disabled={busy}
+        />
+        {mic.available && (
+          <button
+            type="button"
+            className={`icon-btn ask-mic ${listening ? "on" : ""}`}
+            onClick={mic.toggle}
+            aria-pressed={listening}
+            aria-label={listening ? t.stopMic : t.mic}
+            disabled={busy}
+          >
+            <Ic d={P.mic} />
           </button>
         )}
-        <button type="submit" className="btn btn-primary btn-sm" disabled={busy || q.trim().length < 3}>
+        <button
+          type="submit"
+          className="btn btn-primary btn-sm"
+          disabled={busy || q.trim().length < MIN_QUESTION_CHARS}
+        >
           {busy ? t.asking : t.ask}
         </button>
       </form>

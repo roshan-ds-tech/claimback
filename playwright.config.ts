@@ -27,5 +27,11 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "CSP_ALLOW_HTTP=1 NEXT_PUBLIC_TELEMETRY=off NEXT_DIST_DIR=.next-e2e npm run build && NEXT_DIST_DIR=.next-e2e npx next start -p 3100", url: BASE, timeout: 300_000, reuseExistingServer: false },
+    : {
+        command:
+          "CSP_ALLOW_HTTP=1 NEXT_PUBLIC_TELEMETRY=off NEXT_DIST_DIR=.next-e2e npm run build && NEXT_DIST_DIR=.next-e2e npx next start -p 3100",
+        url: BASE,
+        timeout: 300_000,
+        reuseExistingServer: false,
+      },
 });

@@ -7,7 +7,10 @@ test.describe("home", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/ClaimBack/);
     await expect(page.locator("#hero-h")).toContainText("Insurance claim rejected?");
-    await page.locator(".hero2").getByRole("link", { name: /Check my insurance claim/ }).click();
+    await page
+      .locator(".hero2")
+      .getByRole("link", { name: /Check my insurance claim/ })
+      .click();
     await expect(page).toHaveURL(/\/check$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("rejection letter");
   });
@@ -38,7 +41,10 @@ test.describe("sample result", () => {
   test("shows the verdict, the proof and a ready letter", async ({ page }) => {
     await page.goto("/case/sample-strong");
     await expect(page.getByText("Strong case to appeal").first()).toBeVisible();
-    await page.getByRole("button", { name: /See the proof/ }).first().click();
+    await page
+      .getByRole("button", { name: /See the proof/ })
+      .first()
+      .click();
     await expect(page.locator(".rv-quote, mark, .hl").first()).toBeVisible();
     const letter = page.locator("#letter");
     await expect(letter).toHaveValue(/Grievance Officer/);
@@ -47,7 +53,10 @@ test.describe("sample result", () => {
   test("downloads the letter as a PDF", async ({ page, browserName }) => {
     test.skip(browserName === "webkit", "WebKit download events are flaky in headless mode");
     await page.goto("/case/sample-strong");
-    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Download PDF/ }).click()]);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: /Download PDF/ }).click(),
+    ]);
     expect(download.suggestedFilename()).toMatch(/\.pdf$/);
   });
 
@@ -95,10 +104,57 @@ test.describe("checker", () => {
 
   test("a judge can load a test case in one click", async ({ page }) => {
     await page.goto("/test-kit");
-    await page.getByRole("link", { name: /Run this case/ }).first().click();
+    await page
+      .getByRole("link", { name: /Run this case/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/check\?kit=tc1/);
     await expect(page.locator(".kit-note")).toContainText("Test case loaded");
     await expect(page.locator(".slot.done")).toHaveCount(4);
+  });
+
+  test("when the AI is busy it counts down and retries by itself, keeping the files and amounts", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "network is mocked; runs once, in Chromium");
+    const created: { claimed_amount: number | null }[] = [];
+    let analyses = 0;
+    await page.route("**/auth/v1/**", (r) => r.fulfill({ status: 500, json: {} })); // no real sign-in needed
+    await page.route("**/api/cases", (r) => {
+      created.push(r.request().postDataJSON());
+      return r.fulfill({
+        json: {
+          id: "00000000-0000-4000-8000-000000000001",
+          uploads: [{ kind: "letter", signedUrl: "/__test-upload" }],
+        },
+      });
+    });
+    await page.route("**/__test-upload", (r) => r.fulfill({ status: 200, body: "" }));
+    await page.route("**/api/cases/*/analyze", (r) =>
+      ++analyses === 1
+        ? r.fulfill({ status: 503, json: { error: "busy" } })
+        : r.fulfill({
+            status: 200,
+            contentType: "text/event-stream",
+            body: "event: reading\ndata: {}\n\nevent: done\ndata: {}\n\n",
+          }),
+    );
+    await page.clock.install();
+    await page.goto("/check?kit=tc2");
+    const submit = page.getByRole("button", { name: /Check my case/ });
+    test.skip(await submit.isDisabled(), "uploads are switched off on this copy (no server secrets, e.g. CI)");
+    await expect(page.locator(".slot.done")).toHaveCount(4);
+    await page.locator("#claimed").fill("1,85,000");
+    await submit.click();
+
+    await expect(page.getByRole("heading", { name: "Our AI reader is busy for a moment." })).toBeVisible();
+    await expect(page.getByText(/try again by ourselves in 20 seconds/)).toBeVisible();
+    // One second at a time, so React renders each tick of the countdown.
+    for (let i = 0; i < 22 && analyses < 2; i++) await page.clock.runFor(1000);
+    await expect.poll(() => analyses).toBe(2);
+    expect(created).toHaveLength(2);
+    expect(created.map((c) => c.claimed_amount)).toEqual([185000, 185000]); // amounts survive the retry
   });
 });
 
@@ -156,6 +212,20 @@ test.describe("theme", () => {
   });
 
   test("the tab icon files are served", async ({ request }) => {
-    for (const p of ["/favicon.ico", "/icon.svg", "/favicon-32.png", "/apple-touch-icon.png"]) expect((await request.get(p)).status(), p).toBe(200);
+    for (const p of ["/favicon.ico", "/icon.svg", "/favicon-32.png", "/apple-touch-icon.png"])
+      expect((await request.get(p)).status(), p).toBe(200);
   });
+});
+
+test("a language saved in this browser wins over a missing cookie, and the cookie follows", async ({
+  page,
+  context,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "runs once, in Chromium");
+  await page.addInitScript(() => localStorage.setItem("cb_lang", "kn"));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "kn");
+  await expect.poll(async () => (await context.cookies(baseURL)).find((c) => c.name === "cb_lang")?.value).toBe("kn");
 });

@@ -6,7 +6,5 @@
       "schedule": "30 21 * * *"
     }
   ],
-  "regions": [
-    "bom1"
-  ]
+  "regions": ["bom1"]
 }

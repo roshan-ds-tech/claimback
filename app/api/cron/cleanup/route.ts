@@ -1,28 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { err } from "@/lib/api";
-import { sendEscalationReminders } from "@/lib/reminders";
+import { sendEscalationReminders } from "@/lib/appeal/reminders";
+import { err } from "@/lib/infra/api";
+import { errMessage, log } from "@/lib/infra/log";
+import { deleteExpiredCases, failStuckAnalyses, pruneTelemetry, removeStaleUploads } from "@/lib/infra/cleanup";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { env } from "@/lib/infra/env";
 
-/** Daily: delete leftover uploads (older than 1 hour) and anonymous cases older than 30 days, and send escalation reminders. */
+/** Daily (Vercel Cron): tidy storage and old data, then send escalation reminders. Needs the cron secret. */
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
+  const secret = env().CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return err(401, "unauthorized");
   const sb = supabaseAdmin();
-  let files = 0;
-  const { data: folders } = await sb.storage.from("uploads").list("", { limit: 1000 });
-  for (const f of folders ?? []) {
-    const { data: objs } = await sb.storage.from("uploads").list(f.name, { limit: 100 });
-    const old = (objs ?? []).filter((o) => Date.parse(o.created_at ?? "") < Date.now() - 3_600_000);
-    if (old.length) {
-      await sb.storage.from("uploads").remove(old.map((o) => `${f.name}/${o.name}`));
-      files += old.length;
-    }
-  }
-  const cutoff = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const { data: gone } = await sb.from("cases").delete().eq("is_sample", false).lt("created_at", cutoff).select("id");
-  // Cases stuck mid-analysis for over an hour are marked as failed.
-  await sb.from("cases").update({ status: "error", error: "timeout" }).in("status", ["new", "reading", "checking", "writing"]).lt("updated_at", new Date(Date.now() - 3_600_000).toISOString());
-  await sb.from("telemetry").delete().lt("created_at", cutoff); // monitoring data is kept 30 days
-  const reminders = await sendEscalationReminders().catch(() => ({ checked: 0, sent: 0 }));
-  return NextResponse.json({ files_removed: files, cases_removed: gone?.length ?? 0, reminders });
+  const filesRemoved = await removeStaleUploads(sb);
+  const casesRemoved = await deleteExpiredCases(sb);
+  await failStuckAnalyses(sb);
+  await pruneTelemetry(sb);
+  const reminders = await sendEscalationReminders().catch((e: unknown) => {
+    log.error("reminders failed", { reason: errMessage(e) });
+    return { checked: 0, sent: 0 };
+  });
+  return NextResponse.json({ files_removed: filesRemoved, cases_removed: casesRemoved, reminders });
 }

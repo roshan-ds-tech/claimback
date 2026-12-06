@@ -5,7 +5,17 @@ import { expect, test, type Page } from "@playwright/test";
 // Check the finished page, not a frame mid-animation (entrance animations fade content in).
 test.use({ reducedMotion: "reduce" });
 
-const PAGES = ["/", "/check", "/case/sample-strong", "/test-kit", "/about", "/rights", "/cases", "/policy-check", "/admin/login"];
+const PAGES = [
+  "/",
+  "/check",
+  "/case/sample-strong",
+  "/test-kit",
+  "/about",
+  "/rights",
+  "/cases",
+  "/policy-check",
+  "/admin/login",
+];
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

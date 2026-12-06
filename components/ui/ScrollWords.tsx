@@ -17,7 +17,15 @@ function Word({ children, p, i, n }: { children: React.ReactNode; p: MotionValue
  * `highlight` words are wrapped by the caller-provided renderer (e.g. the yellow marker).
  * Reduced motion: the text is simply shown.
  */
-export function ScrollWords({ text, className = "", render }: { text: string; className?: string; render?: (word: string, i: number) => React.ReactNode }) {
+export function ScrollWords({
+  text,
+  className = "",
+  render,
+}: {
+  text: string;
+  className?: string;
+  render?: (word: string, i: number) => React.ReactNode;
+}) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] });
@@ -26,7 +34,9 @@ export function ScrollWords({ text, className = "", render }: { text: string; cl
     return (
       <p ref={ref} className={className}>
         {words.map((w, i) => (
-          <span key={i} className="w">{render ? render(w, i) : w}</span>
+          <span key={i} className="w">
+            {render ? render(w, i) : w}
+          </span>
         ))}
       </p>
     );

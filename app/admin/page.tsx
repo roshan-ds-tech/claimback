@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { Dashboard } from "@/components/admin/Dashboard";
 import { isAdmin } from "@/lib/admin/auth";
 import { dashboardStats, RANGES, type Range } from "@/lib/admin/stats";
-import { healthReport } from "@/lib/health";
-import { errMessage } from "@/lib/log";
+import { healthReport } from "@/lib/infra/health";
+import { errMessage } from "@/lib/infra/log";
 
 export const dynamic = "force-dynamic";
 

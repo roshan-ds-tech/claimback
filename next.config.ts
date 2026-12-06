@@ -44,8 +44,14 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Personal data: never cached anywhere. /api/samples sets its own public caching.
       { source: "/api/:path((?!samples/).*)", headers: [{ key: "Cache-Control", value: "no-store" }] },
-      { source: "/samples/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
-      { source: "/:icon(icon.svg|favicon-32.png|icon-192.png|icon-512.png|apple-touch-icon.png|manifest.webmanifest)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      {
+        source: "/samples/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
+        source: "/:icon(icon.svg|favicon-32.png|icon-192.png|icon-512.png|apple-touch-icon.png|manifest.webmanifest)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      },
     ];
   },
   // Pages read the language cookie and the user's session on every request, so they render dynamically.

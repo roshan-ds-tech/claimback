@@ -9,15 +9,22 @@ import { Problem } from "@/components/home/Problem";
 import { Samples } from "@/components/home/Samples";
 import { WhatYouGet } from "@/components/home/WhatYouGet";
 import { getDict } from "@/lib/i18n/server";
-import { findingText } from "@/lib/copy";
-import { SAMPLES, sampleView } from "@/lib/samples";
+import { findingText } from "@/lib/content/copy";
+import { SAMPLES, sampleView } from "@/lib/fixtures/samples";
 
 export default async function Home() {
   const { d, lang } = await getDict();
   const cards = SAMPLES.map((s) => {
     const v = sampleView(s, lang);
     const f = v.findings[0];
-    return { slug: s.slug, ...s.card, pdf: `/samples/${s.docs[0].file}`, sentence: v.explanation?.sentence ?? "", reason: f ? findingText(f, lang).title : "", quote: f?.quote ?? "" };
+    return {
+      slug: s.slug,
+      ...s.card,
+      pdf: `/samples/${s.docs[0].file}`,
+      sentence: v.explanation?.sentence ?? "",
+      reason: f ? findingText(f, lang).title : "",
+      quote: f?.quote ?? "",
+    };
   });
   return (
     <>

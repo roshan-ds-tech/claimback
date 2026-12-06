@@ -46,11 +46,19 @@ async function main() {
   console.log(`Load test against ${BASE}: ${CONCURRENCY} concurrent users, ${SECONDS}s per phase\n`);
   let failed = false;
 
-  const pages = await phase("1. pages (/, /about, /test-kit, sample)", ["/", "/about", "/test-kit", "/case/sample-strong", "/rights"], { concurrency: CONCURRENCY, seconds: SECONDS });
+  const pages = await phase(
+    "1. pages (/, /about, /test-kit, sample)",
+    ["/", "/about", "/test-kit", "/case/sample-strong", "/rights"],
+    { concurrency: CONCURRENCY, seconds: SECONDS },
+  );
   if (pages.errors / pages.results.length > 0.01) failed = true;
   if (pages.p95 > 3000) failed = true;
 
-  const api = await phase("2. public API (samples, health)", ["/api/samples/strong", "/api/samples/worth", "/api/health/live"], { concurrency: CONCURRENCY, seconds: SECONDS });
+  const api = await phase(
+    "2. public API (samples, health)",
+    ["/api/samples/strong", "/api/samples/worth", "/api/health/live"],
+    { concurrency: CONCURRENCY, seconds: SECONDS },
+  );
   if (api.errors / api.results.length > 0.01) failed = true;
 
   // 3. Stress: one IP hammers an AI route (fake case id, so no Gemini work runs). Two layers apply: the gateway's
@@ -60,16 +68,24 @@ async function main() {
   await Promise.all(
     Array.from({ length: 80 }, async () => {
       const t0 = performance.now();
-      const res = await fetch(`${BASE}/api/cases/00000000-0000-4000-8000-000000000000/ask`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: "{}" });
+      const res = await fetch(`${BASE}/api/cases/00000000-0000-4000-8000-000000000000/ask`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: BASE },
+        body: "{}",
+      });
       burst.push({ ms: performance.now() - t0, status: res.status });
     }),
   );
   const limited = burst.filter((r) => r.status === 429).length;
   const fivexx = burst.filter((r) => r.status >= 500).length;
-  console.log(`${"3. stress: 80-request burst on /ask".padEnd(34)} ${limited} refused with 429, ${fivexx} server errors, codes ${JSON.stringify(burst.reduce<Record<number, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {}))}`);
+  console.log(
+    `${"3. stress: 80-request burst on /ask".padEnd(34)} ${limited} refused with 429, ${fivexx} server errors, codes ${JSON.stringify(burst.reduce<Record<number, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {}))}`,
+  );
   if (limited === 0 || fivexx > 0) failed = true;
 
-  console.log(`\n${failed ? "FAILED: error rate, latency or rate limiting outside limits" : "PASSED: no server errors, p95 within budget, abuse rate-limited"}`);
+  console.log(
+    `\n${failed ? "FAILED: error rate, latency or rate limiting outside limits" : "PASSED: no server errors, p95 within budget, abuse rate-limited"}`,
+  );
   process.exit(failed ? 1 : 0);
 }
 

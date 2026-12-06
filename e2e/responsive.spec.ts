@@ -8,7 +8,9 @@ for (const lang of ["en", "kn", "hi"]) {
     await context.addCookies([{ name: "cb_lang", value: lang, url: baseURL! }]);
     for (const path of PAGES) {
       await page.goto(path);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
       expect(overflow, `${path} overflows by ${overflow}px`).toBeLessThanOrEqual(1);
     }
   });
@@ -18,6 +20,10 @@ test("visual snapshots @visual", async ({ page }) => {
   for (const path of ["/", "/case/sample-strong", "/test-kit", "/about"]) {
     await page.goto(path);
     await page.waitForTimeout(1500);
-    await expect(page).toHaveScreenshot(`${path === "/" ? "home" : path.slice(1).replace(/\W+/g, "-")}.png`, { fullPage: false, maxDiffPixelRatio: 0.02, animations: "disabled" });
+    await expect(page).toHaveScreenshot(`${path === "/" ? "home" : path.slice(1).replace(/\W+/g, "-")}.png`, {
+      fullPage: false,
+      maxDiffPixelRatio: 0.02,
+      animations: "disabled",
+    });
   }
 });

@@ -4,7 +4,7 @@
  * Run: npm run make:testkit
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { TESTKIT } from "../lib/testkit";
+import { TESTKIT } from "@/lib/fixtures/testkit";
 import { docPdf } from "./pdf-doc";
 
 async function main() {
@@ -14,7 +14,12 @@ async function main() {
       writeFileSync(`public/test-kit/${d.file}`, await docPdf(d.title, d.pages));
       console.log("wrote", `public/test-kit/${d.file}`);
     }
-  const manifest = TESTKIT.map((c) => ({ id: c.id, title: c.title, expect: c.expect, files: c.docs.map((d) => ({ kind: d.kind, file: `/test-kit/${d.file}` })) }));
+  const manifest = TESTKIT.map((c) => ({
+    id: c.id,
+    title: c.title,
+    expect: c.expect,
+    files: c.docs.map((d) => ({ kind: d.kind, file: `/test-kit/${d.file}` })),
+  }));
   writeFileSync("public/test-kit/manifest.json", JSON.stringify(manifest, null, 2) + "\n");
   console.log("wrote public/test-kit/manifest.json");
 }

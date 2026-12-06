@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Ic, P } from "../ui/icons";
-import { LogoMark } from "../ui/logomark";
+import { Ic, P } from "../ui/Icons";
+import { LogoMark } from "../ui/LogoMark";
 
 export function LoginForm({ enabled }: { enabled: boolean }) {
   const router = useRouter();
@@ -17,10 +17,20 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
     if (!password || busy) return;
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) }).catch(() => null);
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password }),
+    }).catch(() => null);
     if (res?.ok) return router.replace("/admin");
     setBusy(false);
-    setError(res?.status === 429 ? "Too many attempts. Wait a minute and try again." : res?.status === 401 ? "That password isn’t right." : "Couldn’t sign in. Try again.");
+    setError(
+      res?.status === 429
+        ? "Too many attempts. Wait a minute and try again."
+        : res?.status === 401
+          ? "That password isn’t right."
+          : "Couldn’t sign in. Try again.",
+    );
   };
 
   return (
@@ -49,7 +59,12 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
                 aria-describedby={error ? "adm-err" : undefined}
                 autoFocus
               />
-              <button type="button" className="adm-reveal" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+              <button
+                type="button"
+                className="adm-reveal"
+                onClick={() => setShow(!show)}
+                aria-label={show ? "Hide password" : "Show password"}
+              >
                 <Ic d={P.eyeOff} />
               </button>
             </div>

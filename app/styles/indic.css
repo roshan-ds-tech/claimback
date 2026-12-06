@@ -1,0 +1,95 @@
+/* =========================================================================
+   Kannada and Hindi type scale. Indic glyphs look much larger than Latin at the
+   same size, so the scale steps down ~15% and headings use Anek (lighter, tighter).
+   ========================================================================= */
+html[lang="kn"] body,
+html[lang="hi"] body {
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+html[lang="kn"]
+  :is(h1, h2, h3, h4, .mega, .h2, .display, .statement, .rv-title, .rsec-h, .ct2, .faq-t, .hstep-t, .rtitle),
+html[lang="hi"]
+  :is(h1, h2, h3, h4, .mega, .h2, .display, .statement, .rv-title, .rsec-h, .ct2, .faq-t, .hstep-t, .rtitle) {
+  letter-spacing: 0;
+  font-weight: 600;
+}
+html:is([lang="kn"], [lang="hi"]) .mega {
+  font-size: clamp(32px, 4.2vw, 60px);
+  line-height: 1.22;
+}
+html:is([lang="kn"], [lang="hi"]) .mega .serif-i {
+  font-size: 1em;
+}
+html:is([lang="kn"], [lang="hi"]) .display {
+  font-size: clamp(30px, 3.4vw, 50px);
+  line-height: 1.25;
+}
+html:is([lang="kn"], [lang="hi"]) .h2,
+html:is([lang="kn"], [lang="hi"]) .sec-head .h2 {
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1.32;
+}
+html:is([lang="kn"], [lang="hi"]) .statement {
+  font-size: clamp(21px, 2.3vw, 32px);
+  line-height: 1.45;
+}
+html:is([lang="kn"], [lang="hi"]) .lead {
+  font-size: 17px;
+  line-height: 1.7;
+}
+html:is([lang="kn"], [lang="hi"]) .small {
+  font-size: 15px;
+}
+html:is([lang="kn"], [lang="hi"]) :is(.cardx .ct2, .hstep-t) {
+  font-size: 18px;
+  line-height: 1.4;
+}
+html:is([lang="kn"], [lang="hi"]) :is(.faq-t, .rtitle) {
+  font-size: 17px;
+  line-height: 1.45;
+}
+html:is([lang="kn"], [lang="hi"]) .rv-title {
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.38;
+}
+html:is([lang="kn"], [lang="hi"]) .rsec-h {
+  font-size: 17px;
+  line-height: 1.45;
+}
+html:is([lang="kn"], [lang="hi"]) .btn {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+html:is([lang="kn"], [lang="hi"]) .btn-lg {
+  font-size: 16.5px;
+}
+html:is([lang="kn"], [lang="hi"]) .nav2-links a {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+html:is([lang="kn"], [lang="hi"]) .eyebrow {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+html:is([lang="kn"], [lang="hi"]) .proof-chip {
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (max-width: 640px) {
+  html:is([lang="kn"], [lang="hi"]) body {
+    font-size: 16px;
+  }
+  html:is([lang="kn"], [lang="hi"]) .mega {
+    font-size: 30px;
+  }
+  html:is([lang="kn"], [lang="hi"]) .h2,
+  html:is([lang="kn"], [lang="hi"]) .sec-head .h2 {
+    font-size: 24px;
+  }
+}
+/* Indic vowel signs rise above the line and conjuncts drop below it: give the reveal mask room. */
+html:is([lang="kn"], [lang="hi"]) .line-mask {
+  padding: 0.14em 0 0.16em;
+  margin: -0.14em 0 -0.16em;
+}
