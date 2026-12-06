@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Ic, P } from "@/components/ui/Icons";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/dict";
+import { requestCaseEmail } from "@/lib/supabase/case-email";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -22,36 +23,36 @@ export function SaveEmail() {
     (async () => {
       const res = await supabaseBrowser()?.auth.getUser();
       const user = res?.data.user;
-      if (user && !user.is_anonymous && user.email) setSaved(user.email);
+      if (user && !user.is_anonymous && user.email && user.email_confirmed_at) {
+        setSaved(user.email);
+        setEmail(user.email);
+      }
     })();
   }, []);
 
   const redirect = () => `${location.origin}/auth/callback?next=/cases`;
   const save = async (mode: "link" | "open") => {
+    if (state === "busy") return;
     if (!EMAIL.test(email.trim())) return setState("bad");
     const sb = supabaseBrowser();
     if (!sb) return setState("fail");
     setState("busy");
-    const { error } =
-      mode === "link"
-        ? await sb.auth.updateUser({ email: email.trim() }, { emailRedirectTo: redirect() })
-        : await sb.auth.signInWithOtp({
-            email: email.trim(),
-            options: { emailRedirectTo: redirect(), shouldCreateUser: false },
-          });
-    setState(error ? "fail" : "sent");
+    try {
+      await requestCaseEmail(sb, email.trim(), redirect(), mode);
+      setState("sent");
+    } catch {
+      setState("fail");
+    }
   };
-
-  if (saved)
-    return (
-      <p className="small row u-gap-8">
-        <Ic d={P.check} className="ic ic-sm" />
-        {fmt(t.saved, { email: saved })}
-      </p>
-    );
 
   return (
     <div className="card save-email u-p-22px_24px u-d-flex u-flexdir-column u-gap-14">
+      {saved && (
+        <p className="small row u-gap-8">
+          <Ic d={P.check} className="ic ic-sm" />
+          {fmt(t.saved, { email: saved })}
+        </p>
+      )}
       <div className="stack-8">
         <p className="u-fw-700">{t.saveH}</p>
         <p className="small muted">{t.saveBody}</p>
@@ -60,13 +61,16 @@ export function SaveEmail() {
         <p className="small row u-gap-8 u-fw-700" role="status">
           <Ic d={P.mail} className="ic ic-sm" />
           {t.sent}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setState("idle")}>
+            {t.retry}
+          </button>
         </p>
       ) : (
         <form
           className="row u-gap-10 u-items-flex-end"
           onSubmit={(e) => {
             e.preventDefault();
-            save("link");
+            save(saved ? "open" : "link");
           }}
           noValidate
         >
@@ -89,17 +93,19 @@ export function SaveEmail() {
             />
           </div>
           <button type="submit" className="btn btn-primary" disabled={state === "busy"} aria-busy={state === "busy"}>
-            {t.saveBtn}
+            {saved ? t.openBtn : t.saveBtn}
             <Ic d={P.arrow} />
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={state === "busy"}
-            onClick={() => save("open")}
-          >
-            {t.openBtn}
-          </button>
+          {!saved && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              disabled={state === "busy"}
+              onClick={() => save("open")}
+            >
+              {t.openBtn}
+            </button>
+          )}
         </form>
       )}
       {(state === "bad" || state === "fail") && (

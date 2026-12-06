@@ -770,7 +770,8 @@
       "emailLabel": "Email address",
       "bad": "Please enter a valid email.",
       "fail": "That didn't work. Please try again in a minute.",
-      "saved": "Saved with {email}"
+      "saved": "Saved with {email}",
+      "retry": "Try another email or resend"
     }
   },
   "rights": {
@@ -1091,7 +1092,7 @@
     "metaResult": "Your insurance claim result",
     "metaSample": "Sample insurance claim result",
     "disputedCrore": "₹26,000 crore",
-    "testCoverageSummary": "189 unit and 151 browser tests, plus a live end-to-end test kit: 6 claim files, 6 out of 6 verdicts as expected.",
+    "testCoverageSummary": "198 unit and 151 browser tests, plus a live end-to-end test kit: 6 claim files, 6 out of 6 verdicts as expected.",
     "kitAutoLoad": "4 files load automatically"
   },
   "aboutContent": {
@@ -1157,7 +1158,7 @@
       ["Email", "Resend with a verified domain (or Gmail SMTP); reply-to and copy go to the family"],
       [
         "Hosting and quality",
-        "Vercel (Mumbai region), GitHub Actions CI, 189 unit and 151 browser tests, and a live end-to-end test kit"
+        "Vercel (Mumbai region), GitHub Actions CI, 198 unit and 151 browser tests, and a live end-to-end test kit"
       ]
     ],
     "PROMPTS": [
