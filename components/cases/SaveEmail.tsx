@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Ic, P } from "@/components/ui/Icons";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/dict";
-import { requestCaseEmail } from "@/lib/supabase/case-email";
-import { supabaseBrowser } from "@/lib/supabase/browser";
+import { ensureAnonSession, supabaseBrowser } from "@/lib/supabase/browser";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -15,34 +15,73 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function SaveEmail() {
   const { d } = useI18n();
   const t = d.cases.save;
+  const router = useRouter();
+  const params = useSearchParams();
+  const identity = useRef<string | null>(null);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent" | "bad" | "fail">("idle");
   const [saved, setSaved] = useState<string | null>(null);
+  const [signOutFirst, setSignOutFirst] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      const res = await supabaseBrowser()?.auth.getUser();
-      const user = res?.data.user;
-      if (user && !user.is_anonymous && user.email && user.email_confirmed_at) {
-        setSaved(user.email);
-        setEmail(user.email);
-      }
-    })();
-  }, []);
+    const sb = supabaseBrowser();
+    if (!sb) return;
+    let active = true;
+    const update = (
+      user: { id: string; is_anonymous?: boolean; email?: string; email_confirmed_at?: string } | null,
+    ) => {
+      if (!active) return;
+      const address = user && !user.is_anonymous && user.email_confirmed_at ? (user.email ?? null) : null;
+      setSaved(address);
+      if (address) setEmail(address);
+      const changed = identity.current !== null && identity.current !== (user?.id ?? "signed-out");
+      identity.current = user?.id ?? "signed-out";
+      if (changed) router.refresh();
+    };
+    void sb.auth.getUser().then(({ data }) => update(data.user));
+    const {
+      data: { subscription },
+    } = sb.auth.onAuthStateChange((_event, session) => update(session?.user ?? null));
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router]);
 
-  const redirect = () => `${location.origin}/auth/callback?next=/cases`;
   const save = async (mode: "link" | "open") => {
     if (state === "busy") return;
     if (!EMAIL.test(email.trim())) return setState("bad");
     const sb = supabaseBrowser();
     if (!sb) return setState("fail");
     setState("busy");
+    setSignOutFirst(false);
     try {
-      await requestCaseEmail(sb, email.trim(), redirect(), mode);
+      if (!(await ensureAnonSession())) throw new Error("no_session");
+      const response = await fetch("/api/auth/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), mode }),
+      });
+      if (!response.ok) {
+        setSignOutFirst(response.status === 409);
+        throw new Error("email_failed");
+      }
       setState("sent");
     } catch {
       setState("fail");
     }
+  };
+  const signOut = async () => {
+    if (state === "busy") return;
+    setState("busy");
+    const sb = supabaseBrowser();
+    if (!sb) return setState("fail");
+    const { error } = await sb.auth.signOut({ scope: "local" });
+    if (error) return setState("fail");
+    setEmail("");
+    setState("idle");
+    router.replace("/cases");
+    router.refresh();
   };
 
   return (
@@ -53,6 +92,18 @@ export function SaveEmail() {
           {fmt(t.saved, { email: saved })}
         </p>
       )}
+      {params.get("auth") === "failed" && (
+        <p role="alert" className="error-text">
+          {d.auth.errorBody}
+        </p>
+      )}
+      {params.get("auth") === "transfer_failed" && (
+        <p role="alert" className="error-text">
+          {d.auth.transferFailed}
+        </p>
+      )}
+      {saved && params.get("auth") === "success" && <p role="status">{d.auth.success}</p>}
+      <p className="small muted">{saved ? d.auth.accountNote : d.auth.deviceNote}</p>
       <div className="stack-8">
         <p className="u-fw-700">{t.saveH}</p>
         <p className="small muted">{t.saveBody}</p>
@@ -61,6 +112,7 @@ export function SaveEmail() {
         <p className="small row u-gap-8 u-fw-700" role="status">
           <Ic d={P.mail} className="ic ic-sm" />
           {t.sent}
+          <span>{d.auth.sentDetail}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setState("idle")}>
             {t.retry}
           </button>
@@ -84,6 +136,8 @@ export function SaveEmail() {
               inputMode="email"
               placeholder={t.savePh}
               value={email}
+              readOnly={Boolean(saved)}
+              disabled={state === "busy"}
               onChange={(e) => {
                 setEmail(e.target.value);
                 setState("idle");
@@ -111,8 +165,13 @@ export function SaveEmail() {
       {(state === "bad" || state === "fail") && (
         <p className="error-text" id="save-err" role="alert">
           <Ic d={P.alert} className="ic ic-sm" />
-          {state === "bad" ? t.bad : t.fail}
+          {state === "bad" ? t.bad : signOutFirst ? d.auth.signOutFirst : t.fail}
         </p>
+      )}
+      {saved && (
+        <button type="button" className="btn btn-ghost btn-sm" disabled={state === "busy"} onClick={signOut}>
+          {d.auth.signOut}
+        </button>
       )}
     </div>
   );

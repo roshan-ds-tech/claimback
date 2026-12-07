@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Open your ClaimBack cases</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      background: #faf7f0;
+      color: #0b0b0b;
+      font-family: &quot;Atkinson Hyperlegible Next&quot;, &quot;Atkinson Hyperlegible&quot;, Arial, sans-serif;
+      line-height: 1.6;
+    "
+  >
+    <div style="display: none; max-height: 0; overflow: hidden">
+      Your private cases, ready when you are. Confirm your ClaimBack sign-in.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="560"
+            cellpadding="0"
+            cellspacing="0"
+            style="width: 100%; max-width: 560px; border: 1px solid #ece6da; border-radius: 18px; background: #fff"
+          >
+            <tr>
+              <td style="padding: 32px 32px 20px; border-bottom: 1px solid #ece6da">
+                <a
+                  href="https://claimback-plum.vercel.app"
+                  style="
+                    color: #0b0b0b;
+                    text-decoration: none;
+                    font-family: &quot;Bricolage Grotesque&quot;, Arial, sans-serif;
+                    font-size: 28px;
+                    font-weight: 800;
+                  "
+                  >Claim<span style="color: #8a6100">Back</span></a
+                >
+                <p style="margin: 4px 0 0; font-size: 14px; color: #5e5e62">A fair claim. A clear next step.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 32px">
+                <h1
+                  style="
+                    font-family: &quot;Bricolage Grotesque&quot;, Arial, sans-serif;
+                    font-size: 30px;
+                    line-height: 1.2;
+                    margin: 0 0 16px;
+                  "
+                >
+                  Your cases.<br />Your next step.
+                </h1>
+                <p style="font-size: 17px; margin: 0 0 24px">
+                  Open your private insurance cases on this device. No password needed.
+                </p>
+                <p style="margin: 0 0 24px">
+                  <a
+                    href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email"
+                    style="
+                      display: inline-block;
+                      padding: 14px 22px;
+                      border-radius: 999px;
+                      background: #f5b700;
+                      color: #1a1400;
+                      font-weight: 700;
+                      font-size: 17px;
+                      text-decoration: none;
+                    "
+                    >Open my cases &rarr;</a
+                  >
+                </p>
+                <p style="font-size: 15px; color: #5e5e62">
+                  On the ClaimBack page, select <strong>Confirm and open my cases</strong>. Use the newest email link
+                  within one hour. It works once, on any device.
+                </p>
+                <p style="font-size: 14px; color: #5e5e62" lang="hi">अपने केस खोलें। ClaimBack पेज पर साइन-इन की पुष्टि करें।</p>
+                <p style="font-size: 14px; color: #5e5e62" lang="kn">
+                  ನಿಮ್ಮ ಪ್ರಕರಣಗಳನ್ನು ತೆರೆಯಿರಿ. ClaimBack ಪುಟದಲ್ಲಿ ಸೈನ್ ಇನ್ ದೃಢಪಡಿಸಿ.
+                </p>
+                <p style="font-size: 14px; color: #5e5e62; margin: 24px 0 0">
+                  Only continue if you requested this email. Never forward this sign-in link: anyone with it can access
+                  your cases. If you did not request it, ignore this email.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 20px 32px;
+                  border-top: 1px solid #ece6da;
+                  background: #faf7f0;
+                  font-size: 13px;
+                  color: #5e5e62;
+                  border-radius: 0 0 18px 18px;
+                "
+              >
+                ClaimBack &middot; Private by default.<br />No insurance documents or case details are included in this
+                email.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -24,13 +24,14 @@ const FIELDS =
 async function myCases(): Promise<CaseSummary[]> {
   if (!hasSupabase()) return [];
   const sb = await supabaseServer();
-  const { data } = await sb
+  const { data, error } = await sb
     .from("cases")
     .select(FIELDS)
     .eq("is_sample", false)
     .order("created_at", { ascending: false })
     .limit(MAX_CASES)
     .returns<CaseSummary[]>();
+  if (error) throw new Error("case_list_unavailable");
   return data ?? [];
 }
 

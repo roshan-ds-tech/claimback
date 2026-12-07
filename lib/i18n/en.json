@@ -1289,5 +1289,23 @@
       "half_open": "Trial",
       "unknown": "Unknown"
     }
+  },
+  "auth": {
+    "confirmH": "Your cases. Your next step.",
+    "confirmBody": "Confirm this sign-in to open your private ClaimBack cases on this device. Only continue if you requested this email.",
+    "confirmBtn": "Confirm and open my cases",
+    "errorH": "This sign-in link is not valid.",
+    "errorBody": "It may have expired or already been used. Request a fresh email below.",
+    "retry": "Send a new link",
+    "private": "No password. Your cases stay private to your account.",
+    "success": "You are signed in. Your saved cases are available on this device.",
+    "transferFailed": "You are signed in, but this device’s cases could not be added. On the original device, request a fresh Save with email link.",
+    "signOut": "Sign out on this device",
+    "signOutFirst": "Sign out before using another email address.",
+    "storageError": "Your cases could not be loaded. They have not been deleted.",
+    "tryAgain": "Try again",
+    "deviceNote": "Cases are private to this browser until you confirm your email. Unsaved cases expire after 30 days.",
+    "sentDetail": "Use the newest email link within one hour, then confirm on the ClaimBack page. Your cases are saved to your email account after verification.",
+    "accountNote": "New cases are saved to this email account. You can sign in on another device with the same email."
   }
 }

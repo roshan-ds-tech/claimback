@@ -192,6 +192,9 @@
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     "additional_redirect_urls": [
       "https://claimback-plum.vercel.app/auth/callback",
+      "https://claimback-plum.vercel.app/auth/confirm**",
+      "http://localhost:3000/auth/confirm**",
+      "http://localhost:3001/auth/confirm**",
       "https://claimback-roshan-dss-projects.vercel.app/auth/callback",
       "http://localhost:3001/auth/callback",
       "http://localhost:3000/auth/callback",
@@ -263,7 +266,7 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -286,6 +289,21 @@
       //   "admin_email": "admin@email.com",
       //   "sender_name": "Admin"
       // },
+
+      "template": {
+        "magic_link": {
+          "subject": "Your secure ClaimBack sign-in link",
+          "content_path": "./supabase/templates/sign-in.html",
+        },
+        "confirmation": {
+          "subject": "Confirm your ClaimBack email",
+          "content_path": "./supabase/templates/sign-in.html",
+        },
+        "email_change": {
+          "subject": "Confirm your ClaimBack email change",
+          "content_path": "./supabase/templates/email-change.html",
+        },
+      },
 
       // Uncomment to customize email template
       // "template": {

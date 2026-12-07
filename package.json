@@ -19,6 +19,7 @@
     "test:kit": "tsx scripts/run-testkit.ts",
     "test:e2e": "playwright test",
     "test:visual": "VISUAL=1 playwright test --grep @visual --project=chromium",
+    "test:auth:live": "node scripts/verify-auth.mjs",
     "test:security": "tsx scripts/security-check.ts",
     "test:load": "tsx scripts/load-test.ts"
   },

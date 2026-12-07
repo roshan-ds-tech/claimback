@@ -185,7 +185,7 @@ R5 is deliberately kept at **check**: secondary sources say the IRDAI Health Mas
 
 ## Privacy and safety
 
-- No sign-up: an anonymous Supabase session keeps cases on this device.
+- No sign-up: an anonymous Supabase session keeps cases on this device. Save with email verifies a passwordless link and securely moves device cases into a private account, accessible across devices. See [email and case-storage workflow](docs/AUTH.md).
 - Uploads go straight to a **private** bucket through signed upload URLs and are **deleted as soon as reading finishes** (and by a daily cleanup job). Only extracted facts are kept, plus the few pages a reason quotes (for **See the line**).
 - Aadhaar-like numbers, phone numbers and personal emails are masked before anything is saved.
 - **Delete this case** removes it, its findings, letters, events and clause rows.

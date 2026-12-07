@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { I18nProvider } from "@/lib/i18n/client";
 import { ensureAnonSession } from "@/lib/supabase/browser";
+import { usePathname } from "next/navigation";
 import type { Lang } from "@/lib/types";
 import { Ic, P } from "@/components/ui/Icons";
 
@@ -40,9 +41,11 @@ function ToastHost({ children }: { children: React.ReactNode }) {
 }
 
 function AnonSession() {
+  const pathname = usePathname();
   useEffect(() => {
+    if (pathname.startsWith("/auth/")) return;
     ensureAnonSession().catch(() => {});
-  }, []);
+  }, [pathname]);
   return null;
 }
 

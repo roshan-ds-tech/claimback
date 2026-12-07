@@ -1,4 +1,3 @@
-// Generated from the database schema: npx supabase gen types typescript --remote --schema public. Do not edit by hand.
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -9,6 +8,28 @@ export type Database = {
   };
   public: {
     Tables: {
+      case_email_handoffs: {
+        Row: {
+          email: string;
+          expires_at: string;
+          owner: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email: string;
+          expires_at: string;
+          owner: string;
+          token_hash: string;
+        };
+        Update: {
+          email?: string;
+          expires_at?: string;
+          owner?: string;
+          token_hash?: string;
+        };
+        Relationships: [];
+      };
       case_events: {
         Row: {
           case_id: string;
@@ -428,6 +449,14 @@ export type Database = {
       claim_case_for_analysis: {
         Args: { p_case: string; p_owner: string };
         Returns: boolean;
+      };
+      claim_email_cases: {
+        Args: { p_token_hash: string; p_user: string };
+        Returns: number;
+      };
+      delete_expired_anonymous_cases: {
+        Args: { p_cutoff: string };
+        Returns: number;
       };
       match_policy_chunks: {
         Args: { case: string; k?: number; query: string };

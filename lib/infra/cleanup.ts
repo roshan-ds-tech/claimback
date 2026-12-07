@@ -30,8 +30,9 @@ export async function removeStaleUploads(sb: Supabase, now = Date.now()): Promis
 /** Deletes anonymous cases past the retention period. Returns how many were deleted. */
 export async function deleteExpiredCases(sb: Supabase, now = Date.now()): Promise<number> {
   const cutoff = new Date(now - RETENTION_DAYS * 24 * HOUR_MS).toISOString();
-  const { data } = await sb.from("cases").delete().eq("is_sample", false).lt("created_at", cutoff).select("id");
-  return data?.length ?? 0;
+  const { data, error } = await sb.rpc("delete_expired_anonymous_cases", { p_cutoff: cutoff });
+  if (error) throw new Error("case_retention_failed");
+  return data ?? 0;
 }
 
 /** Marks analyses that never finished as failed, so the family sees "try again" instead of waiting forever. */

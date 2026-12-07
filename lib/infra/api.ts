@@ -47,7 +47,7 @@ export async function ownsCase(userId: string, caseId: string): Promise<boolean>
 }
 
 /** Per-user actions allowed per hour. */
-const USER_HOURLY_LIMITS = { analyze: 10, letter: 30, create: 20, complaint: 6, ask: 40 } as const;
+const USER_HOURLY_LIMITS = { analyze: 10, letter: 30, create: 20, complaint: 6, ask: 40, email: 6 } as const;
 export type UserBucket = keyof typeof USER_HOURLY_LIMITS;
 
 /** Counts one action against an hourly limit in Postgres. True while within it; fails open if the counter is down. */
@@ -64,7 +64,7 @@ async function bump(owner: string, bucket: string, limit: number): Promise<boole
 export const withinRateLimit = (userId: string, bucket: UserBucket) => bump(userId, bucket, USER_HOURLY_LIMITS[bucket]);
 
 /** Per-IP actions allowed per hour, in Postgres and shared by every server instance (the gateway's limiter is per minute and per instance). */
-const IP_HOURLY_LIMITS = { ip_ask: 60, ip_analyze: 30, ip_complaint: 20, ip_create: 60 } as const;
+const IP_HOURLY_LIMITS = { ip_ask: 60, ip_analyze: 30, ip_complaint: 20, ip_create: 60, ip_email: 12 } as const;
 export type IpBucket = keyof typeof IP_HOURLY_LIMITS;
 
 /** The IP is stored only as a salted one-way hash, shaped as a uuid for the counter table. */

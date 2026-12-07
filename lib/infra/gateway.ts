@@ -20,6 +20,7 @@ const ID_OR_SAMPLE = `(?:${ID}|sample-[a-z]{2,12})`;
 const KB = 1024;
 
 export const ROUTES: Route[] = [
+  { name: "auth.email", pattern: /^\/api\/auth\/email$/, methods: ["POST"], cls: "auth", maxBody: 1 * KB },
   { name: "health", pattern: /^\/api\/health(\/(live|ready))?$/, methods: ["GET"], cls: "ops" },
   { name: "cron.cleanup", pattern: /^\/api\/cron\/cleanup$/, methods: ["GET"], cls: "ops" },
   { name: "telemetry", pattern: /^\/api\/telemetry$/, methods: ["POST"], cls: "public", maxBody: 8 * KB },

@@ -35,7 +35,7 @@ it("removes only stale uploads, prunes expired rows and marks stuck analyses", a
       ],
     })
     .mockResolvedValueOnce({ data: null });
-  fake.results["cases.delete"] = { data: [{ id: "expired" }] };
+  fake.rpcResult = { data: 1, error: null };
   reminders.mockRejectedValue(new Error("offline"));
   expect(await (await GET(req("test-only"))).json()).toEqual({
     files_removed: 1,
@@ -45,8 +45,7 @@ it("removes only stale uploads, prunes expired rows and marks stuck analyses", a
   expect(remove.mock.calls).toEqual([[["c1/old"]]]);
   expect(fake.calls).toEqual(
     expect.arrayContaining([
-      { table: "cases", op: "eq", args: ["is_sample", false] },
-      { table: "cases", op: "lt", args: ["created_at", "2026-11-01T12:00:00.000Z"] },
+      { table: "rpc", op: "delete_expired_anonymous_cases", args: [{ p_cutoff: "2026-11-01T12:00:00.000Z" }] },
       { table: "cases", op: "in", args: ["status", ["new", "reading", "checking", "writing"]] },
       { table: "cases", op: "lt", args: ["updated_at", "2026-12-01T11:00:00.000Z"] },
       { table: "telemetry", op: "lt", args: ["created_at", "2026-11-01T12:00:00.000Z"] },
@@ -54,6 +53,7 @@ it("removes only stale uploads, prunes expired rows and marks stuck analyses", a
   );
 });
 it("reports zero removals when storage and retention queries return no rows", async () => {
+  fake.rpcResult = { data: 0, error: null };
   list.mockResolvedValue({ data: null });
   reminders.mockResolvedValue({ checked: 1, sent: 1 });
   expect(await (await GET(req("test-only"))).json()).toEqual({

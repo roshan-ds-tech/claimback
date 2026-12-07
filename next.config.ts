@@ -45,6 +45,13 @@ const nextConfig: NextConfig = {
       // Personal data: never cached anywhere. /api/samples sets its own public caching.
       { source: "/api/:path((?!samples/).*)", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {
+        source: "/auth/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/samples/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
