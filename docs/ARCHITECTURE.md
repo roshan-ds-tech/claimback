@@ -59,5 +59,8 @@ Every route is also served under the versioned path `/api/v1/...` (the gateway r
 | `GET /api/cron/cleanup`              | Daily cleanup and escalation reminders                                                                         |
 | `GET /api/health`                    | Full status: dependency checks, circuit states, cache stats, service registry, region                          |
 | `GET /api/health/live` · `/ready`    | Liveness · readiness (503 when the database or storage is down)                                                |
-| `GET /auth/callback`                 | Finishes a "Save with email" link                                                                              |
+| `POST /api/auth/email`               | Requests a rate-limited email link and records anonymous case ownership                                        |
+| `GET /auth/confirm`                  | Shows the explicit confirmation page without consuming the email token                                         |
+| `POST /auth/callback`                | Verifies the email, creates the session and atomically claims authorized anonymous cases                       |
+| `GET /auth/callback`                 | Handles older PKCE links and reports expired or invalid links                                                  |
 | `POST /api/admin/login` · `/logout`  | Admin sign-in / sign-out (session cookie)                                                                      |
